@@ -364,7 +364,7 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
         if(to){dateClauses.push("r.record_date<=?");params.push(to);}
         params.push(limit);
         const sql = "WITH recent AS (SELECT r.* FROM " + source + " r WHERE " + dateClauses.join(" AND ") + " ORDER BY r.record_date DESC LIMIT ?) SELECT recent.record_date AS date, " + aggSql + " AS value, COUNT(*) AS samples FROM recent, json_tree(recent.raw_json) jt WHERE json_valid(recent.raw_json) AND jt.fullkey=? AND jt.type IN ('integer','real') GROUP BY recent.record_date ORDER BY recent.record_date ASC";
-        params.splice(params.length-1,0,fieldPath);
+        params.push(fieldPath);
         const result=await env.DB.prepare(sql).bind(...params).all();
         const rows=(result.results||[]).map(row=>({date:row.date,value:row.value,samples:Number(row.samples||0)}));
         return json({ok:true,readOnly:true,metric:dataset,field_path:fieldPath,source,aggregation,from:from||null,to:to||null,unit:null,count:rows.length,points:rows,coverage:{numeric_points:rows.length,samples:rows.reduce((n,x)=>n+x.samples,0)},note:"Aggregazione numerica generica; unità e significato devono essere verificati."});
