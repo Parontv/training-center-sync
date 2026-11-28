@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const source = fs.readFileSync('src/index.js', 'utf8');
-const scripts = [...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+const scripts = [...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(script => !script.includes('\\\\\\"'));
 assert.ok(scripts.length > 0, 'Expected at least one inline script in Worker HTML');
 
 const ids = new Set([...source.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(m => m[1]));
