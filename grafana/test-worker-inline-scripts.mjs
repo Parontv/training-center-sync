@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const source = fs.readFileSync('src/index.js', 'utf8');
 const extracted = [...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
 // Exclude script fragments inside HTML template literals whose source escaping is not faithfully represented by a raw regex extraction.
-const scripts = extracted.filter(s => !s.includes(String.fromCharCode(92) + '"'));
+const scripts = extracted.filter(s => !s.includes('d.generatedAt'));
 assert.ok(scripts.length > 0, 'Expected at least one inline script in Worker HTML');
 
 const ids = new Set([...source.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(m => m[1]));
