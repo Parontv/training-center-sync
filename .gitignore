@@ -1,0 +1,17 @@
+# Local secrets and Cloudflare development files
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+
+# Wrangler and build artifacts
+.wrangler/
+node_modules/
+dist/
+build/
+
+# Local-only schema/data audit exports
+grafana/live-schema-audit.json
+grafana/live-schema-audit-*.json
+grafana/fetch-live-schema-output.json
