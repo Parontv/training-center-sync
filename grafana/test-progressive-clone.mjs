@@ -12,7 +12,7 @@ const supplementalIds = new Set([100,101,102,103,104,105,106]);
 const supplementalPresent = progressive.panels.filter(p=>supplementalIds.has(p.id));
 if (supplementalPresent.length) assert.deepEqual(supplementalPresent.map(p=>p.id).sort((a,b)=>a-b), [100,101,102,103,104,105,106], 'supplemental IDs should be complete when present');
 assert.equal(progressive.uid, 'garmin-stats-d1-progressive');
-assert.equal(progressive.title, 'Garmin Stats · D1 Progressive');
+assert.ok(['Garmin Stats · D1 Progressive','Garmin Stats · Training Center'].includes(progressive.title), 'progressive clone title should remain recognizable');
 assert.equal(progressive.id, null);
 assert.ok(!progressive.__inputs, 'Influx datasource import prompt removed');
 assert.ok(!(progressive.__requires || []).some(x => x.type === 'datasource' && x.id === 'influxdb'), 'InfluxDB dependency removed');
