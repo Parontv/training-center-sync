@@ -358,8 +358,13 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
       if ((from && !isValidIsoDate(from)) || (to && !isValidIsoDate(to)) || (from && to && from > to)) return json({error:"intervallo date non valido"},400);
       try {
         const aggSql = aggregation.toUpperCase() + "(CAST(jt.atom AS REAL))";
-        const sql = "SELECT r.record_date AS date, " + aggSql + " AS value, COUNT(*) AS samples FROM " + source + " r, json_tree(r.raw_json) jt WHERE json_valid(r.raw_json) AND r.dataset=? AND r.record_date IS NOT NULL AND jt.fullkey=? AND jt.type IN ('integer','real') " + (from ? "AND r.record_date>=? " : "") + (to ? "AND r.record_date<=? " : "") + "GROUP BY r.record_date ORDER BY r.record_date ASC LIMIT ?";
-        const params = [dataset,fieldPath];if(from)params.push(from);if(to)params.push(to);params.push(limit);
+        const dateClauses = ["r.dataset=?", "r.record_date IS NOT NULL"];
+        const params = [dataset];
+        if(from){dateClauses.push("r.record_date>=?");params.push(from);}
+        if(to){dateClauses.push("r.record_date<=?");params.push(to);}
+        params.push(limit);
+        const sql = "WITH recent AS (SELECT r.* FROM " + source + " r WHERE " + dateClauses.join(" AND ") + " ORDER BY r.record_date DESC LIMIT ?) SELECT recent.record_date AS date, " + aggSql + " AS value, COUNT(*) AS samples FROM recent, json_tree(recent.raw_json) jt WHERE json_valid(recent.raw_json) AND jt.fullkey=? AND jt.type IN ('integer','real') GROUP BY recent.record_date ORDER BY recent.record_date ASC";
+        params.splice(params.length-1,0,fieldPath);
         const result=await env.DB.prepare(sql).bind(...params).all();
         const rows=(result.results||[]).map(row=>({date:row.date,value:row.value,samples:Number(row.samples||0)}));
         return json({ok:true,readOnly:true,metric:dataset,field_path:fieldPath,source,aggregation,from:from||null,to:to||null,unit:null,count:rows.length,points:rows,coverage:{numeric_points:rows.length,samples:rows.reduce((n,x)=>n+x.samples,0)},note:"Aggregazione numerica generica; unità e significato devono essere verificati."});
