@@ -17,7 +17,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'worker-inline-check-'));
 try {
   scripts.forEach((script, index) => {
     const file = path.join(tmp, 'inline-' + index + '.js');
-    fs.writeFileSync(file, script);
+    // Scripts embedded in Worker template literals contain source-level escapes; normalize escaped quotes before syntax-checking the rendered script.
+    const rendered = script.replace(/\\([\"'])/g, '$1');
+    fs.writeFileSync(file, rendered);
     const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
     assert.equal(check.status, 0, 'Inline script #' + index + ' failed node --check:\n' + check.stderr + check.stdout);
   });
