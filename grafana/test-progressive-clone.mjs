@@ -46,9 +46,14 @@ for (const p of preserved) {
     assert.deepEqual(t.columns.map(c => c.selector), expected[p.id]);
     for (const c of t.columns) assert.ok(['time','string','number'].includes(c.type));
   } else if ((original.panels.find(o => o.id === p.id)?.targets || []).length) {
-    assert.deepEqual(p.targets, [], 'unsupported query targets are inert for panel ' + p.id);
     assert.equal(p.datasource.uid, 'training-center-d1');
     assert.ok(p.description.includes('PENDING D1 MAPPING'));
+    for (const candidate of p.targets || []) {
+      assert.equal(candidate.datasource.uid, 'training-center-d1');
+      assert.ok(candidate.url.endsWith('/dashboard-metrics') || candidate.url.endsWith('/dashboard-data'), 'candidate panel query must use approved read-only API');
+      assert.ok(!candidate.url.includes('token') && !candidate.url.includes('Bearer'));
+      assert.ok(p.description.includes('semantic validation still pending') || p.description.includes('PENDING D1 MAPPING'), 'candidate mappings must remain marked unverified');
+    }
   }
 }
 assert.deepEqual(connected.sort((a,b)=>a-b), [38,41,48,53,54]);
