@@ -29,5 +29,6 @@ jobs:
       - name: Validate source-faithful progressive clone
         run: |
           node grafana/test-progressive-clone.mjs
+          node grafana/test-live-verification.mjs
           node grafana/test-conversion-engine.mjs
 
