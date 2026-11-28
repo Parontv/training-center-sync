@@ -266,8 +266,7 @@ export default {
       }
     }
 if (url.pathname === "/dashboard-schema" && request.method === "GET") {
-      const expected = env.SYNC_BEARER_TOKEN;
-      if (!expected || request.headers.get("Authorization") !== "Bearer " + expected) return json({ error: "unauthorized" }, 401);
+      if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
       try {
         const [garmin, daily] = await Promise.all([
           env.DB.prepare(`
@@ -297,8 +296,7 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
       }
     }
     if (url.pathname === "/dashboard-field-values" && request.method === "GET") {
-      const expected = env.SYNC_BEARER_TOKEN;
-      if (!expected || request.headers.get("Authorization") !== "Bearer " + expected) return json({ error: "unauthorized" }, 401);
+      if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
       const source = (url.searchParams.get("source") || "").trim();
       const dataset = (url.searchParams.get("dataset") || "").trim();
       const fieldPath = (url.searchParams.get("field_path") || "").trim();
@@ -320,8 +318,7 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
       } catch(error) { return json({ok:false,readOnly:true,error:String(error?.message||error).slice(0,300)},500); }
     }
     if (url.pathname === "/dashboard-field-coverage" && request.method === "GET") {
-      const expected = env.SYNC_BEARER_TOKEN;
-      if (!expected || request.headers.get("Authorization") !== "Bearer " + expected) return json({ error: "unauthorized" }, 401);
+      if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
       const source = (url.searchParams.get("source") || "").trim();
       const dataset = (url.searchParams.get("dataset") || "").trim();
       const fieldPath = (url.searchParams.get("field_path") || "").trim();
@@ -342,8 +339,7 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
       } catch(error) { return json({ok:false,readOnly:true,error:String(error?.message||error).slice(0,300)},500); }
     }
     if (url.pathname === "/dashboard-metrics" && request.method === "GET") {
-      const expected = env.SYNC_BEARER_TOKEN;
-      if (!expected || request.headers.get("Authorization") !== "Bearer " + expected) return json({ error: "unauthorized" }, 401);
+      if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
       const source = (url.searchParams.get("source") || "daily_records").trim();
       const dataset = (url.searchParams.get("dataset") || "").trim();
       const fieldPath = (url.searchParams.get("field_path") || "").trim();
@@ -371,8 +367,7 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
       }catch(error){return json({ok:false,readOnly:true,error:String(error?.message||error).slice(0,300)},500);}
     }
     if (url.pathname === "/dashboard-record-dates" && request.method === "GET") {
-      const expected = env.SYNC_BEARER_TOKEN;
-      if (!expected || request.headers.get("Authorization") !== `Bearer ${expected}`) return json({ error: "unauthorized" }, 401);
+      if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
       const dataset = (url.searchParams.get("dataset") || "").trim();
       if (!dataset || dataset.length > 100) return json({ error: "Seleziona un dataset valido." }, 400);
       try {
@@ -518,8 +513,7 @@ $('run').addEventListener('click',async()=>{
       } catch (error) { return json({ ok: false, error: String(error?.message || error).slice(0, 300) }, 500); }
     }
     if (url.pathname === "/dashboard-data" && request.method === "GET") {
-      const expected = env.SYNC_BEARER_TOKEN;
-      if (!expected || request.headers.get("Authorization") !== `Bearer ${expected}`) return json({ error: "unauthorized" }, 401);
+      if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
       try {
         const [counts, datasets, activities, daily, steps, activityQuality, recordQuality] = await Promise.all([
           env.DB.prepare("SELECT (SELECT COUNT(*) FROM activities) AS activities, (SELECT COUNT(*) FROM activity_details) AS activity_details, (SELECT COUNT(*) FROM daily_records) AS daily_records, (SELECT COUNT(*) FROM garmin_records) AS garmin_records, (SELECT COUNT(*) FROM sync_runs) AS sync_runs").first(),
@@ -677,6 +671,18 @@ $('run').addEventListener('click',async()=>{
     return json({ error: "not_found" }, 404);
   }
 };
+
+
+function requireReadAuth(request, env) {
+  const token = env.GRAFANA_READ_TOKEN || env.SYNC_BEARER_TOKEN;
+  if (!token) return false;
+  const supplied = request.headers.get("Authorization") || "";
+  const expected = "Bearer " + token;
+  if (supplied.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < supplied.length; i++) diff |= supplied.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
