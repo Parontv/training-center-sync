@@ -31,6 +31,12 @@ jobs:
           python-version: "3.11"
       - name: Validate Worker inline scripts and DOM references
         run: node grafana/test-worker-inline-scripts.mjs
+      - name: Execute Node contract tests
+        run: |
+          node grafana/test-progressive-clone.mjs
+          node grafana/test-dashboard-metrics-api.mjs
+          node grafana/test-dashboard-data-contract.mjs
+          node grafana/test-dashboard-response-contract.mjs
       - name: Execute synthetic regression tests
         run: |
           python grafana/scripts/test-build-verified-query-manifest.py
