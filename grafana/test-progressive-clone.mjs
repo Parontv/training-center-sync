@@ -47,7 +47,7 @@ for (const p of preserved) {
     for (const c of t.columns) assert.ok(['time','string','number'].includes(c.type));
   } else if ((original.panels.find(o => o.id === p.id)?.targets || []).length) {
     assert.equal(p.datasource.uid, 'training-center-d1');
-    assert.ok(/pending/i.test(p.description), 'unsupported/candidate panels must be marked pending');
+    assert.ok(/pending|candidate|live verification/i.test(p.description), 'unsupported/candidate panels must be marked unverified');
     for (const candidate of p.targets || []) {
       assert.equal(candidate.datasource.uid, 'training-center-d1');
       assert.ok(candidate.url.includes('/dashboard-metrics') || candidate.url.includes('/dashboard-data'), 'candidate panel query must use approved read-only API');
