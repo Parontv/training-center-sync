@@ -5,7 +5,11 @@ import assert from 'node:assert/strict';
 const original = JSON.parse(fs.readFileSync('grafana/dashboards/garmin-original-clone.json', 'utf8'));
 const progressive = JSON.parse(fs.readFileSync('grafana/dashboards/garmin-stats-d1-progressive.json', 'utf8'));
 assert.equal(original.panels.length, 62, 'reference panel count');
-assert.equal(progressive.panels.length, original.panels.length, 'panel count preserved');
+const preserved = progressive.panels.filter(p => original.panels.some(o => o.id === p.id));
+assert.equal(preserved.length, original.panels.length, 'all 62 reference panels preserved');
+const supplemental = progressive.panels.filter(p => !original.panels.some(o => o.id === p.id));
+assert.equal(supplemental.length, 7, 'seven supplemental activity panels');
+assert.deepEqual(supplemental.map(p=>p.id).sort((a,b)=>a-b), [100,101,102,103,104,105,106]);
 assert.equal(progressive.uid, 'garmin-stats-d1-progressive');
 assert.equal(progressive.title, 'Garmin Stats · D1 Progressive');
 assert.equal(progressive.id, null);
@@ -26,7 +30,7 @@ const expected = {
   54: ['start_time_local','duration_s']
 };
 const connected = [];
-for (const p of progressive.panels) {
+for (const p of preserved) {
   if (Object.hasOwn(expected, p.id)) {
     connected.push(p.id);
     assert.equal(p.targets.length, 1, 'one query target for panel ' + p.id);
@@ -47,11 +51,12 @@ for (const p of progressive.panels) {
   }
 }
 assert.deepEqual(connected.sort((a,b)=>a-b), [38,41,48,53,54]);
-assert.equal(progressive.panels.reduce((n,p)=>n+(p.targets||[]).length,0), 5, 'only the five verified-contract activity targets are active');
+assert.equal(preserved.reduce((n,p)=>n+(p.targets||[]).length,0), 5, 'only five reference targets are connected');
+assert.equal(supplemental.reduce((n,p)=>n+(p.targets||[]).length,0), 7, 'supplemental panels have their own query targets');
 const panel48 = progressive.panels.find(p => p.id === 48);
 assert.ok((panel48.transformations || []).some(t => t.id === 'calculateField'), 'HR difference calculation retained');
 assert.equal(progressive.panels.find(p => p.id === 38).options.frameIndex, 0);
 const serialized = JSON.stringify(progressive);
 assert.ok(!serialized.includes('influxdb'), 'no InfluxDB references in progressive dashboard');
 assert.ok(!serialized.includes('SYNC_BEARER_TOKEN') && !serialized.includes('Authorization: Bearer'), 'no secrets in dashboard JSON');
-console.log('PASS: 62-panel reference layout preserved; 5 activity panels connected; 57 query mappings remain inert; no InfluxDB or secret references.');
+console.log('PASS: all 62 reference panels preserved; 7 supplemental activity panels validated; no InfluxDB or secret references.');
