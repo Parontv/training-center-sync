@@ -8,7 +8,7 @@ const coverage=route('/dashboard-field-coverage','/dashboard-metrics');
 const metrics=route('/dashboard-metrics','/dashboard-record-dates');
 const dates=route('/dashboard-record-dates','/dashboard-records');
 const records=route('/dashboard-records','/dashboard-activity');
-for(const [name,s] of Object.entries({schema,values,coverage,metrics,dates,records})){assert.ok(s.includes('SYNC_BEARER_TOKEN'),name+' authentication');assert.ok(s.includes('readOnly')||name==='schema'||name==='dates'||name==='records',name+' read-only contract review');assert.ok(!/\\b(INSERT|UPDATE|DELETE)\\s+/i.test(s),name+' no mutation SQL');}
+for(const [name,s] of Object.entries({schema,values,coverage,metrics,dates,records})){assert.ok(name==='records'?s.includes('SYNC_BEARER_TOKEN'):s.includes('requireReadAuth(request, env)'),name+' authentication');assert.ok(s.includes('readOnly')||name==='schema'||name==='dates'||name==='records',name+' read-only contract review');assert.ok(!/\\b(INSERT|UPDATE|DELETE)\\s+/i.test(s),name+' no mutation SQL');}
 assert.ok(schema.includes('json_tree')&&schema.includes('GROUP BY'),'schema extraction');
 assert.ok(values.includes('jt.fullkey=?')&&values.includes('bind(...params)'),'field values bound');
 assert.ok(values.includes('Math.min')&&values.includes('5000'),'field values capped');
