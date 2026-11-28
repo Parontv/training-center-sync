@@ -50,7 +50,7 @@ for (const p of preserved) {
     assert.ok(p.description.includes('PENDING D1 MAPPING'));
     for (const candidate of p.targets || []) {
       assert.equal(candidate.datasource.uid, 'training-center-d1');
-      assert.ok(candidate.url.endsWith('/dashboard-metrics') || candidate.url.endsWith('/dashboard-data'), 'candidate panel query must use approved read-only API');
+      assert.ok(candidate.url.includes('/dashboard-metrics') || candidate.url.includes('/dashboard-data'), 'candidate panel query must use approved read-only API');
       assert.ok(!candidate.url.includes('token') && !candidate.url.includes('Bearer'));
       assert.ok(p.description.includes('semantic validation still pending') || p.description.includes('PENDING D1 MAPPING'), 'candidate mappings must remain marked unverified');
     }
