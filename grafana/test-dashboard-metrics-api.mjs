@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const worker=fs.readFileSync('src/index.js','utf8');
 const route=worker.slice(worker.indexOf('if (url.pathname === "/dashboard-metrics"'),worker.indexOf('if (url.pathname === "/dashboard-record-dates"'));
-assert.ok(route.includes('SYNC_BEARER_TOKEN'), 'metrics endpoint requires bearer token');
+assert.ok(route.includes('requireReadAuth(request, env)'), 'metrics endpoint requires read-token gate');
 assert.ok(route.includes('["daily_records","garmin_records"].includes(source)'), 'source allowlist');
 assert.ok(route.includes('dataset=?') && route.includes('jt.fullkey=?'), 'dataset and JSON field path parameterized');
 assert.ok(route.includes('bind(...params)'), 'values bound, not interpolated');
