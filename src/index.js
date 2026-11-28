@@ -57,7 +57,7 @@ export default {
   }
   async function request(path, method) {
     const value = getToken(); if (!value) return;
-    const button = path === '/sync' ? $('go') : path === '/backfill' ? $('backfill') : $('status');
+    const button = path === '/backfill' ? $('backfill') : $('status');
     button.disabled = true; show('Operazione in corso…');
     try {
       const response = await fetch(path, { method: method || 'GET', headers: { Authorization: 'Bearer ' + value }, cache: 'no-store' });
