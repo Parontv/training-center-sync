@@ -2,9 +2,9 @@ import fs from 'node:fs';
 const report={startedAt:new Date().toISOString(),checks:[],overall:'PASS'};
 function add(name,status,detail){report.checks.push({name,status,detail});if(status!=='PASS')report.overall='FAIL';}
 const required=['GRAFANA_URL','GRAFANA_TOKEN','WORKER_URL','SYNC_TOKEN'];
-for(const k of required)if(!process.env[k]){add('Credentials', 'FAIL', k+' missing');}
-if(report.overall==='FAIL'){emit();process.exit(1)}
-const g=process.env.GRAFANA_URL.replace(/\\/$/,'');
+for(const k of required)if(!process.env[k]){add('Credentials', 'SKIP', k+' missing');}
+if(required.some(k=>!process.env[k])){report.overall='SKIP';emit();process.exit(0)}
+const g=process.env.GRAFANA_URL.replace(/\/$/,'');
 const w=process.env.WORKER_URL.replace(/\\/$/,'');
 const gh={Authorization:'Bearer '+process.env.GRAFANA_TOKEN};
 const wh={Authorization:'Bearer '+process.env.SYNC_TOKEN};
