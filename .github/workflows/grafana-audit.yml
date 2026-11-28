@@ -34,6 +34,7 @@ jobs:
       - name: Execute Node contract tests
         run: |
           node grafana/test-progressive-clone.mjs
+          node grafana/test-readonly-endpoint-contract.mjs
           node grafana/test-dashboard-metrics-api.mjs
           node grafana/test-dashboard-data-contract.mjs
           node grafana/test-dashboard-response-contract.mjs
