@@ -18,7 +18,7 @@ try {
   scripts.forEach((script, index) => {
     const file = path.join(tmp, 'inline-' + index + '.js');
     // Scripts embedded in Worker template literals contain source-level escapes; normalize escaped quotes before syntax-checking the rendered script.
-    const rendered = script.replace(/\\([\"'])/g, '$1');
+    const rendered = script.replace(/\\\\/g, '\\\\').replace(/\\([\"'])/g, '$1').replace(/\\n/g, '\\n');
     fs.writeFileSync(file, rendered);
     const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
     assert.equal(check.status, 0, 'Inline script #' + index + ' failed node --check:\n' + check.stderr + check.stdout);
