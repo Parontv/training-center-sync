@@ -6,13 +6,13 @@ on:
       - feat/grafana-automated-builder
     paths:
       - "grafana/**"
-      - "src/index.js"
       - ".github/workflows/grafana-audit.yml"
       - "src/index.js"
   pull_request:
     paths:
       - "grafana/**"
       - ".github/workflows/grafana-audit.yml"
+      - "src/index.js"
   workflow_dispatch:
 
 permissions:
