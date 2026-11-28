@@ -11,4 +11,4 @@ datasources:
         timeInterval: 1d
       httpHeaderName1: Authorization
     secureJsonData:
-      httpHeaderValue1: Bearer ${SYNC_BEARER_TOKEN}
+      httpHeaderValue1: Bearer ${GRAFANA_READ_TOKEN}
