@@ -28,3 +28,5 @@ jobs:
         run: node grafana/test-training-analytics-phase-c.mjs
       - name: Validate Phase D panel plan
         run: node grafana/test-training-analytics-phase-d.mjs
+      - name: Validate Phase E catalog
+        run: node grafana/test-training-analytics-phase-e.mjs
