@@ -271,8 +271,7 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
         const [garmin, daily] = await Promise.all([
           env.DB.prepare(`
             SELECT g.dataset AS dataset, jt.fullkey AS field_path, jt.type AS value_type,
-              COUNT(*) AS occurrences, COUNT(DISTINCT g.record_key) AS records_with_field,
-              MIN(CASE WHEN jt.atom IS NOT NULL THEN substr(CAST(jt.atom AS TEXT),1,120) END) AS example
+              COUNT(*) AS occurrences, COUNT(DISTINCT g.record_key) AS records_with_field
             FROM garmin_records g, json_tree(g.raw_json) jt
             WHERE json_valid(g.raw_json) AND jt.type NOT IN ('object','array')
             GROUP BY g.dataset, jt.fullkey, jt.type
@@ -280,8 +279,7 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
           `).all(),
           env.DB.prepare(`
             SELECT d.dataset AS dataset, jt.fullkey AS field_path, jt.type AS value_type,
-              COUNT(*) AS occurrences, COUNT(DISTINCT d.record_date) AS records_with_field,
-              MIN(CASE WHEN jt.atom IS NOT NULL THEN substr(CAST(jt.atom AS TEXT),1,120) END) AS example
+              COUNT(*) AS occurrences, COUNT(DISTINCT d.record_date) AS records_with_field
             FROM daily_records d, json_tree(d.raw_json) jt
             WHERE json_valid(d.raw_json) AND jt.type NOT IN ('object','array')
             GROUP BY d.dataset, jt.fullkey, jt.type
