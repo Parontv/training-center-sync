@@ -19,7 +19,7 @@ assert.ok(metrics.includes('jt.fullkey=?'), 'field path parameter binding');
 assert.ok(metrics.includes('dataset=?'), 'dataset parameter binding');
 assert.ok(metrics.includes('Math.min') && metrics.includes('2000'), 'limit bounded');
 assert.ok(metrics.includes('readOnly:true'), 'read-only marker');
-assert.ok(![metrics.includes("INSERT "),metrics.includes("UPDATE "),metrics.includes("DELETE ")].some(Boolean), 'no mutation SQL in metrics handler'));
+assert.ok(![metrics.includes("INSERT "),metrics.includes("UPDATE "),metrics.includes("DELETE ")].some(Boolean), 'no mutation SQL in metrics handler');
 
 const values=route('/dashboard-field-values','/dashboard-field-coverage');
 assert.ok(values.includes('requireReadAuth(request, env)'));
