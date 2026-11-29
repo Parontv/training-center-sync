@@ -16,6 +16,7 @@
 - **PR:** #11 against `feat/grafana-automated-builder`
 - **Latest work:** fixed the panel contract test to distinguish the summary endpoint from the paginated activity endpoint; added explicit Infinity column selectors/types for all eight panels; extended the contract test to require field mappings.
 - **Known CI failure investigated:** the previous PR merge CI run failed in `test-dashboard-panels.mjs` because it incorrectly required panel 8 to use the summary API. The test was corrected. The subsequent commit runs have not yet been returned by the GitHub workflow-run connector.
+- **CI test syntax sweep:** parsed all 10 contract-test scripts; found and corrected syntax defects in Phase A, Phase C, and Phase E tests. All 10 now parse successfully.
 - **In-tool contract verification:** independently checked the current dashboard JSON against Worker API roots, field selectors, supported column types and endpoints: 36/36 assertions passed in the available execution environment. This is a targeted verification, not a substitute for the repository Node CI run.
 - **Phase E completeness:** catalog response now discloses its 500-dataset source cap and exposes truncation flags; regression test and documentation updated.
 - **Privacy hardening:** removed sample scalar values from `/dashboard-schema` introspection output and added a static regression check for its authenticated, metadata-only contract.
