@@ -10,7 +10,7 @@ const expected=[
  ['activities.daily','timeseries'],['activities.daily','timeseries'],
  ['activities.daily','timeseries'],['activities.daily','timeseries'],
  ['activities.daily','timeseries'],['activities.byType','table'],
- ['dailyRecords.rows','table'],['activities.daily','table']];
+ ['dailyRecords.rows','table'],['activities','table']];
 for(let i=0;i<d.panels.length;i++){
  const p=d.panels[i],t=p.targets[0];
  assert.ok(p.title);
