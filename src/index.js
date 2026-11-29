@@ -351,19 +351,17 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
       if (!["daily_records","garmin_records"].includes(source)) return json({error:"source non valido"},400);
       if (!dataset || dataset.length > 100 || !fieldPath || fieldPath.length > 500) return json({error:"dataset e field_path obbligatori"},400);
       if (!["avg","min","max","sum"].includes(aggregation)) return json({error:"aggregazione non valida"},400);
-      if ((from && !isValidIsoDate(from)) || (to && !isValidIsoDate(to)) || (from && to && from > to)) return json({error:"intervallo date non valido"},400);
+      if (!from || !to || !isValidIsoDate(from) || !isValidIsoDate(to) || from > to) return json({error:"from e to obbligatori: date ISO valide e in ordine"},400);
+      const spanDays = Math.floor((Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 86400000) + 1;
+      if (spanDays > 400) return json({error:"intervallo massimo 400 giorni"},400);
       try {
         const aggSql = aggregation.toUpperCase() + "(CAST(jt.atom AS REAL))";
-        const dateClauses = ["r.dataset=?", "r.record_date IS NOT NULL"];
-        const params = [dataset];
-        if(from){dateClauses.push("r.record_date>=?");params.push(from);}
-        if(to){dateClauses.push("r.record_date<=?");params.push(to);}
-        params.push(limit);
-        const sql = "WITH recent AS (SELECT r.* FROM " + source + " r WHERE " + dateClauses.join(" AND ") + " ORDER BY r.record_date DESC LIMIT ?) SELECT recent.record_date AS date, " + aggSql + " AS value, COUNT(*) AS samples FROM recent, json_tree(recent.raw_json) jt WHERE json_valid(recent.raw_json) AND jt.fullkey=? AND jt.type IN ('integer','real') GROUP BY recent.record_date ORDER BY recent.record_date ASC";
-        params.push(fieldPath);
+        // Aggregate all matching source records in the bounded date window; no pre-aggregation record cap.
+        const sql = "SELECT r.record_date AS date, " + aggSql + " AS value, COUNT(*) AS samples FROM " + source + " r, json_tree(r.raw_json) jt WHERE json_valid(r.raw_json) AND r.dataset=? AND r.record_date>=? AND r.record_date<=? AND jt.fullkey=? AND jt.type IN ('integer','real') GROUP BY r.record_date ORDER BY r.record_date ASC LIMIT ?";
+        const params = [dataset, from, to, fieldPath, limit];
         const result=await env.DB.prepare(sql).bind(...params).all();
         const rows=(result.results||[]).map(row=>({date:row.date,value:row.value,samples:Number(row.samples||0)}));
-        return json({ok:true,readOnly:true,metric:dataset,field_path:fieldPath,source,aggregation,from:from||null,to:to||null,unit:null,count:rows.length,points:rows,coverage:{numeric_points:rows.length,samples:rows.reduce((n,x)=>n+x.samples,0)},note:"Aggregazione numerica generica; unità e significato devono essere verificati."});
+        return json({ok:true,readOnly:true,metric:dataset,field_path:fieldPath,source,aggregation,from,to,unit:null,count:rows.length,points:rows,coverage:{numeric_points:rows.length,samples:rows.reduce((n,x)=>n+x.samples,0),completeWithinDateRange:true,rangeDays:spanDays},note:"Aggregazione di tutti i record numerici corrispondenti nel range richiesto (massimo 400 giorni). Unità e significato da verificare."});
       }catch(error){return json({ok:false,readOnly:true,error:String(error?.message||error).slice(0,300)},500);}
     }
     if (url.pathname === "/dashboard-record-dates" && request.method === "GET") {
