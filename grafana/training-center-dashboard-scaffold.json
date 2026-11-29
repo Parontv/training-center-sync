@@ -1,0 +1,50 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [],
+  "schemaVersion": 39,
+  "tags": [
+    "training-center",
+    "garmin",
+    "api-scaffold"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "from",
+        "type": "textbox",
+        "label": "Da (YYYY-MM-DD)",
+        "query": "2026-01-01",
+        "current": {
+          "text": "2026-01-01",
+          "value": "2026-01-01"
+        }
+      },
+      {
+        "name": "to",
+        "type": "textbox",
+        "label": "A (YYYY-MM-DD)",
+        "query": "2026-11-29",
+        "current": {
+          "text": "2026-11-29",
+          "value": "2026-11-29"
+        }
+      }
+    ]
+  },
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "title": "Training Center · Garmin",
+  "uid": "training-center-garmin-api",
+  "version": 1
+}
