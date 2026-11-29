@@ -364,6 +364,16 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
         return json({ok:true,readOnly:true,metric:dataset,field_path:fieldPath,source,aggregation,from,to,unit:null,count:rows.length,points:rows,coverage:{numeric_points:rows.length,samples:rows.reduce((n,x)=>n+x.samples,0),completeWithinDateRange:true,rangeDays:spanDays},note:"Aggregazione di tutti i record numerici corrispondenti nel range richiesto (massimo 400 giorni). Unità e significato da verificare."});
       }catch(error){return json({ok:false,readOnly:true,error:String(error?.message||error).slice(0,300)},500);}
     }
+    if (url.pathname === "/training/catalog" && request.method === "GET") {
+      if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
+      try {
+        const [garmin, daily] = await Promise.all([
+          env.DB.prepare("SELECT dataset, COUNT(*) AS records, COUNT(DISTINCT record_date) AS dates, MIN(record_date) AS first_date, MAX(record_date) AS last_date, SUM(CASE WHEN raw_json IS NULL OR TRIM(raw_json)='' OR raw_json IN ('[]','{}','null') THEN 1 ELSE 0 END) AS empty_records FROM garmin_records GROUP BY dataset ORDER BY dataset LIMIT 500").all(),
+          env.DB.prepare("SELECT dataset, COUNT(*) AS records, COUNT(DISTINCT record_date) AS dates, MIN(record_date) AS first_date, MAX(record_date) AS last_date, SUM(CASE WHEN raw_json IS NULL OR TRIM(raw_json)='' OR raw_json IN ('[]','{}','null') THEN 1 ELSE 0 END) AS empty_records FROM daily_records GROUP BY dataset ORDER BY dataset LIMIT 500").all()
+        ]);
+        return json({ok:true,readOnly:true,contract:"training-catalog-v1",generatedAt:new Date().toISOString(),datasets:{garmin_records:garmin.results||[],daily_records:daily.results||[]},note:"Dataset metadata and coverage only; no raw payloads, field values or identifiers exposed."});
+      } catch(error) { return json({ok:false,readOnly:true,error:String(error?.message||error).slice(0,300)},500); }
+    }
     if (url.pathname === "/training/summary" && request.method === "GET") {
       if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
       const from = (url.searchParams.get("from") || "").trim();
