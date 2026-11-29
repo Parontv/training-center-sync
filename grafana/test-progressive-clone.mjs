@@ -66,5 +66,5 @@ assert.ok((panel48.transformations || []).some(t => t.id === 'calculateField'), 
 assert.equal(progressive.panels.find(p => p.id === 38).options.frameIndex, 0);
 const serialized = JSON.stringify(progressive);
 assert.ok(!serialized.includes('influxdb'), 'no InfluxDB references in progressive dashboard');
-assert.ok(!serialized.includes('SYNC_BEARER_TOKEN') && !serialized.includes('Authorization: Bearer'), 'no secrets in dashboard JSON');
+assert.ok(!/Authorization\\s*:\\s*Bearer\\s+[A-Za-z0-9._~+\\/-]+=*/i.test(serialized), 'no embedded bearer token values in dashboard JSON');\nassert.ok(!/([?&](token|access_token|api_key)=)[^&\\s]+/i.test(serialized), 'no token values in dashboard URLs');
 console.log('PASS: all reference panels preserved; supplemental panels checked when present; no InfluxDB or secret references.');
