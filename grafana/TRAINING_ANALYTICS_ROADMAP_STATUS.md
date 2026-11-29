@@ -16,6 +16,7 @@
 - **PR:** #11 against `feat/grafana-automated-builder`
 - **Latest work:** fixed the panel contract test to distinguish the summary endpoint from the paginated activity endpoint; added explicit Infinity column selectors/types for all eight panels; extended the contract test to require field mappings.
 - **Known CI failure investigated:** the previous PR merge CI run failed in `test-dashboard-panels.mjs` because it incorrectly required panel 8 to use the summary API. The test was corrected. The subsequent commit runs have not yet been returned by the GitHub workflow-run connector.
+- **Privacy hardening:** removed sample scalar values from `/dashboard-schema` introspection output and added a static regression check for its authenticated, metadata-only contract.
 - **Additional API contract cleanup:** renamed the HR coverage count to `activities_with_avg_hr` (it counts activities, not individual HR samples) and aligned docs/test.
 - **Remaining live gate:** Infinity datasource UID/configuration, actual JSON parser/column mapping behavior, bearer-token storage and deployed Worker/D1 schema cannot be validated from repository-only access.
 - No Worker deployment, D1 changes or Grafana publishing were performed.
