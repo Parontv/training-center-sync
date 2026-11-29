@@ -31,4 +31,14 @@ assert.ok(coverage.includes('requireReadAuth(request, env)'));
 assert.ok(coverage.includes('isValidIsoDate(from)') && coverage.includes('isValidIsoDate(to)'));
 assert.ok(coverage.includes('COUNT(DISTINCT r.record_date)'));
 
+
+// Schema introspection is read-token gated and does not expose sample values.
+const schemaStart=source.indexOf('url.pathname === "/dashboard-schema"');
+assert.notEqual(schemaStart,-1,'schema introspection route present');
+const schemaEnd=source.indexOf('url.pathname === "/dashboard-field-values"',schemaStart);
+assert.ok(schemaEnd>schemaStart,'schema route boundary');
+const schema=source.slice(schemaStart,schemaEnd);
+assert.ok(schema.includes('requireReadAuth(request, env)'),'schema endpoint must be authenticated');
+assert.ok(!schema.includes(' AS example'),'schema endpoint must not expose example field values');
+
 console.log('PASS: analytics endpoint contract checks. Note: this does not validate live D1 or completeness of metrics aggregation.');
