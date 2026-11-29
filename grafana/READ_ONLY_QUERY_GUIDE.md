@@ -35,3 +35,8 @@ Response points are date/value/samples. The endpoint currently returns `unit:nul
 - Response coverage includes `completeWithinDateRange` and `rangeDays`.
 - This completeness flag means no source-record truncation is applied inside the date window. It does not mean all calendar days have values or that the field semantics/unit have been validated.
 - Changes are on PR #11 branch only, not deployed.
+
+
+## Phase C normalized endpoint
+
+`GET /training/summary?from=YYYY-MM-DD&to=YYYY-MM-DD` returns normalized activity aggregates and daily-record coverage metadata. It is read-only, authenticated, and bounded to 400 days. It does not yet interpret daily Garmin health fields; field semantics and units await private D1 verification. See `grafana/TRAINING_ANALYTICS_PHASE_C_API.md`.
