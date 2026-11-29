@@ -24,3 +24,5 @@ jobs:
         run: node grafana/test-training-analytics-phase-a.mjs
       - name: Validate dashboard metrics API
         run: node grafana/test-dashboard-metrics-api.mjs
+      - name: Validate Phase C normalized summary API
+        run: node grafana/test-training-analytics-phase-c.mjs
