@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Validate Grafana dashboard scaffold JSON
+        run: node grafana/test-dashboard-scaffold.mjs
       - name: Validate analytics contract
         run: node grafana/test-training-analytics-phase-a.mjs
       - name: Validate dashboard metrics API
