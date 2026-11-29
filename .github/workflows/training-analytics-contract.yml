@@ -32,6 +32,8 @@ jobs:
         run: node grafana/test-dashboard-metrics-api.mjs
       - name: Validate Phase C normalized summary API
         run: node grafana/test-training-analytics-phase-c.mjs
+      - name: Validate Phase C2 daily metadata aggregation
+        run: node grafana/test-training-analytics-phase-c2.mjs
       - name: Validate Phase D panel plan
         run: node grafana/test-training-analytics-phase-d.mjs
       - name: Validate Phase E catalog
