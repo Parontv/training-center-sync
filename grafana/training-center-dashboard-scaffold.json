@@ -74,7 +74,7 @@
           "columns": [
             {
               "selector": "date",
-              "type": "timestamp"
+              "type": "time"
             },
             {
               "selector": "activities",
@@ -124,7 +124,7 @@
           "columns": [
             {
               "selector": "date",
-              "type": "timestamp"
+              "type": "time"
             },
             {
               "selector": "distance_m",
@@ -174,7 +174,7 @@
           "columns": [
             {
               "selector": "date",
-              "type": "timestamp"
+              "type": "time"
             },
             {
               "selector": "duration_s",
@@ -224,7 +224,7 @@
           "columns": [
             {
               "selector": "date",
-              "type": "timestamp"
+              "type": "time"
             },
             {
               "selector": "calories",
@@ -274,7 +274,7 @@
           "columns": [
             {
               "selector": "date",
-              "type": "timestamp"
+              "type": "time"
             },
             {
               "selector": "max_hr",
@@ -374,7 +374,7 @@
           "columns": [
             {
               "selector": "record_date",
-              "type": "timestamp"
+              "type": "time"
             },
             {
               "selector": "dataset",
@@ -386,7 +386,7 @@
             },
             {
               "selector": "updated_at",
-              "type": "timestamp"
+              "type": "time"
             }
           ]
         }
@@ -436,7 +436,7 @@
             },
             {
               "selector": "start_time_local",
-              "type": "timestamp"
+              "type": "time"
             },
             {
               "selector": "activity_type",
