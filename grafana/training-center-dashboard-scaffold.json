@@ -71,7 +71,16 @@
           "parser": "backend",
           "format": "timeseries",
           "rootSelector": "activities.daily",
-          "columns": []
+          "columns": [
+            {
+              "selector": "date",
+              "type": "timestamp"
+            },
+            {
+              "selector": "activities",
+              "type": "number"
+            }
+          ]
         }
       ],
       "fieldConfig": {
@@ -91,7 +100,7 @@
     },
     {
       "id": 2,
-      "title": "Distanza giornaliera (km)",
+      "title": "Distanza giornaliera (m)",
       "type": "timeseries",
       "gridPos": {
         "h": 7,
@@ -112,12 +121,21 @@
           "parser": "backend",
           "format": "timeseries",
           "rootSelector": "activities.daily",
-          "columns": []
+          "columns": [
+            {
+              "selector": "date",
+              "type": "timestamp"
+            },
+            {
+              "selector": "distance_m",
+              "type": "number"
+            }
+          ]
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "km"
+          "unit": "lengthm"
         },
         "overrides": []
       },
@@ -132,7 +150,7 @@
     },
     {
       "id": 3,
-      "title": "Durata giornaliera (min)",
+      "title": "Durata giornaliera (s)",
       "type": "timeseries",
       "gridPos": {
         "h": 7,
@@ -153,12 +171,21 @@
           "parser": "backend",
           "format": "timeseries",
           "rootSelector": "activities.daily",
-          "columns": []
+          "columns": [
+            {
+              "selector": "date",
+              "type": "timestamp"
+            },
+            {
+              "selector": "duration_s",
+              "type": "number"
+            }
+          ]
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "m"
+          "unit": "s"
         },
         "overrides": []
       },
@@ -194,7 +221,16 @@
           "parser": "backend",
           "format": "timeseries",
           "rootSelector": "activities.daily",
-          "columns": []
+          "columns": [
+            {
+              "selector": "date",
+              "type": "timestamp"
+            },
+            {
+              "selector": "calories",
+              "type": "number"
+            }
+          ]
         }
       ],
       "fieldConfig": {
@@ -235,7 +271,16 @@
           "parser": "backend",
           "format": "timeseries",
           "rootSelector": "activities.daily",
-          "columns": []
+          "columns": [
+            {
+              "selector": "date",
+              "type": "timestamp"
+            },
+            {
+              "selector": "max_hr",
+              "type": "number"
+            }
+          ]
         }
       ],
       "fieldConfig": {
@@ -276,7 +321,16 @@
           "parser": "backend",
           "format": "table",
           "rootSelector": "activities.byType",
-          "columns": []
+          "columns": [
+            {
+              "selector": "activity_type",
+              "type": "string"
+            },
+            {
+              "selector": "activities",
+              "type": "number"
+            }
+          ]
         }
       ],
       "fieldConfig": {
@@ -317,7 +371,24 @@
           "parser": "backend",
           "format": "table",
           "rootSelector": "dailyRecords.rows",
-          "columns": []
+          "columns": [
+            {
+              "selector": "record_date",
+              "type": "timestamp"
+            },
+            {
+              "selector": "dataset",
+              "type": "string"
+            },
+            {
+              "selector": "records",
+              "type": "number"
+            },
+            {
+              "selector": "updated_at",
+              "type": "timestamp"
+            }
+          ]
         }
       ],
       "fieldConfig": {
@@ -358,7 +429,44 @@
           "parser": "backend",
           "format": "table",
           "rootSelector": "activities",
-          "columns": []
+          "columns": [
+            {
+              "selector": "activity_id",
+              "type": "string"
+            },
+            {
+              "selector": "start_time_local",
+              "type": "timestamp"
+            },
+            {
+              "selector": "activity_type",
+              "type": "string"
+            },
+            {
+              "selector": "activity_name",
+              "type": "string"
+            },
+            {
+              "selector": "distance_m",
+              "type": "number"
+            },
+            {
+              "selector": "duration_s",
+              "type": "number"
+            },
+            {
+              "selector": "calories",
+              "type": "number"
+            },
+            {
+              "selector": "average_hr",
+              "type": "number"
+            },
+            {
+              "selector": "max_hr",
+              "type": "number"
+            }
+          ]
         }
       ],
       "fieldConfig": {
