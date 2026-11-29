@@ -22,6 +22,8 @@ jobs:
           node-version: '20'
       - name: Validate Grafana dashboard scaffold JSON
         run: node grafana/test-dashboard-scaffold.mjs
+      - name: Validate dashboard panels
+        run: node grafana/test-dashboard-panels.mjs
       - name: Validate Phase F integration checklist
         run: node grafana/test-phase-f-integration-checklist.mjs
       - name: Validate analytics contract
