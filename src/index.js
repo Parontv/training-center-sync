@@ -364,6 +364,23 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
         return json({ok:true,readOnly:true,metric:dataset,field_path:fieldPath,source,aggregation,from,to,unit:null,count:rows.length,points:rows,coverage:{numeric_points:rows.length,samples:rows.reduce((n,x)=>n+x.samples,0),completeWithinDateRange:true,rangeDays:spanDays},note:"Aggregazione di tutti i record numerici corrispondenti nel range richiesto (massimo 400 giorni). Unità e significato da verificare."});
       }catch(error){return json({ok:false,readOnly:true,error:String(error?.message||error).slice(0,300)},500);}
     }
+    if (url.pathname === "/training/summary" && request.method === "GET") {
+      if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
+      const from = (url.searchParams.get("from") || "").trim();
+      const to = (url.searchParams.get("to") || "").trim();
+      if (!from || !to || !isValidIsoDate(from) || !isValidIsoDate(to) || from > to) return json({ error: "from/to required as ordered ISO dates" }, 400);
+      const spanDays = Math.floor((Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 86400000) + 1;
+      if (spanDays > 400) return json({ error: "maximum range is 400 days" }, 400);
+      try {
+        const [daily, activities, activityTypes, coverage] = await Promise.all([
+          env.DB.prepare("SELECT record_date, dataset, updated_at FROM daily_records WHERE record_date>=? AND record_date<=? ORDER BY record_date,dataset LIMIT 5000").bind(from,to).all(),
+          env.DB.prepare("SELECT substr(start_time_local,1,10) AS date, COUNT(*) AS activities, SUM(COALESCE(distance_m,0)) AS distance_m, SUM(COALESCE(duration_s,0)) AS duration_s, SUM(COALESCE(calories,0)) AS calories, AVG(average_hr) AS avg_hr, MAX(max_hr) AS max_hr, COUNT(average_hr) AS hr_samples FROM activities WHERE substr(start_time_local,1,10)>=? AND substr(start_time_local,1,10)<=? GROUP BY substr(start_time_local,1,10) ORDER BY date LIMIT 400").bind(from,to).all(),
+          env.DB.prepare("SELECT activity_type, COUNT(*) AS activities FROM activities WHERE substr(start_time_local,1,10)>=? AND substr(start_time_local,1,10)<=? GROUP BY activity_type ORDER BY activities DESC LIMIT 100").bind(from,to).all(),
+          env.DB.prepare("SELECT COUNT(*) AS total, COUNT(DISTINCT record_date) AS dates, MIN(record_date) AS first_date, MAX(record_date) AS last_date FROM daily_records WHERE record_date>=? AND record_date<=?").bind(from,to).first()
+        ]);
+        return json({ ok:true, readOnly:true, contract:"training-summary-v1", range:{from,to,days:spanDays}, units:{distance_m:"metres",duration_s:"seconds",calories:"kcal (Garmin source field)",average_hr:"bpm",max_hr:"bpm"}, activities:{daily:activities.results||[],byType:activityTypes.results||[]}, dailyRecords:{rows:daily.results||[],coverage:coverage||{}}, completeness:{activityDays:(activities.results||[]).length,dailyRecordRows:(daily.results||[]).length,rangeBounded:true}, notes:["dailyRecords contains dataset/date metadata only, not raw payloads","activity averages are daily means of stored activity average HR, not weighted by duration","no candidate Garmin daily metric fields are interpreted in this endpoint"] });
+      } catch(error) { return json({ok:false,readOnly:true,error:String(error?.message||error).slice(0,300)},500); }
+    }
     if (url.pathname === "/dashboard-record-dates" && request.method === "GET") {
       if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
       const dataset = (url.searchParams.get("dataset") || "").trim();
