@@ -364,6 +364,20 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
         return json({ok:true,readOnly:true,metric:dataset,field_path:fieldPath,source,aggregation,from,to,unit:null,count:rows.length,points:rows,coverage:{numeric_points:rows.length,samples:rows.reduce((n,x)=>n+x.samples,0),completeWithinDateRange:true,rangeDays:spanDays},note:"Aggregazione di tutti i record numerici corrispondenti nel range richiesto (massimo 400 giorni). Unità e significato da verificare."});
       }catch(error){return json({ok:false,readOnly:true,error:String(error?.message||error).slice(0,300)},500);}
     }
+    if (url.pathname === "/training/activities" && request.method === "GET") {
+      if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
+      const from = (url.searchParams.get("from") || "").trim();
+      const to = (url.searchParams.get("to") || "").trim();
+      if (!from || !to || !isValidIsoDate(from) || !isValidIsoDate(to) || from > to) return json({ error: "from/to required as ordered ISO dates" }, 400);
+      const spanDays = Math.floor((Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 86400000) + 1;
+      if (spanDays > 400) return json({ error: "maximum range is 400 days" }, 400);
+      const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 100), 1), 200);
+      const offset = Math.min(Math.max(Number(url.searchParams.get("offset") || 0), 0), 1000000);
+      try {
+        const result = await env.DB.prepare("SELECT activity_id, start_time_local, activity_type, activity_name, distance_m, duration_s, calories, average_hr, max_hr FROM activities WHERE substr(start_time_local,1,10)>=? AND substr(start_time_local,1,10)<=? ORDER BY start_time_local DESC LIMIT ? OFFSET ?").bind(from,to,limit,offset).all();
+        return json({ok:true,readOnly:true,contract:"training-activities-v1",range:{from,to,days:spanDays},pagination:{limit,offset,returned:(result.results||[]).length,nextOffset:(result.results||[]).length===limit?offset+limit:null},activities:result.results||[],notes:["bounded date range and page size","no raw activity detail payloads exposed"]});
+      } catch(error) { return json({ok:false,readOnly:true,error:String(error?.message||error).slice(0,300)},500); }
+    }
     if (url.pathname === "/training/catalog" && request.method === "GET") {
       if (!requireReadAuth(request, env)) return json({ error: "unauthorized" }, 401);
       try {
