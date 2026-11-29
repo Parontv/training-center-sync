@@ -1,25 +1,26 @@
-# Phase D2 · Panel query implementation draft
+# Phase D2 · Panel query mapping draft
 
 ## Panel source
-Infinity datasource (UID is instance-specific, placeholder `infinity`). Configure bearer authentication in the datasource secure header, not in panel JSON.
+Infinity datasource (UID instance-specific, placeholder `infinity`). Configure bearer authentication in datasource secure headers, not in panel JSON.
 
-## API URL
+## API URLs
+Summary panels:
 `https://training-center-sync.listaconcerti.workers.dev/training/summary?from=$from&to=$to`
 
-## JSONata selections
-- Activity daily: `activities.daily`
-- Activity types: `activities.byType`
-- Daily-record archive metadata: `dailyRecords.rows`
+Activity table:
+`https://training-center-sync.listaconcerti.workers.dev/training/activities?from=$from&to=$to&limit=200`
 
-## Proposed panels
-1. Daily activities (time series; date/count)
-2. Daily distance km (distance_m/1000)
-3. Duration min (duration_s/60)
-4. Calories (daily totals)
-5. Daily max HR
-6. Activity type table
-7. Daily record coverage table
-8. Daily activity table
+## Root selectors and fields
+- Activity daily: `activities.daily` → `date` (timestamp), `activities` (number)
+- Distance daily: `activities.daily` → `date`, `distance_m` (number; shown in metres pending verified transform)
+- Duration daily: `activities.daily` → `date`, `duration_s` (number; seconds)
+- Calories: `activities.daily` → `date`, `calories`
+- Daily maximum HR: `activities.daily` → `date`, `max_hr`
+- Activity type table: `activities.byType` → `activity_type`, `activities`
+- Daily-record metadata: `dailyRecords.rows` → `record_date`, `dataset`, `records`, `updated_at`
+- Activity table: `activities` → summary columns, no raw details
+
+All panels now have explicit Infinity column selector/type entries in the JSON scaffold.
 
 ## Caveat
-These queries are a draft. Infinity JSONata query-to-frame behavior and the live endpoint have not been validated. Import only after confirming datasource UID and authentication, and test queries in Grafana Explore.
+The field mapping is a repository-level draft. Infinity JSON parser-to-frame behavior, datasource UID and auth configuration, deployed API/schema, and visual rendering have not been validated in Grafana Explore. The activity table is capped at 200 rows per query.
