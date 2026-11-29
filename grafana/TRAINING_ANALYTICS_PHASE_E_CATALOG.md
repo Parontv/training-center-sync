@@ -11,4 +11,4 @@ Live database validation and field/unit discovery remain pending. This endpoint 
 
 ## Completeness disclosure
 
-Each source list is bounded to 500 datasets. The response exposes `completeness.datasetLimit`, `garminRecordsMayBeTruncated`, and `dailyRecordsMayBeTruncated` so clients can detect if either list reaches the cap. This does not guarantee full catalog coverage when the cap is reached.
+Each source list is bounded to 500-dataset cap. The response exposes `completeness.datasetLimit`, `garminRecordsMayBeTruncated`, and `dailyRecordsMayBeTruncated` so clients can detect if either list reaches the cap. This does not guarantee full catalog coverage when the cap is reached.
