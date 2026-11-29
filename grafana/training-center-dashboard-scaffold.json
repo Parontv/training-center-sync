@@ -354,10 +354,10 @@
           "refId": "A",
           "type": "json",
           "source": "url",
-          "url": "https://training-center-sync.listaconcerti.workers.dev/training/summary?from=$from&to=$to",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/training/activities?from=$from&to=$to&limit=200",
           "parser": "backend",
           "format": "table",
-          "rootSelector": "activities.daily",
+          "rootSelector": "activities",
           "columns": []
         }
       ],
