@@ -7,3 +7,8 @@ Per dataset: record count, distinct date count, earliest/latest dates, empty-pay
 Contract: `training-catalog-v1`. Intended to let Grafana/analysis clients discover data coverage without sharing sensitive record contents.
 
 Live database validation and field/unit discovery remain pending. This endpoint is metadata only, not a verified semantic metric catalog.
+
+
+## Completeness disclosure
+
+Each source list is bounded to 500 datasets. The response exposes `completeness.datasetLimit`, `garminRecordsMayBeTruncated`, and `dailyRecordsMayBeTruncated` so clients can detect if either list reaches the cap. This does not guarantee full catalog coverage when the cap is reached.
