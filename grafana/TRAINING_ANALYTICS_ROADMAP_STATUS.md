@@ -2,11 +2,11 @@
 
 | Phase | Status |
 |---|---|
-| A: API audit & contracts | Implemented; CI execution for latest commits not returned by the workflow-run connector |
+| A: API audit & contracts | Implemented; CI execution for latest commits not returned by the workflow-run connector; local execution was also blocked by unavailable outbound network access |
 | A2: bounded complete-window aggregation | Implemented in branch; static checks wired, live schema not validated |
 | B: provisional metric catalog | Draft; field semantics await live verification |
 | C: normalized training summary and activity pagination | Implemented in branch; contract tests wired |
-| D: Grafana panel scaffold | 8 panels mapped to explicit fields and endpoints; panel test corrected, Infinity parsing/import still unverified live |
+| D: Grafana panel scaffold | 8 panels mapped to explicit fields and endpoints; panel test corrected, Infinity parsing/import still unverified live; official plugin docs confirm explicit column mappings and the `time` type |
 | E: privacy-safe dataset catalog | Implemented; static contract test wired |
 | F: Grafana integration validation | Checklist; requires deployed Worker, read token and Grafana datasource access |
 
