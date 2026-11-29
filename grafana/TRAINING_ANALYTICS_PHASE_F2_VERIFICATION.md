@@ -14,4 +14,4 @@ This procedure is required because repository CI cannot validate the live Grafan
 10. Record test results and only then mark Phase F complete.
 
 ## Current limitation
-Panel JSON is a scaffold with root selectors and empty columns, not a verified Infinity query configuration. It intentionally is not described as operational until datasource query behavior is validated.
+Panel JSON now includes explicit root selectors and field/type mappings. It remains a scaffold until the live Infinity parser, datasource UID, authentication and rendering are verified. It intentionally is not described as operational until datasource query behavior is validated.
