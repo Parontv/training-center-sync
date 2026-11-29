@@ -59,7 +59,7 @@ for (const p of preserved) {
 assert.deepEqual(connected.sort((a,b)=>a-b), [38,41,48,53,54]);
 assert.equal(connected.length,5,'five reference panels are connected and verified');
 const candidateTargetCount=preserved.filter(p=>!Object.hasOwn(expected,p.id)).reduce((n,p)=>n+(p.targets||[]).length,0);
-assert.equal(candidateTargetCount,11,'candidate targets remain separately marked unverified');
+assert.equal(candidateTargetCount,0,'unverified candidate targets must be disabled until evidence-backed mappings are validated');
 if (supplementalPresent.length) assert.equal(supplementalPresent.reduce((n,p)=>n+(p.targets||[]).length,0), 7, 'supplemental panels have their own query targets');
 const panel48 = progressive.panels.find(p => p.id === 48);
 assert.ok((panel48.transformations || []).some(t => t.id === 'calculateField'), 'HR difference calculation retained');
