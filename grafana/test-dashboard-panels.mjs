@@ -25,7 +25,7 @@ for(let i=0;i<d.panels.length;i++){
  assert.ok(t.url.startsWith('https://'));
  assert.equal(p.datasource.uid,'infinity','placeholder datasource must be clearly identified');
  assert.ok(Array.isArray(t.columns)&&t.columns.length>0,'panel '+p.id+' must declare fields explicitly');
- for(const c of t.columns){assert.ok(c.selector&&c.type,'panel '+p.id+' has malformed column mapping');}
+ for(const c of t.columns){assert.ok(c.selector&&c.type,'panel '+p.id+' has malformed column mapping');assert.ok(['string','number','time','boolean'].includes(c.type),'panel '+p.id+' uses supported Infinity column type '+c.type);}
 }
 const raw=JSON.stringify(d);
 assert.ok(!/Bearer\\s+[A-Za-z0-9._-]{12,}/i.test(raw),'no embedded bearer credentials');
