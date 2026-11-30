@@ -162,3 +162,11 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [x] Add regression test for aggregate response cap.
 - [x] Add CI workflow to validate the OpenAPI contract using swagger-cli alongside Node tests.
 - [ ] Verify CI results and revise until green.
+
+
+## Gate A follow-up checkpoint (2026-11-30)
+- [x] Response byte-budget truncation now aligns nextOffset with the number of rows actually returned, preventing pagination cursor skips when the 64 KiB response budget trims rows.
+- [x] Added regression test for pagination offset alignment after aggregate truncation.
+- [x] CI passed (test and OpenAPI validation) on latest checkpoint.
+- [x] PR #15 diagnostics branch synchronized with the latest API implementation and regression tests.
+- [ ] Cloudflare Build failure on diagnostics PR remains uninvestigated at provider build-log level; GitHub check has no annotations. No deployment performed.
