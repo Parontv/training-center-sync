@@ -1,0 +1,42 @@
+name: OAuth Workers validation
+on:
+  pull_request:
+    paths:
+      - 'oauth/**'
+      - 'src/mcp.js'
+      - 'src/analytics.js'
+      - 'src/index.js'
+      - 'tests/**'
+      - '.github/workflows/oauth-workers-validation.yml'
+  push:
+    branches:
+      - feat/chatgpt-d1-roadmap-execution
+    paths:
+      - 'oauth/**'
+      - '.github/workflows/oauth-workers-validation.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate manifests
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('oauth/auth-server/package.json'))"
+          node -e "JSON.parse(require('fs').readFileSync('oauth/resource-worker/package.json'))"
+      - name: Install auth worker dependencies
+        working-directory: oauth/auth-server
+        run: npm install
+      - name: Install resource worker dependencies
+        working-directory: oauth/resource-worker
+        run: npm install
+      - name: TypeScript compile auth worker
+        working-directory: oauth/auth-server
+        run: npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM src/index.ts
+      - name: TypeScript compile resource worker
+        working-directory: oauth/resource-worker
+        run: npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM src/index.ts
