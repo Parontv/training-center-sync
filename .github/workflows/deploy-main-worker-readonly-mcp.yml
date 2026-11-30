@@ -1,0 +1,63 @@
+name: Deploy Sync Worker with read-only MCP API
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DEPLOY to deploy training-center-sync
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: ${{ inputs.confirm == 'DEPLOY' }}
+    runs-on: ubuntu-latest
+    environment: cloudflare-mcp-deploy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/deploy-main-worker-readonly-mcp
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate secrets and configuration
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
+        run: |
+          set -eu
+          for name in CF_ACCOUNT_ID CF_API_TOKEN CHATGPT_READ_TOKEN; do
+            if [ -z "${!name}" ]; then echo "Missing deployment setting: $name"; exit 1; fi
+          done
+      - name: Run API and MCP unit tests
+        run: node --test tests/*.test.js
+      - name: Deploy main Sync Worker (same existing D1 binding and sync configuration)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          set -eu
+          npm install --global wrangler@4
+          wrangler deploy
+      - name: Set dedicated MCP bridge token
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
+        run: printf '%s' "$CHATGPT_READ_TOKEN" | wrangler secret put CHATGPT_READ_TOKEN --name training-center-sync
+      - name: Verify live Worker health and read-only API
+        env:
+          CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
+        run: |
+          set -eu
+          base=https://training-center-sync.listaconcerti.workers.dev
+          curl --fail --silent --show-error --retry 3 "$base/health" | jq -e '.ok == true and .storage == true'
+          curl --fail --silent --show-error "$base/api/v1/overview" -H "Authorization: Bearer $CHATGPT_READ_TOKEN" | jq -e '.ok == true and .counts.activities >= 0'
+          curl --fail --silent --show-error "$base/api/v1/catalog" -H "Authorization: Bearer $CHATGPT_READ_TOKEN" | jq -e '.ok == true and (.datasets | length > 0)'
+          curl --silent --show-error "$base/api/v1/overview" | jq -e '.error == "unauthorized"'
+          curl --silent --show-error -X POST "$base/api/v1/overview" -H "Authorization: Bearer $CHATGPT_READ_TOKEN" | jq -e '.error == "method_not_allowed"'
+          echo "Read-only API smoke tests passed."
