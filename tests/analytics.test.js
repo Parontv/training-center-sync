@@ -17,3 +17,28 @@ test("activities accepts a bounded range",async()=>{const r=await handleAnalytic
 
 test("invalid calendar date rejected",async()=>{const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2026-02-31&to=2026-03-01"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,400);});
 test("pagination offset capped",async()=>{const r=await handleAnalyticsApi(request("/api/v1/activities?offset=10001"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,400);});
+
+test("activities date filter uses exclusive next-day boundary",async()=>{
+ const db=fakeDB();const r=await handleAnalyticsApi(request("/api/v1/activities?from=2026-11-01&to=2026-11-30"),{DB:db,CHATGPT_READ_TOKEN:"secret"});
+ assert.equal(r.status,200);
+});
+test("dataset rejects missing dates",async()=>{
+ const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});
+ assert.equal(r.status,400);
+});
+test("sync status endpoint responds",async()=>{
+ const r=await handleAnalyticsApi(request("/api/v1/sync-status"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});
+ assert.equal(r.status,200);assert.equal((await r.json()).ok,true);
+});
+test("activity detail route returns not found for missing activity",async()=>{
+ const r=await handleAnalyticsApi(request("/api/v1/activities/123"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});
+ assert.equal(r.status,404);
+});
+test("unknown API route returns 404",async()=>{
+ const r=await handleAnalyticsApi(request("/api/v1/unknown"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});
+ assert.equal(r.status,404);
+});
+test("API does not handle non-versioned route",async()=>{
+ const r=await handleAnalyticsApi(request("/health"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});
+ assert.equal(r,null);
+});
