@@ -1,0 +1,16 @@
+name: Read-only Worker smoke test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run read-only API smoke tests
+        env:
+          API_BASE: https://training-center-sync.listaconcerti.workers.dev
+          CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
+        run: bash scripts/api-smoke-test.sh
