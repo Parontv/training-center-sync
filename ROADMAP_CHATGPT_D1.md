@@ -130,3 +130,11 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [x] OpenAPI descriptions updated for payload bounds/minimization.
 - [ ] CI validation for these latest changes (latest run pending).
 - [ ] Continue contract/security review and improve tests; this checkpoint is not a deployment or live validation.
+
+
+## Gate A — API payload and contract review update
+- [x] Lower per-record payload exposure cap from 24 KB to 8 KB; larger payloads are represented by a truncation marker.
+- [x] OpenAPI descriptions and catalog limit aligned with the implementation.
+- [x] Added malformed dataset JSON test and API cap assertions.
+- [ ] CI validation for latest changes pending.
+- [ ] Remaining static review: schema consistency, contract completeness, and release checklist.
