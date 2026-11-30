@@ -10,8 +10,8 @@ This Worker is the authorization server for the read-only Garmin MCP connection.
 - OAuth Provider storage is bound to the `OAUTH_KV` namespace.
 
 ## Deployment prerequisites
-1. From this directory, authenticate Wrangler locally (`npx wrangler login`). Create the KV namespace using `npx wrangler kv namespace create OAUTH_KV` and copy the returned ID into `wrangler.toml`, replacing the placeholder. Do not send the ID or secrets into chat.
-2. Create a KV namespace for OAuth state/token storage. Set its real ID in `wrangler.toml` (or use a Wrangler environment override). Do not use the placeholder ID.
+1. From this directory, authenticate Wrangler locally (`npx wrangler login`).
+2. Create the KV namespace using `npx wrangler kv namespace create OAUTH_KV`; copy the returned ID into `wrangler.toml`, replacing the placeholder. Do not send the ID or secrets into chat.
 3. Deploy the OAuth Worker using `npx wrangler deploy` and confirm the canonical issuer hostname.
 4. Configure Cloudflare Access for the intended identity provider and policy. Configure the exact team issuer domain and JWT audience in Worker vars.
 5. **Review the Access boundary carefully:** the Access application must not block MCP OAuth discovery, token exchange, or client registration endpoints needed by the MCP client. The consent route must authenticate the human via Access, while public OAuth protocol endpoints remain reachable as required by the OAuth client flow. Verify this using discovery and an actual browser authorization flow, not assumptions.
