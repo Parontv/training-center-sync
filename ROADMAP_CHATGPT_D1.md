@@ -63,3 +63,5 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 - Added safe handling of malformed JSON in activity-detail payloads and a regression test.
 - API setup instructions drafted; actual Worker URL, secret and deployed API verification remain external prerequisites.
 - No production changes have been applied.
+
+- API route-parameter decoding now returns controlled 400 errors on malformed percent-encoding; regression test added. CI run #14 is checking this latest test/code revision.
