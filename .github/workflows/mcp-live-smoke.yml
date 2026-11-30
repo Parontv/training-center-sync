@@ -10,7 +10,6 @@ on:
 
 jobs:
   smoke:
-    environment: cloudflare-mcp-deploy
     runs-on: ubuntu-latest
     steps:
       - name: Check public OAuth metadata and MCP resource metadata
