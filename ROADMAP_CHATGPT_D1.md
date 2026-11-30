@@ -224,3 +224,12 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [x] Add transport-validation tests.
 - [ ] Verify latest CI results for this checkpoint.
 - [ ] OAuth is still not implemented: metadata discovery, dynamic client registration, authorization UI/consent, PKCE validation, code/token storage, revocation, and token issuance. This needs a dedicated design and tests; don't deploy as OAuth-ready.
+
+
+## MCP test repair and CI checkpoint (2026-11-30)
+- [x] Repair test request helper to include headers consistently and preserve auth header behavior.
+- [x] Repair MCP Content-Type test so Accept header is present and the test isolates content-type validation.
+- [x] Node test workflow succeeded on commit 5202e25338170331b72b338b4e3c1922661dedff (run #70).
+- [x] OpenAPI validation succeeded on the same commit (run #29).
+- [ ] OAuth-compatible authorization-server design and implementation remain required before deployment or ChatGPT connection.
+- [ ] Cloudflare live build/deployment, D1 verification, rate limiting, and live connection tests remain gated and unperformed.
