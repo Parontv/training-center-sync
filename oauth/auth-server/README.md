@@ -5,7 +5,7 @@ This Worker is the authorization server for the read-only Garmin MCP connection.
 ## Architecture and trust boundary
 - OAuth issuer: `https://training-center-oauth.listaconcerti.workers.dev`
 - Protected resource: `https://training-center-mcp-resource.listaconcerti.workers.dev/mcp`
-- Scope granted: `mcp:read` only. The authorization flow must not grant write or sync scopes.
+- Scope granted and advertised: `mcp:read` only. No refresh/offline scope is advertised or granted; the authorization flow must not grant write or sync scopes.
 - Cloudflare Access JWT assertions are validated at the consent route (`/authorize`) using the configured issuer, JWKS and audience.
 - OAuth Provider storage is bound to the `OAUTH_KV` namespace.
 
