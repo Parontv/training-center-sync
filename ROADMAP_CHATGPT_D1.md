@@ -204,3 +204,15 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [x] CI on the consolidated feature-branch head: Analytics API tests run #54 and formal API validation run #12 started; awaiting completion.
 - [ ] Cloudflare provider build failure still requires dashboard build logs to identify cause; no production deployment.
 - [ ] Gate C/D/E remain external: deployment, live D1 verification, and ChatGPT connection.
+
+
+## MCP bridge work (2026-11-30)
+- [x] Add stateless POST `/mcp` protocol bridge on development branch.
+- [x] Expose only read-only tools for overview/catalog/sync-status/activities/activity-detail/allowlisted datasets.
+- [x] Delegate tool execution to existing analytics API and its limits/auth protections.
+- [x] Add protocol/auth/tool-list/bridge tests.
+- [x] Document the current authentication limitation.
+- [ ] Run CI and repair issues.
+- [ ] Implement OAuth discovery, dynamic client registration, authorization/consent, PKCE, and token issuance compatible with ChatGPT MCP client; do not assume direct bearer auth is accepted by the UI.
+- [ ] Review MCP spec compatibility and transport/session/notification semantics.
+- [ ] Deployment and live connection remain explicitly gated; no production changes made.
