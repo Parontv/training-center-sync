@@ -36,3 +36,10 @@ All API calls require `Authorization: Bearer <CHATGPT_READ_TOKEN>`. Dataset acce
 
 ## ChatGPT connection
 Use the OpenAPI file `openapi/training-center-analytics.yaml` in the supported ChatGPT API/action configuration. Configure the token through its credential/authentication UI, never in the schema itself.
+
+
+## Security limitations before production
+- This branch has no API-level rate limiter yet. Configure Cloudflare rate limiting/WAF on `/api/v1/*` before exposing the endpoint publicly.
+- The API bounds individual parsed payloads and rows per page, but does not yet enforce a total response-byte budget across a page.
+- Rotate the dedicated read token periodically and immediately if exposed. Keep it out of query strings, logs and client-side storage.
+- The OpenAPI schema has not yet been formally linted with a dedicated OpenAPI validator; review/CI checks are currently tests and static inspection.
