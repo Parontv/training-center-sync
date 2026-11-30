@@ -3,7 +3,7 @@
 ## Objective
 Provide ChatGPT with a secure, stable, read-only API for querying the historical Garmin archive in Cloudflare D1 `storico_garmin`. Keep Garmin Sync functioning. Historical backfill is finished and is no longer operationally needed. Grafana is deferred.
 
-## Phase 1 — Static audit (started/completed from source review; live validation pending)
+## Phase 1 — Static audit (source review complete; live validation pending)
 - Worker: `training-center-sync`, D1 binding `DB`.
 - Source: `src/index.js` monolithic Worker.
 - Current cron in `wrangler.toml`: `*/3 * * * *` and `0 10,11 * * *`.
@@ -13,30 +13,30 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 - `/backfill`, status monitoring/UI, and status payload currently contain backfill-specific logic.
 - Static audit only: production configuration, live cron execution and live D1 coverage have not been independently verified.
 
-## Phase 2 — Remove backfill operational path (repo changes; no deployment)
+## Phase 2 — Remove backfill operational path (implemented in PR branch; deployment/live verification pending)
 - Remove the backfill cron trigger and its scheduled handler path.
 - Remove backfill-only route/UI controls and status/cursor dependencies where safe.
 - Preserve archive data, tables, daily sync, manual sync, locks needed by sync, and export/read routes.
 - Update README and status endpoint to describe the ongoing sync, not backfill.
 - Avoid deleting historical rows or performing D1 migrations.
-- Backfill retirement and cron preservation implemented in the development branch; CI verification pending on latest commits.
+- Backfill retirement and cron preservation implemented in the development branch; CI passed on commit `68a0c52`, with newer test commit pending.
 
-## Phase 3 — Stabilize Garmin Sync
+## Phase 3 — Stabilize Garmin Sync (static review/tests in progress; live operation untouched)
 - Review/strengthen lock handling, error reporting, freshness, retry behavior, duplicate prevention and dataset completeness.
 - Add tests and diagnostics; do not make live changes without deployment approval.
 
-## Phase 4 — D1 schema/metric catalog
+## Phase 4 — D1 schema/metric catalog (static catalog drafted; live schema validation pending)
 - Verify schema, dataset meaning, units, coverage and missing data.
 - Classify metrics CORE/SECONDARY/EXPERIMENTAL.
 
-## Phase 5 — Analytics API contract
+## Phase 5 — Analytics API contract (draft contract and OpenAPI created)
 - Define stable versioned read-only endpoints, filters, date/range bounds, pagination, response shapes, coverage and error contract.
 
-## Phase 6 — Implement API
+## Phase 6 — Implement API (initial implementation created; review and test hardening ongoing)
 - Parameterized queries, allowlists, bounded requests, normalization and correct complete-window aggregation.
 - No arbitrary SQL and no mutation routes.
 
-## Phase 7 — Security and OpenAPI
+## Phase 7 — Security and OpenAPI (token guard, bounds, tests and setup guide drafted)
 - Initial CI run passed on commit `1745c28`; expanded tests and boundary fix are being added, requiring a fresh CI run.
 - Separate `CHATGPT_READ_TOKEN`; never reuse Garmin or sync secrets.
 - Tests for auth, query bounds, pagination, leakage, mutation attempts and OpenAPI validation.
@@ -56,3 +56,10 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 - No production deployment, D1 mutation, destructive schema operation, or live Garmin changes without explicit approval.
 - Never claim live validation without evidence.
 - Grafana is deferred and not a dependency.
+
+
+## Current checkpoint (2026-11-30)
+- CI run #11 passed for commit `68a0c52`; regression-test commit `2441d12` is newer and its CI result must be checked.
+- Added safe handling of malformed JSON in activity-detail payloads and a regression test.
+- API setup instructions drafted; actual Worker URL, secret and deployed API verification remain external prerequisites.
+- No production changes have been applied.
