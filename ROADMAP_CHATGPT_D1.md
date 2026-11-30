@@ -72,3 +72,51 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 - Static Worker source review confirms no `/backfill` route, `*/3` cron, or `runScheduledSync` handler remains. Daily cron and manual Sync path are retained in the development branch.
 - Removed obsolete backfill wording from read-only dashboard labels/help text.
 - Remaining work before live phases: deeper API/contract review, live D1 schema verification, deployment and end-to-end testing (deployment/credentials require explicit authorization).
+
+
+# Operational completion roadmap (execution order)
+
+This roadmap is the execution checklist. Work proceeds sequentially, completing all repository-only work before requesting any production access.
+
+## Gate A — Finish local/repository engineering
+- [ ] A1: Review Analytics API implementation end-to-end (SQL correctness, allowlisted tables/columns, date filtering, pagination, aggregate semantics, response shape and JSON parsing).
+- [ ] A2: Confirm API payload minimization: omit or safely redact raw Garmin JSON and sensitive fields; cap response sizes and document limits.
+- [ ] A3: Add tests for aggregation-before-pagination, inclusive/exclusive date semantics, empty datasets, null/malformed records, response caps, token validation and method/route handling.
+- [ ] A4: Review OpenAPI against implementation; validate syntax/schema and make every operation, auth scheme, parameter, response and error contract consistent.
+- [ ] A5: Add security review checklist: credential scope, token rotation, throttling/abuse limits, no-store, safe error messages, logs, CORS/action compatibility, secret leakage.
+- [ ] A6: Run the complete test suite and CI; repair regressions until green.
+- [ ] A7: Update README/setup/metric catalog and checkpoint roadmap; verify no stale backfill references remain in active UI/docs/config.
+- [ ] A8: Review PR diff and commit history; keep changes isolated and non-destructive.
+
+## Gate B — Merge-ready review
+- [ ] B1: Check latest CI, review PR #13 diff, resolve comments and ensure branch is merge-ready.
+- [ ] B2: Confirm production safeguards and the daily Garmin sync configuration are unchanged in the intended release.
+- [ ] B3: Obtain explicit user approval to merge/deploy. No deployment occurs without approval.
+
+## Gate C — Cloudflare production configuration (approval/user action required)
+- [ ] C1: Confirm actual Worker URL and deployment environment.
+- [ ] C2: Create and securely configure a dedicated CHATGPT_READ_TOKEN secret; do not expose it in chat, repo, logs or OpenAPI.
+- [ ] C3: Deploy approved API changes (explicit authorization required).
+- [ ] C4: Verify deployment identity/version and health without altering D1 data.
+
+## Gate D — Live, read-only D1 validation
+- [ ] D1: Validate actual table/schema placement and dataset names using authenticated read-only endpoints.
+- [ ] D2: Verify coverage, units, timestamps, completeness and metric semantics; mark unknown/unsupported metrics clearly.
+- [ ] D3: Cross-check API outputs against read-only source-of-truth queries, using bounded windows.
+- [ ] D4: Test authentication failure, unsupported paths, bounds, write methods, error handling and payload minimization against live API.
+- [ ] D5: Document verified endpoints and limitations; correct implementation/OpenAPI if discrepancies appear (then CI and reapproval for deployment).
+
+## Gate E — ChatGPT connection
+- [ ] E1: Replace OpenAPI server placeholder with the verified Worker URL and publish final schema.
+- [ ] E2: Configure a supported ChatGPT API connection/action using the dedicated secret.
+- [ ] E3: Verify tool discovery and authenticated calls for overview, activities, activity detail, sync status and confirmed metric datasets.
+- [ ] E4: Verify pagination, date filtering, error responses and bounded query behavior.
+
+## Gate F — Training Center acceptance
+- [ ] F1: Run acceptance queries for recent activities, a chosen activity, steps, heart rate, sleep, HRV, weight and VO2max where available.
+- [ ] F2: Produce a data quality/freshness/coverage report and list unavailable or experimental metrics.
+- [ ] F3: Define reusable analysis workflows for activity analysis, trends, recovery and training planning.
+- [ ] F4: Acceptance checklist completed and project declared complete.
+
+## Explicit blockers and safety
+Only Gates A and parts of B can be completed autonomously in repository context. Production credentials, secret creation, deployment, merge approval, live verification and ChatGPT connection require explicit authorization and/or user-side configuration. No live D1 mutations, destructive migrations, or changes to Garmin sync.
