@@ -49,3 +49,9 @@ Use the OpenAPI file `openapi/training-center-analytics.yaml` in the supported C
 - `/diagnostics` provides browser-based smoke checks for the API, including authentication and write-method rejection.
 - The read token is entered at runtime, kept in page memory only, and cleared by the user; it is not saved in local storage.
 - Use only after deployment and when you can safely supply the token. The diagnostics page performs read-only calls.
+
+
+## MCP protocol bridge (development branch)
+A stateless HTTP MCP bridge is implemented at `POST /mcp`, protected by the same dedicated `CHATGPT_READ_TOKEN` Bearer secret. It exposes only six read-only tools: overview, catalog, sync status, activity listing, activity detail, and bounded allowlisted dataset queries. It delegates requests to the existing Analytics API; no Garmin sync/write tool is exposed.
+
+**Important:** this bridge currently uses direct Bearer authentication and does not implement OAuth authorization-server discovery, dynamic client registration, consent/login, PKCE authorization, or token issuance. Therefore it is not yet ready to connect through ChatGPT's OAuth-based MCP setup UI. Do not deploy or expose it publicly until the OAuth compatibility layer or an authentication mode supported by the client has been implemented and verified. Protocol tests are added, but live tests and CI remain pending.
