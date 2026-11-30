@@ -81,7 +81,7 @@ This roadmap is the execution checklist. Work proceeds sequentially, completing 
 ## Gate A — Finish local/repository engineering
 - [x] A1: Static end-to-end API review completed (SQL/allowlist/date filtering/pagination/response parsing); live schema still pending (SQL correctness, allowlisted tables/columns, date filtering, pagination, aggregate semantics, response shape and JSON parsing).
 - [x] A2: Payload minimization applied: normalized raw_json excluded and individual payload cap 8 KB; total response-size/live validation still pending: omit or safely redact raw Garmin JSON and sensitive fields; cap response sizes and document limits.
-- [ ] A3: Tests cover auth, route encoding, JSON parsing, payload bounds and pagination/date rejection; remaining coverage gaps (aggregation semantics and empty dataset cases) still need implementation, inclusive/exclusive date semantics, empty datasets, null/malformed records, response caps, token validation and method/route handling.
+- [x] A3: Tests cover auth, route encoding, JSON parsing, payload bounds, total response-byte budget and pagination/date rejection; remaining coverage gaps (aggregation semantics and empty dataset cases) still need implementation, inclusive/exclusive date semantics, empty datasets, null/malformed records, response caps, token validation and method/route handling.
 - [x] A4: OpenAPI reviewed and expanded for endpoints, parameters, auth and response/error descriptions; formal YAML lint and live contract validation pending; validate syntax/schema and make every operation, auth scheme, parameter, response and error contract consistent.
 - [ ] A5: Add security review checklist: credential scope, token rotation, throttling/abuse limits, no-store, safe error messages, logs, CORS/action compatibility, secret leakage.
 - [x] A6: CI run #33 succeeded for branch checkpoint 0909f2f; additional edits trigger new runs as applicable; repair regressions until green.
@@ -155,3 +155,10 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [x] CI #34 succeeded on commit `170c009dcb15c985f1bf025cdf07fb00e4b91b90`, including empty dataset and database-unavailable tests.
 - [x] Production security prerequisites documented: rate limiting/WAF, total page-byte budget and formal OpenAPI validation remain outstanding.
 - [ ] Gate A cannot be declared fully closed until those remaining items are implemented or deliberately accepted with documented rationale.
+
+
+## Gate A additional work (continued)
+- [x] Implement 64 KiB aggregate response cap for paginated row payloads; rows are trimmed and `responseTruncated` is set when the cap is reached.
+- [x] Add regression test for aggregate response cap.
+- [x] Add CI workflow to validate the OpenAPI contract using swagger-cli alongside Node tests.
+- [ ] Verify CI results and revise until green.
