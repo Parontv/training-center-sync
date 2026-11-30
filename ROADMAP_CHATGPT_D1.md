@@ -6,8 +6,8 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 ## Phase 1 — Static audit (source review complete; live validation pending)
 - Worker: `training-center-sync`, D1 binding `DB`.
 - Source: `src/index.js` monolithic Worker.
-- Current cron in `wrangler.toml`: `*/3 * * * *` and `0 10,11 * * *`.
-- Confirmed in code: `*/3` currently invokes `runScheduledSync()`, which acquires `garmin_backfill` lock and calls `runBackfill()` (historical cursor).
+- Historical cron `*/3 * * * *` and its backfill handler were removed in the development branch.
+- Development branch retains `0 10,11 * * *` and the Rome-noon daily-sync guard; production remains unchanged until deployment.
 - Confirmed in code: `0 10,11 * * *` invokes `runScheduledDailySync()`, with Rome noon guard, and calls `runSync()` for the previous Rome date. This is the daily Garmin sync to preserve.
 - Manual `POST /sync` is separately protected by `SYNC_BEARER_TOKEN` and uses a rolling sync.
 - `/backfill`, status monitoring/UI, and status payload currently contain backfill-specific logic.
@@ -19,7 +19,7 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 - Preserve archive data, tables, daily sync, manual sync, locks needed by sync, and export/read routes.
 - Update README and status endpoint to describe the ongoing sync, not backfill.
 - Avoid deleting historical rows or performing D1 migrations.
-- Backfill retirement and cron preservation implemented in the development branch; CI passed on commit `68a0c52`, with newer test commit pending.
+- Backfill retirement and cron preservation implemented in the development branch; CI run #14 passed for commit `6517971`; subsequent API hardening commits are awaiting their CI run.
 
 ## Phase 3 — Stabilize Garmin Sync (static review/tests in progress; live operation untouched)
 - Review/strengthen lock handling, error reporting, freshness, retry behavior, duplicate prevention and dataset completeness.
@@ -64,4 +64,4 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 - API setup instructions drafted; actual Worker URL, secret and deployed API verification remain external prerequisites.
 - No production changes have been applied.
 
-- API route-parameter decoding now returns controlled 400 errors on malformed percent-encoding; regression test added. CI run #14 is checking this latest test/code revision.
+- API route-parameter decoding now returns controlled 400 errors on malformed percent-encoding; regression test added. Run #14 passed; a further malformed-dataset-encoding regression test was added after it and is awaiting CI.
