@@ -19,6 +19,7 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 - Preserve archive data, tables, daily sync, manual sync, locks needed by sync, and export/read routes.
 - Update README and status endpoint to describe the ongoing sync, not backfill.
 - Avoid deleting historical rows or performing D1 migrations.
+- Backfill retirement and cron preservation implemented in the development branch; CI verification pending on latest commits.
 
 ## Phase 3 — Stabilize Garmin Sync
 - Review/strengthen lock handling, error reporting, freshness, retry behavior, duplicate prevention and dataset completeness.
@@ -36,6 +37,7 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 - No arbitrary SQL and no mutation routes.
 
 ## Phase 7 — Security and OpenAPI
+- Initial CI run passed on commit `1745c28`; expanded tests and boundary fix are being added, requiring a fresh CI run.
 - Separate `CHATGPT_READ_TOKEN`; never reuse Garmin or sync secrets.
 - Tests for auth, query bounds, pagination, leakage, mutation attempts and OpenAPI validation.
 
