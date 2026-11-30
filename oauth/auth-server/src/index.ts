@@ -16,14 +16,20 @@ const esc = (s: string) => s.replace(/[&<>'"]/g, c => ({ "&":"&amp;", "<":"&lt;"
 function html(details:any, handle:string) {
   return '<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Training Center OAuth</title><body style="font:16px system-ui;max-width:620px;margin:40px auto;padding:24px"><h1>Autorizza Training Center</h1><p><b>'+esc(details.clientName)+'</b> richiede accesso ai dati Garmin.</p><p>Destinazione: <b>'+esc(details.redirectHost)+'</b></p><p>Permessi:</p>'+details.scope.map((s:string)=>'<label style="display:block;padding:8px"><input type="checkbox" checked disabled> '+esc(s)+'</label>').join("")+'<form method="post"><input type="hidden" name="handle" value="'+esc(handle)+'"><button name="decision" value="approve" style="padding:12px">Autorizza sola lettura</button> <button name="decision" value="deny" style="padding:12px">Rifiuta</button></form><p>Accesso limitato alla lettura. Nessuna modifica o sincronizzazione.</p></body></html>';
 }
+class AccessIdentityError extends Error {}
 async function verifyAccessIdentity(request:Request,env:Env) {
   const assertion=request.headers.get("Cf-Access-Jwt-Assertion");
-  if(!assertion||!env.ACCESS_TEAM_DOMAIN||!env.ACCESS_AUD)throw new Error("Access identity missing");
-  const issuer=env.ACCESS_TEAM_DOMAIN.replace(/\/$/,"");
-  const jwks=createRemoteJWKSet(new URL(issuer+"/cdn-cgi/access/certs"));
-  const {payload}=await jwtVerify(assertion,jwks,{issuer,audience:env.ACCESS_AUD});
-  if(typeof payload.sub!=="string"||!payload.sub)throw new Error("Access subject missing");
-  return {userId:payload.sub,email:typeof payload.email==="string"?payload.email:undefined};
+  if(!assertion||!env.ACCESS_TEAM_DOMAIN||!env.ACCESS_AUD)throw new AccessIdentityError("Access identity missing");
+  try {
+    const issuer=env.ACCESS_TEAM_DOMAIN.replace(/\\/$/,"");
+    const jwks=createRemoteJWKSet(new URL(issuer+"/cdn-cgi/access/certs"));
+    const {payload}=await jwtVerify(assertion,jwks,{issuer,audience:env.ACCESS_AUD});
+    if(typeof payload.sub!=="string"||!payload.sub)throw new AccessIdentityError("Access subject missing");
+    return {userId:payload.sub,email:typeof payload.email==="string"?payload.email:undefined};
+  } catch(e) {
+    if(e instanceof AccessIdentityError) throw e;
+    throw new AccessIdentityError("Access assertion invalid");
+  }
 }
 async function authorize(request:Request,env:Env) {
   const identity=await verifyAccessIdentity(request,env);
@@ -56,7 +62,7 @@ export default class AuthServer extends WorkerEntrypoint<Env>{
     if(new URL(request.url).pathname==="/authorize"){
       try{return await authorize(request,this.env);}
       catch(e){
-        if(e instanceof Error && (e.message === "Access identity missing" || e.message === "Access subject missing" || e.message.startsWith("JWT"))) return new Response("Cloudflare Access authentication required",{status:401,headers:{"cache-control":"no-store"}});
+        if(e instanceof AccessIdentityError) return new Response("Cloudflare Access authentication required",{status:401,headers:{"cache-control":"no-store"}});
         if(e instanceof AuthorizationError){
           if(e.redirectTo)return Response.redirect(e.redirectTo,302);
           return new Response(e.description,{status:400});
