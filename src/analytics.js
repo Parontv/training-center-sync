@@ -9,7 +9,7 @@ const MAX_RANGE_DAYS = 366;
 const MAX_OFFSET = 10000;
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache":"no-store"}});
 function validDate(v){if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
-function boundedRange(from,to){if(!validDate(from)||!validDate(to)||from>to)return false;return (Date.parse(to+"T00:00:00Z")-Date.parse(from+"T00:00:00Z"))/86400000<=MAX_RANGE_DAYS;}
+function boundedRange(from,to){if(!validDate(from)||!validDate(to)||from>to)return false;return (Date.parse(to+"T00:00:00Z")-Date.parse(from+"T00:00:00Z"))/86400000<MAX_RANGE_DAYS;}
 function nextDateExclusive(date){const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);}
 function auth(request,env){const token=env.CHATGPT_READ_TOKEN;return Boolean(token && request.headers.get("Authorization")==="Bearer "+token);}
 async function count(db,table){const row=await db.prepare("SELECT COUNT(*) AS n FROM "+table).first();return Number(row?.n||0);}
