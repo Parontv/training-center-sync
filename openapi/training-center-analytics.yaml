@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Training Center Analytics API
   version: 1.0.0
-  description: Bounded, authenticated, read-only API for Garmin D1. Payload JSON is parsed and individual raw payloads above 8000 bytes are replaced with a truncation marker. Requires CHATGPT_READ_TOKEN configured as a Worker secret.
+  description: Read-only analytics access to Training Center Garmin D1. All calls require CHATGPT_READ_TOKEN. Date ranges are limited to 366 calendar days and pages to 100 rows; raw JSON payloads larger than 8000 bytes are replaced by truncation markers.
 servers:
   - url: https://training-center-sync.example.workers.dev
 security:
@@ -15,58 +15,63 @@ paths:
       responses:
         '200': { description: Archive counts }
         '401': { description: Unauthorized }
-        '500': { description: Internal error }\n        '503': { description: Database unavailable }
+        '503': { description: Database unavailable }
   /api/v1/catalog:
     get:
       operationId: getCatalog
       summary: Allowed dataset identifiers and API limits
       responses:
-        '200': { description: Catalog }
+        '200': { description: Dataset allowlist and bounds }
         '401': { description: Unauthorized }
   /api/v1/sync-status:
     get:
       operationId: getSyncStatus
       summary: Latest sync run summary
       responses:
-        '200': { description: Latest run }
+        '200': { description: Latest run summary }
         '401': { description: Unauthorized }
+        '503': { description: Database unavailable }
   /api/v1/activities:
     get:
       operationId: listActivities
-      summary: List activities
+      summary: List activities with bounded pagination and optional date filter
       parameters:
-        - { name: from, in: query, schema: { type: string, format: date } }
-        - { name: to, in: query, schema: { type: string, format: date } }
-        - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
-        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: from, in: query, schema: { type: string, format: date }, description: Must be supplied together with to }
+        - { name: to, in: query, schema: { type: string, format: date }, description: Must be supplied together with from }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, maximum: 10000, default: 0 } }
       responses:
-        '200': { description: Activity page with bounded pagination }
+        '200': { description: Activity page }
         '400': { description: Invalid date range or pagination }
         '401': { description: Unauthorized }
+        '503': { description: Database unavailable }
   /api/v1/activities/{id}:
     get:
       operationId: getActivity
-      summary: Activity summary and available detail
+      summary: Activity summary and bounded detail payload
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
-        '200': { description: Activity summary and bounded detail payload }
-        '404': { description: Activity not found }
+        '200': { description: Activity summary and parsed detail payload }
+        '400': { description: Malformed path encoding }
         '401': { description: Unauthorized }
+        '404': { description: Activity not found }
+        '503': { description: Database unavailable }
   /api/v1/datasets/{dataset}:
     get:
       operationId: queryDataset
-      summary: Query an allowlisted Garmin dataset over a bounded date range
+      summary: Query allowlisted Garmin dataset over bounded date range
       parameters:
         - { name: dataset, in: path, required: true, schema: { type: string } }
         - { name: from, in: query, required: true, schema: { type: string, format: date } }
         - { name: to, in: query, required: true, schema: { type: string, format: date } }
-        - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
-        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, maximum: 10000, default: 0 } }
       responses:
-        '200': { description: Dataset page; raw_json payloads parsed into data and bounded to 8000 bytes per record }
-        '400': { description: Invalid range, pagination or dataset }
+        '200': { description: Dataset page; data contains parsed payloads capped at 8000 bytes per record }
+        '400': { description: Invalid date range, pagination, or dataset }
         '401': { description: Unauthorized }
+        '503': { description: Database unavailable }
 components:
   securitySchemes:
     BearerAuth:
