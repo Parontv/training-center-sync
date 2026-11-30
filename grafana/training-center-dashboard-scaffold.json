@@ -1,0 +1,488 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "schemaVersion": 39,
+  "tags": [
+    "training-center",
+    "garmin",
+    "api-scaffold",
+    "phase-d"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "from",
+        "type": "textbox",
+        "label": "Da (YYYY-MM-DD)",
+        "query": "2026-01-01",
+        "current": {
+          "text": "2026-01-01",
+          "value": "2026-01-01"
+        }
+      },
+      {
+        "name": "to",
+        "type": "textbox",
+        "label": "A (YYYY-MM-DD)",
+        "query": "2026-11-29",
+        "current": {
+          "text": "2026-11-29",
+          "value": "2026-11-29"
+        }
+      }
+    ]
+  },
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "title": "Training Center · Garmin",
+  "uid": "training-center-garmin-api",
+  "version": 2,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Attività per giorno",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "infinity"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/training/summary?from=$from&to=$to",
+          "parser": "backend",
+          "format": "timeseries",
+          "rootSelector": "activities.daily",
+          "columns": [
+            {
+              "selector": "date",
+              "type": "time"
+            },
+            {
+              "selector": "activities",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Distanza giornaliera (m)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "infinity"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/training/summary?from=$from&to=$to",
+          "parser": "backend",
+          "format": "timeseries",
+          "rootSelector": "activities.daily",
+          "columns": [
+            {
+              "selector": "date",
+              "type": "time"
+            },
+            {
+              "selector": "distance_m",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthm"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Durata giornaliera (s)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "infinity"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/training/summary?from=$from&to=$to",
+          "parser": "backend",
+          "format": "timeseries",
+          "rootSelector": "activities.daily",
+          "columns": [
+            {
+              "selector": "date",
+              "type": "time"
+            },
+            {
+              "selector": "duration_s",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Calorie attività",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "infinity"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/training/summary?from=$from&to=$to",
+          "parser": "backend",
+          "format": "timeseries",
+          "rootSelector": "activities.daily",
+          "columns": [
+            {
+              "selector": "date",
+              "type": "time"
+            },
+            {
+              "selector": "calories",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kcal"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "FC massima giornaliera",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "infinity"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/training/summary?from=$from&to=$to",
+          "parser": "backend",
+          "format": "timeseries",
+          "rootSelector": "activities.daily",
+          "columns": [
+            {
+              "selector": "date",
+              "type": "time"
+            },
+            {
+              "selector": "max_hr",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bpm"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Tipi attività",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "infinity"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/training/summary?from=$from&to=$to",
+          "parser": "backend",
+          "format": "table",
+          "rootSelector": "activities.byType",
+          "columns": [
+            {
+              "selector": "activity_type",
+              "type": "string"
+            },
+            {
+              "selector": "activities",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Copertura archivio daily_records",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "infinity"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/training/summary?from=$from&to=$to",
+          "parser": "backend",
+          "format": "table",
+          "rootSelector": "dailyRecords.rows",
+          "columns": [
+            {
+              "selector": "record_date",
+              "type": "time"
+            },
+            {
+              "selector": "dataset",
+              "type": "string"
+            },
+            {
+              "selector": "records",
+              "type": "number"
+            },
+            {
+              "selector": "updated_at",
+              "type": "time"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Riepilogo attività giornaliero",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "infinity"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/training/activities?from=$from&to=$to&limit=200",
+          "parser": "backend",
+          "format": "table",
+          "rootSelector": "activities",
+          "columns": [
+            {
+              "selector": "activity_id",
+              "type": "string"
+            },
+            {
+              "selector": "start_time_local",
+              "type": "time"
+            },
+            {
+              "selector": "activity_type",
+              "type": "string"
+            },
+            {
+              "selector": "activity_name",
+              "type": "string"
+            },
+            {
+              "selector": "distance_m",
+              "type": "number"
+            },
+            {
+              "selector": "duration_s",
+              "type": "number"
+            },
+            {
+              "selector": "calories",
+              "type": "number"
+            },
+            {
+              "selector": "average_hr",
+              "type": "number"
+            },
+            {
+              "selector": "max_hr",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    }
+  ]
+}

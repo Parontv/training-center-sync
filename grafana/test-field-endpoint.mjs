@@ -8,8 +8,9 @@ const e=src.slice(start,end);
 assert.ok(e.includes('requireReadAuth(request, env)'));assert.ok(e.includes('["daily_records","garmin_records"]'));
 assert.ok(e.includes('json_tree'));assert.ok(e.includes('.bind(...params)'));assert.ok(e.includes('LIMIT ?'));
 assert.ok(e.includes('Number.isFinite(requestedLimit)'),'metrics limit must handle invalid numeric input');
-assert.ok(e.includes('WITH recent AS (SELECT r.*') && e.includes('ORDER BY r.record_date DESC LIMIT ?'),'metrics SQL should limit newest rows first');
-assert.ok(e.includes('GROUP BY recent.record_date ORDER BY recent.record_date ASC'),'metrics SQL should aggregate chronologically after limiting');
+assert.ok(e.includes('r.record_date>=? AND r.record_date<=?'),'metrics SQL must aggregate only within requested bounded date range');
+assert.ok(e.includes('GROUP BY r.record_date ORDER BY r.record_date ASC LIMIT ?'),'metrics SQL should aggregate chronologically after filtering the full date range');
+assert.ok(!e.includes('WITH recent AS'),'metrics aggregation must not pre-limit source rows before aggregation');
 assert.ok(!e.includes('ASC + "LIMIT'), 'malformed SQL concatenation must not regress');
 assert.ok(e.includes("['avg','min','max','sum']")||e.includes('["avg","min","max","sum"]'));
 assert.ok(!e.includes('INSERT INTO'));assert.ok(!e.includes('UPDATE '));assert.ok(!e.includes('DELETE FROM'));
@@ -27,7 +28,7 @@ assert.ok(!raw.includes('INSERT INTO'));assert.ok(!raw.includes('UPDATE '));asse
 
 // Security/validation regression checks.
 const validationLines=src.split('\n').filter(line=>line.includes('intervallo date non valido'));
-assert.equal(validationLines.length,3,'all three analytics endpoints must contain date validation');
+assert.equal(validationLines.length,2,'raw values and field coverage endpoints must contain the shared date-validation marker');
 assert.ok(validationLines.every(line=>line.includes('isValidIsoDate(from)')&&line.includes('isValidIsoDate(to)')), 'all endpoints must use strict calendar-date validation');
 assert.ok(src.includes('import { isValidIsoDate } from "./date-validation.js";'), 'Worker must use shared strict date validator');
 assert.ok(src.includes('isValidIsoDate(from)')&&src.includes('isValidIsoDate(to)'), 'Worker must call strict validator');

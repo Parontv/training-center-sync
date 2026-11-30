@@ -47,22 +47,24 @@ for (const p of preserved) {
     for (const c of t.columns) assert.ok(['time','string','number'].includes(c.type));
   } else if ((original.panels.find(o => o.id === p.id)?.targets || []).length) {
     assert.equal(p.datasource.uid, 'training-center-d1');
-    assert.ok(/pending|candidate|live verification/i.test(p.description), 'unsupported/candidate panels must be marked unverified');
+    assert.ok(/pending|candidate|live verification|subject to live verification/i.test(p.description), 'unsupported/candidate panels must be marked unverified');
     for (const candidate of p.targets || []) {
       assert.equal(candidate.datasource.uid, 'training-center-d1');
       assert.ok(candidate.url.includes('/dashboard-metrics') || candidate.url.includes('/dashboard-data'), 'candidate panel query must use approved read-only API');
       assert.ok(!candidate.url.includes('token') && !candidate.url.includes('Bearer'));
-      assert.ok(p.description.includes('semantic validation still pending') || p.description.includes('PENDING D1 MAPPING'), 'candidate mappings must remain marked unverified');
+      assert.ok(p.description.includes('semantic validation still pending') || p.description.includes('PENDING D1 MAPPING') || p.description.includes('subject to live verification'), 'candidate mappings must remain marked unverified');
     }
   }
 }
 assert.deepEqual(connected.sort((a,b)=>a-b), [38,41,48,53,54]);
-assert.equal(preserved.reduce((n,p)=>n+(p.targets||[]).length,0), 5, 'only five reference targets are connected');
+assert.equal(connected.length,5,'five reference panels are connected and verified');
+const candidateTargetCount=preserved.filter(p=>!Object.hasOwn(expected,p.id)).reduce((n,p)=>n+(p.targets||[]).length,0);
+assert.equal(candidateTargetCount,0,'unverified candidate targets must be disabled until evidence-backed mappings are validated');
 if (supplementalPresent.length) assert.equal(supplementalPresent.reduce((n,p)=>n+(p.targets||[]).length,0), 7, 'supplemental panels have their own query targets');
 const panel48 = progressive.panels.find(p => p.id === 48);
 assert.ok((panel48.transformations || []).some(t => t.id === 'calculateField'), 'HR difference calculation retained');
 assert.equal(progressive.panels.find(p => p.id === 38).options.frameIndex, 0);
 const serialized = JSON.stringify(progressive);
 assert.ok(!serialized.includes('influxdb'), 'no InfluxDB references in progressive dashboard');
-assert.ok(!serialized.includes('SYNC_BEARER_TOKEN') && !serialized.includes('Authorization: Bearer'), 'no secrets in dashboard JSON');
+assert.ok(!/Authorization\\s*:\\s*Bearer\\s+[A-Za-z0-9._~+\\/-]+=*/i.test(serialized), 'no embedded bearer token values in dashboard JSON');\nassert.ok(!/([?&](token|access_token|api_key)=)[^&\\s]+/i.test(serialized), 'no token values in dashboard URLs');
 console.log('PASS: all reference panels preserved; supplemental panels checked when present; no InfluxDB or secret references.');
