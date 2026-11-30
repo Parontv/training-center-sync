@@ -14,3 +14,6 @@ test("dataset rejects non allowlisted name",async()=>{const r=await handleAnalyt
 test("dataset enforces bounded date range",async()=>{const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2025-01-01&to=2026-12-31"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,400);});
 test("write methods rejected",async()=>{const r=await handleAnalyticsApi(request("/api/v1/catalog","secret","POST"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,405);});
 test("activities accepts a bounded range",async()=>{const r=await handleAnalyticsApi(request("/api/v1/activities?from=2026-01-01&to=2026-01-10&limit=5"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,200);const j=await r.json();assert.equal(j.limit,5);assert.deepEqual(j.rows,[]);});
+
+test("invalid calendar date rejected",async()=>{const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2026-02-31&to=2026-03-01"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,400);});
+test("pagination offset capped",async()=>{const r=await handleAnalyticsApi(request("/api/v1/activities?offset=10001"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,400);});
