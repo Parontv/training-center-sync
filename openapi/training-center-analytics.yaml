@@ -1,0 +1,68 @@
+openapi: 3.1.0
+info:
+  title: Training Center Analytics API
+  version: 1.0.0
+  description: Bounded, authenticated, read-only API for Garmin D1. Requires CHATGPT_READ_TOKEN configured as a Worker secret.
+servers:
+  - url: https://training-center-sync.example.workers.dev
+security:
+  - BearerAuth: []
+paths:
+  /api/v1/overview:
+    get:
+      operationId: getOverview
+      summary: Counts of archive tables
+      responses:
+        '200': { description: Archive counts }
+        '401': { description: Unauthorized }
+  /api/v1/catalog:
+    get:
+      operationId: getCatalog
+      summary: Allowed dataset identifiers and API limits
+      responses:
+        '200': { description: Catalog }
+  /api/v1/sync-status:
+    get:
+      operationId: getSyncStatus
+      summary: Latest sync run summary
+      responses:
+        '200': { description: Latest run }
+  /api/v1/activities:
+    get:
+      operationId: listActivities
+      summary: List activities
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+      responses:
+        '200': { description: Activity page }
+        '400': { description: Invalid date range }
+  /api/v1/activities/{id}:
+    get:
+      operationId: getActivity
+      summary: Activity summary and available detail
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Activity and detail }
+        '404': { description: Activity not found }
+  /api/v1/datasets/{dataset}:
+    get:
+      operationId: queryDataset
+      summary: Query an allowlisted Garmin dataset over a bounded date range
+      parameters:
+        - { name: dataset, in: path, required: true, schema: { type: string } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+      responses:
+        '200': { description: Dataset page }
+        '400': { description: Invalid range or dataset }
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
