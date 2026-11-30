@@ -34,9 +34,15 @@ jobs:
       - name: Install resource worker dependencies
         working-directory: oauth/resource-worker
         run: npm install
+      - name: Generate auth Worker types
+        working-directory: oauth/auth-server
+        run: npx wrangler types
       - name: TypeScript compile auth worker
         working-directory: oauth/auth-server
-        run: npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM src/index.ts
+        run: npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM src/index.ts worker-configuration.d.ts
+      - name: Generate resource Worker types
+        working-directory: oauth/resource-worker
+        run: npx wrangler types
       - name: TypeScript compile resource worker
         working-directory: oauth/resource-worker
-        run: npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM src/index.ts
+        run: npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM src/index.ts worker-configuration.d.ts
