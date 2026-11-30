@@ -196,3 +196,11 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [ ] GitHub Actions run discovery for the diagnostics branch currently returns zero runs; cannot claim CI pass.
 - [ ] Cloudflare build/provider preview still needs diagnosis from Cloudflare build logs (previous failure is not reproduced/diagnosed yet).
 - [ ] Gate C/D/E still require deployment and live D1 verification; no merge or deployment performed.
+
+
+## Consolidation checkpoint (2026-11-30, final continuation)
+- [x] PR #15 diagnostics changes (module, `/diagnostics` route, regression test, CI trigger) merged by squash into the PR #13 feature branch, not into `main`.
+- [x] Diagnostics branch merge commit: `b477ff6c57f936617f080233a40fc78d3ee3437c`.
+- [x] CI on the consolidated feature-branch head: Analytics API tests run #54 and formal API validation run #12 started; awaiting completion.
+- [ ] Cloudflare provider build failure still requires dashboard build logs to identify cause; no production deployment.
+- [ ] Gate C/D/E remain external: deployment, live D1 verification, and ChatGPT connection.
