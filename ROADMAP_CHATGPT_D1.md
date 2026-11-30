@@ -138,3 +138,7 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [x] Added malformed dataset JSON test and API cap assertions.
 - [ ] CI validation for latest changes pending.
 - [ ] Remaining static review: schema consistency, contract completeness, and release checklist.
+
+
+### CI regression repair
+- [x] Latest CI surfaced an incorrectly constructed test boundary (365-day difference was within the accepted range). The test was corrected to exceed the 366-calendar-day policy; implementation unchanged. Awaiting CI on the corrected test and latest contract changes.
