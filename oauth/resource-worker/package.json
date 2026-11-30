@@ -1,0 +1,8 @@
+{
+  "name": "training-center-mcp-resource",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.0.0"
+  }
+}
