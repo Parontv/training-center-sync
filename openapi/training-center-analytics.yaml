@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Training Center Analytics API
   version: 1.0.0
-  description: Read-only analytics access to Training Center Garmin D1. All calls require CHATGPT_READ_TOKEN. Date ranges are limited to 366 calendar days and pages to 100 rows; raw JSON payloads larger than 8000 bytes are replaced by truncation markers.
+  description: Read-only analytics access to Training Center Garmin D1. All calls require CHATGPT_READ_TOKEN. Date ranges are limited to 366 calendar days and pages to 100 rows; raw JSON payloads larger than 8000 bytes are replaced by truncation markers and page responses are capped at 64 KiB by trimming rows.
 servers:
   - url: https://training-center-sync.listaconcerti.workers.dev
 security:
