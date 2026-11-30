@@ -1,0 +1,69 @@
+name: Deploy MCP OAuth Workers
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DEPLOY to deploy the OAuth and MCP resource Workers
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: ${{ inputs.confirm == 'DEPLOY' }}
+    runs-on: ubuntu-latest
+    environment: cloudflare-mcp-deploy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/mcp-connectivity-completion
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate deployment configuration
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          OAUTH_KV_ID: ${{ secrets.OAUTH_KV_ID }}
+          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+          CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
+        run: |
+          set -eu
+          for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID ACCESS_TEAM_DOMAIN ACCESS_AUD CHATGPT_READ_TOKEN; do
+            if [ -z "${!name}" ]; then echo "Missing deployment setting: $name"; exit 1; fi
+          done
+      - name: Deploy OAuth Authorization Worker
+        working-directory: oauth/auth-server
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          OAUTH_KV_ID: ${{ secrets.OAUTH_KV_ID }}
+          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+        run: |
+          set -eu
+          sed -i "s/REPLACE_WITH_KV_NAMESPACE_ID/$OAUTH_KV_ID/" wrangler.toml
+          sed -i "s|https://YOUR-TEAM.cloudflareaccess.com|$ACCESS_TEAM_DOMAIN|" wrangler.toml
+          sed -i "s|CONFIGURE_ACCESS_APPLICATION_AUD|$ACCESS_AUD|" wrangler.toml
+          npm ci
+          npx wrangler deploy
+      - name: Configure Resource Worker legacy bridge secret
+        working-directory: oauth/resource-worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
+        run: |
+          set -eu
+          npm ci
+          printf '%s' "$CHATGPT_READ_TOKEN" | npx wrangler secret put CHATGPT_READ_TOKEN
+      - name: Deploy MCP Resource Worker
+        working-directory: oauth/resource-worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: npx wrangler deploy
