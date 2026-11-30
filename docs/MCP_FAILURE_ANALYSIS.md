@@ -22,3 +22,12 @@
 
 ## Environment limitation
 A live end-to-end authorization test requires the actual ChatGPT OAuth client/session and Cloudflare Access configuration. Repository CI alone cannot impersonate or confirm that client.
+
+## Audit update (2026-11-30, branch review)
+- Full source review of the MCP handler, Analytics API, Auth Worker, Resource Worker, Wrangler configs and deployment workflows performed.
+- Confirmed defect: MCP date validator used a double-escaped digit pattern and rejected valid YYYY-MM-DD values. Corrected in the PR branch and added a positive regression test. The first CI run of that test failed, which exposed that the correction had not yet removed the extra escape; the source was then corrected again. A fresh CI run on the latest commit is required.
+- The API uses an allowlisted dataset set, parameterized D1 queries, bounded date ranges/pagination, per-row raw payload caps and response-byte truncation. No arbitrary SQL tool is exposed.
+- Deployment workflow for the dedicated read-only Worker is now manual-only and requires exact confirmation input `DEPLOY`; it previously had push-triggered deploy behavior.
+- OAuth deployment still depends on external Cloudflare Access/KV/secret configuration and cannot be verified from repository-only access.
+- OAuth live acceptance (authorization/consent, token exchange, resource-bound token, MCP calls through OAuth) remains unproven. Existing smoke checks only prove metadata and unauthenticated boundary behavior, not an authenticated end-to-end session.
+- No production deployment or D1 write has been performed in this audit.
