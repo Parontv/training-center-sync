@@ -55,3 +55,14 @@ test("malformed encoded activity id returns 400",async()=>{
 });
 
 test("malformed encoded dataset name returns 400",async()=>{const r=await handleAnalyticsApi(request("/api/v1/datasets/%ZZ?from=2026-01-01&to=2026-01-02"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,400);assert.deepEqual(await r.json(),{error:"invalid_path_encoding"});});
+
+test("dataset API parses and bounds raw payloads",async()=>{
+ const db={prepare(sql){return {sql,bind(){return this;},async first(){return null;},async all(){return {results:[{dataset:"sleep",record_key:"1",record_date:"2026-01-01",raw_json:'{"ok":true}',retrieved_at:"now"},{dataset:"sleep",record_key:"2",record_date:"2026-01-02",raw_json:"x".repeat(25000),retrieved_at:"now"}]}}};}};
+ const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2026-01-01&to=2026-01-02"),{DB:db,CHATGPT_READ_TOKEN:"secret"});
+ const j=await r.json();assert.equal(r.status,200);assert.deepEqual(j.rows[0].data,{ok:true});assert.equal(j.rows[1].data.truncated,true);assert.equal(j.rows[1].raw_json,undefined);
+});
+test("activity detail response does not select normalized raw_json",async()=>{
+ const sqls=[];const db={prepare(sql){sqls.push(sql);return {bind(){return this;},async first(){if(sql.includes("FROM activities"))return {activity_id:"1"};return {raw_json:"{}"};},async all(){return {results:[]}}};}};
+ await handleAnalyticsApi(request("/api/v1/activities/1"),{DB:db,CHATGPT_READ_TOKEN:"secret"});
+ assert.ok(sqls.some(s=>s.includes("FROM activities")&&!s.includes("raw_json")));
+});
