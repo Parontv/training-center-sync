@@ -11,7 +11,8 @@ const error=(code,message)=>({jsonrpc:"2.0",error:{code,message}});
 function response(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json","cache-control":"no-store"}});}
 export async function handleMcp(request,env){
  if(new URL(request.url).pathname!=="/mcp")return null;
- if(request.method!=="POST")return response({error:"method_not_allowed"},405);\n const accept=request.headers.get("Accept")||"";\n if(!accept.includes("application/json")&&!accept.includes("text/event-stream"))return response({error:"unsupported_accept"},406);\n if(request.headers.get("Content-Type")?.split(";")[0].trim()!=="application/json")return response({error:"unsupported_content_type"},415);
+ if(request.method!=="POST")return response({error:"method_not_allowed"},405);
+ const accept=request.headers.get("Accept")||"";\n if(!accept.includes("application/json")&&!accept.includes("text/event-stream"))return response({error:"unsupported_accept"},406);\n if(request.headers.get("Content-Type")?.split(";")[0].trim()!=="application/json")return response({error:"unsupported_content_type"},415);
  if(!env.CHATGPT_READ_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.CHATGPT_READ_TOKEN)return response({error:"unauthorized"},401);
  let body;try{body=await request.json();}catch{return response(error(-32700,"Parse error"),400);}
  if(!body||body.jsonrpc!=="2.0"||typeof body.method!=="string")return response(error(-32600,"Invalid request"),400);
