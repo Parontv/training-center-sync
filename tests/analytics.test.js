@@ -48,3 +48,8 @@ test("malformed activity detail JSON is handled safely",async()=>{
  const r=await handleAnalyticsApi(request("/api/v1/activities/123"),{DB:db,CHATGPT_READ_TOKEN:"secret"});
  assert.equal(r.status,200);assert.deepEqual((await r.json()).detail.data,{parseError:true});
 });
+
+test("malformed encoded activity id returns 400",async()=>{
+ const r=await handleAnalyticsApi(request("/api/v1/activities/%ZZ"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});
+ assert.equal(r.status,400);
+});
