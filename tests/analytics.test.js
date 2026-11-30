@@ -76,3 +76,16 @@ test("date range maximum is enforced and offset beyond bound rejected",async()=>
  const db=fakeDB();const tooLong=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2024-12-31&to=2026-01-01"),{DB:db,CHATGPT_READ_TOKEN:"secret"});assert.equal(tooLong.status,400);
  const tooFar=await handleAnalyticsApi(request("/api/v1/activities?offset=10001"),{DB:db,CHATGPT_READ_TOKEN:"secret"});assert.equal(tooFar.status,400);
 });
+
+test("empty dataset page is represented safely",async()=>{
+ const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2026-01-01&to=2026-01-01"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});
+ const j=await r.json();assert.equal(r.status,200);assert.deepEqual(j.rows,[]);assert.equal(j.nextOffset,null);
+});
+test("activity detail missing record is 404 and no raw data is leaked",async()=>{
+ const r=await handleAnalyticsApi(request("/api/v1/activities/absent"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});
+ const j=await r.json();assert.equal(r.status,404);assert.equal(j.error,"not_found");
+});
+test("API missing database returns controlled 503",async()=>{
+ const r=await handleAnalyticsApi(request("/api/v1/catalog"),{CHATGPT_READ_TOKEN:"secret"});
+ assert.equal(r.status,503);assert.deepEqual(await r.json(),{error:"database_unavailable"});
+});
