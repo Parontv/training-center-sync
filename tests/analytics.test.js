@@ -107,3 +107,7 @@ test("total response byte budget keeps pagination offset aligned with returned r
 
 
 test("diagnostics page does not persist token and includes clear/test controls",()=>{const html=diagnosticsHtml();assert.equal(html.includes("localStorage"),false);assert.ok(html.includes("Esegui test read-only"));assert.ok(html.includes("Cancella token"));});
+
+
+test("API responses use no-store caching headers",async()=>{const r=await handleAnalyticsApi(request("/api/v1/catalog"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.headers.get("cache"),"no-store");assert.match(r.headers.get("content-type"),/application\/json/);});
+test("API rejects OPTIONS without exposing a permissive CORS policy",async()=>{const r=await handleAnalyticsApi(request("/api/v1/catalog","secret","OPTIONS"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,405);assert.equal(r.headers.get("access-control-allow-origin"),null);});
