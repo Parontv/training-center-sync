@@ -56,6 +56,7 @@ export default class AuthServer extends WorkerEntrypoint<Env>{
     if(new URL(request.url).pathname==="/authorize"){
       try{return await authorize(request,this.env);}
       catch(e){
+        if(e instanceof Error && e.message === "Access identity missing") return new Response("Cloudflare Access authentication required",{status:401,headers:{"cache-control":"no-store"}});
         if(e instanceof AuthorizationError){
           if(e.redirectTo)return Response.redirect(e.redirectTo,302);
           return new Response(e.description,{status:400});
