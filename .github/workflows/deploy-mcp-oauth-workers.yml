@@ -84,3 +84,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: npx wrangler deploy
+
+      - name: Live OAuth and MCP discovery smoke tests
+        run: |
+          set -eu
+          AUTH=https://training-center-oauth.listaconcerti.workers.dev
+          RESOURCE=https://training-center-mcp-resource.listaconcerti.workers.dev
+          curl --fail --silent --show-error "$AUTH/.well-known/oauth-authorization-server" | tee /tmp/auth-meta.json | jq -e '.issuer != null and .authorization_endpoint != null and .token_endpoint != null'
+          curl --fail --silent --show-error "$RESOURCE/.well-known/oauth-protected-resource/mcp" | tee /tmp/resource-meta.json | jq -e '.resource != null and (.authorization_servers | length > 0)'
+          status=$(curl --silent --show-error -o /tmp/mcp-unauth.json -w '%{http_code}' -X POST "$RESOURCE/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}')
+          test "$status" = "401"
+          echo "OAuth discovery and protected-resource boundary verified."
