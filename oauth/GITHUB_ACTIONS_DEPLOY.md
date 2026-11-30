@@ -1,29 +1,24 @@
 # GitHub Actions MCP deployment
 
-This repository now has a gated deployment workflow: `.github/workflows/deploy-mcp-oauth-workers.yml`.
-
-## Required GitHub configuration (one-time)
-Repository Settings -> Secrets and variables -> Actions:
+One-time Repository Settings -> Secrets and variables -> Actions configuration:
 
 **Secrets**
-- `CF_ACCOUNT_ID`: Cloudflare account ID
-- `CF_API_TOKEN`: Cloudflare API token with Workers deployment and KV namespace read permissions appropriate to this account
-- `OAUTH_KV_ID`: ID of the KV namespace created for OAuth storage
-- `CHATGPT_READ_TOKEN`: dedicated random bearer secret used only by the MCP bridge
+- `CF_ACCOUNT_ID`
+- `CF_API_TOKEN`
+- `OAUTH_KV_ID`
+- `CHATGPT_READ_TOKEN`
 
-**Variables**
-- `ACCESS_TEAM_DOMAIN`: Cloudflare Access team issuer domain (for example, https://<team>.cloudflareaccess.com)
-- `ACCESS_AUD`: Access application audience tag
+No repository Variables are required.
 
-Create the KV namespace first and configure Access. Do not use or paste Garmin credentials, sync tokens, or the MCP secret in chat. The bridge secret must be dedicated and random.
+The OAuth consent page is public and grants only the `mcp:read` scope. OAuth consent is not personal identity verification; keep the server limited to the intended client, monitor abuse, and review OAuth security before production use.
 
 ## Deploy
-1. Open Actions -> **Deploy MCP OAuth Workers**.
-2. Run workflow on the feature branch.
-3. Enter exactly `DEPLOY` in the confirmation field.
-4. The workflow deploys the authorization Worker, sets the bridge secret on the existing `training-center-sync` Worker without deploying its code, sets the same secret on the resource Worker, then deploys the resource Worker.
+1. Open Actions -> Deploy MCP OAuth Workers.
+2. Run workflow on `feat/mcp-connectivity-completion`.
+3. Enter `DEPLOY`.
+4. Workflow deploys the authorization Worker, sets the dedicated bridge secret on the existing Sync Worker without deploying its code, sets the secret on the resource Worker, and deploys Resource Worker.
 
-This workflow does not modify D1, migrations, Garmin data, or Sync Worker code/config beyond adding the dedicated secret.
+No D1 migrations, data writes, or Garmin Sync code changes are included.
 
-## Post-deployment checks
-Verify OAuth metadata and consent, invalid token rejection, MCP initialize/tools/list and each read-only tool. Live acceptance is still required; deployment success alone is not certification.
+## Live acceptance
+Test OAuth discovery/consent, token rejection, MCP initialize/tools/list and each read-only tool against live D1 before connecting ChatGPT.
