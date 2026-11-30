@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handleAnalyticsApi } from "../src/analytics.js";
+import { diagnosticsHtml } from "../src/diagnostics.js";
 
 function fakeDB(){
  const calls=[];
@@ -103,3 +104,6 @@ test("total response byte budget keeps pagination offset aligned with returned r
  const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2026-01-01&to=2026-01-01&limit=100&offset=20"),{DB:db,CHATGPT_READ_TOKEN:"secret"});
  const j=await r.json();assert.equal(r.status,200);assert.equal(j.responseTruncated,true);assert.equal(j.nextOffset,20+j.rows.length);
 });
+
+
+test("diagnostics page does not persist token and includes clear/test controls",()=>{const html=diagnosticsHtml();assert.equal(html.includes("localStorage"),false);assert.ok(html.includes("Esegui test read-only"));assert.ok(html.includes("Cancella token"));});
