@@ -34,7 +34,7 @@ async function authorize(request:Request,env:Env) {
     }
     const approved=await api.approveConsent(request,handle,{scope:["mcp:read"]});
     const userId=crypto.randomUUID();
-    const done=await api.completeAuthorization({request:approved.request,userId,scope:["mcp:read"],props:{userId}});
+    const done=await api.completeAuthorization({request:approved.request,userId,scope:["mcp:read"],metadata:{userId},props:{userId}});
     approved.headers.set("Location",done.redirectTo);
     return new Response(null,{status:302,headers:approved.headers});
   }
