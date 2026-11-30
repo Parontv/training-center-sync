@@ -89,3 +89,10 @@ test("API missing database returns controlled 503",async()=>{
  const r=await handleAnalyticsApi(request("/api/v1/catalog"),{CHATGPT_READ_TOKEN:"secret"});
  assert.equal(r.status,503);assert.deepEqual(await r.json(),{error:"database_unavailable"});
 });
+
+test("total response byte budget truncates rows safely",async()=>{
+ const rows=Array.from({length:20},(_,i)=>({dataset:"sleep",record_key:String(i),record_date:"2026-01-01",source_endpoint:"x",raw_json:JSON.stringify({blob:"x".repeat(7000)}),retrieved_at:"now"}));
+ const db={prepare(){return {bind(){return this;},async first(){return null;},async all(){return {results:rows}}};}};
+ const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2026-01-01&to=2026-01-01&limit=100"),{DB:db,CHATGPT_READ_TOKEN:"secret"});
+ const j=await r.json();assert.equal(r.status,200);assert.equal(j.responseTruncated,true);assert.ok(j.rows.length<20);assert.ok(new TextEncoder().encode(JSON.stringify(j)).length<=64*1024);
+});
