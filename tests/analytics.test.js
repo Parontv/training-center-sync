@@ -53,3 +53,5 @@ test("malformed encoded activity id returns 400",async()=>{
  const r=await handleAnalyticsApi(request("/api/v1/activities/%ZZ"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});
  assert.equal(r.status,400);
 });
+
+test("malformed encoded dataset name returns 400",async()=>{const r=await handleAnalyticsApi(request("/api/v1/datasets/%ZZ?from=2026-01-01&to=2026-01-02"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,400);assert.deepEqual(await r.json(),{error:"invalid_path_encoding"});});
