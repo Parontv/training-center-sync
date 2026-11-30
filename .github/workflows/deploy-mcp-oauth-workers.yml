@@ -28,12 +28,10 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           OAUTH_KV_ID: ${{ secrets.OAUTH_KV_ID }}
-          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
-          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
           CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
         run: |
           set -eu
-          for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID ACCESS_TEAM_DOMAIN ACCESS_AUD CHATGPT_READ_TOKEN; do
+          for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID CHATGPT_READ_TOKEN; do
             if [ -z "${!name}" ]; then echo "Missing deployment setting: $name"; exit 1; fi
           done
       - name: Deploy OAuth Authorization Worker
@@ -42,22 +40,19 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           OAUTH_KV_ID: ${{ secrets.OAUTH_KV_ID }}
-          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
-          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
         run: |
           set -eu
           python - <<'PY'
           import os
           from pathlib import Path
           p = Path("wrangler.toml")
-          content = p.read_text()
-          content = content.replace("REPLACE_WITH_KV_NAMESPACE_ID", os.environ["OAUTH_KV_ID"])
-          content = content.replace("https://YOUR-TEAM.cloudflareaccess.com", os.environ["ACCESS_TEAM_DOMAIN"])
-          content = content.replace("CONFIGURE_ACCESS_APPLICATION_AUD", os.environ["ACCESS_AUD"])
+          content = p.read_text().replace("REPLACE_WITH_KV_NAMESPACE_ID", os.environ["OAUTH_KV_ID"])
           p.write_text(content)
           PY
           npm ci
           npx wrangler deploy
+      - name: Install Wrangler for legacy secret configuration
+        run: npm install --global wrangler@4
       - name: Configure legacy Sync Worker bridge secret
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -65,7 +60,7 @@ jobs:
           CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
         run: |
           set -eu
-          printf '%s' "$CHATGPT_READ_TOKEN" | npx wrangler secret put CHATGPT_READ_TOKEN --name training-center-sync
+          printf '%s' "$CHATGPT_READ_TOKEN" | wrangler secret put CHATGPT_READ_TOKEN --name training-center-sync
       - name: Configure Resource Worker legacy bridge secret
         working-directory: oauth/resource-worker
         env:
