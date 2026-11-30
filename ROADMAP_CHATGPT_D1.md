@@ -79,14 +79,14 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 This roadmap is the execution checklist. Work proceeds sequentially, completing all repository-only work before requesting any production access.
 
 ## Gate A — Finish local/repository engineering
-- [ ] A1: Review Analytics API implementation end-to-end (SQL correctness, allowlisted tables/columns, date filtering, pagination, aggregate semantics, response shape and JSON parsing).
-- [ ] A2: Confirm API payload minimization: omit or safely redact raw Garmin JSON and sensitive fields; cap response sizes and document limits.
-- [ ] A3: Add tests for aggregation-before-pagination, inclusive/exclusive date semantics, empty datasets, null/malformed records, response caps, token validation and method/route handling.
-- [ ] A4: Review OpenAPI against implementation; validate syntax/schema and make every operation, auth scheme, parameter, response and error contract consistent.
+- [x] A1: Static end-to-end API review completed (SQL/allowlist/date filtering/pagination/response parsing); live schema still pending (SQL correctness, allowlisted tables/columns, date filtering, pagination, aggregate semantics, response shape and JSON parsing).
+- [x] A2: Payload minimization applied: normalized raw_json excluded and individual payload cap 8 KB; total response-size/live validation still pending: omit or safely redact raw Garmin JSON and sensitive fields; cap response sizes and document limits.
+- [ ] A3: Tests cover auth, route encoding, JSON parsing, payload bounds and pagination/date rejection; remaining coverage gaps (aggregation semantics and empty dataset cases) still need implementation, inclusive/exclusive date semantics, empty datasets, null/malformed records, response caps, token validation and method/route handling.
+- [x] A4: OpenAPI reviewed and expanded for endpoints, parameters, auth and response/error descriptions; formal YAML lint and live contract validation pending; validate syntax/schema and make every operation, auth scheme, parameter, response and error contract consistent.
 - [ ] A5: Add security review checklist: credential scope, token rotation, throttling/abuse limits, no-store, safe error messages, logs, CORS/action compatibility, secret leakage.
-- [ ] A6: Run the complete test suite and CI; repair regressions until green.
-- [ ] A7: Update README/setup/metric catalog and checkpoint roadmap; verify no stale backfill references remain in active UI/docs/config.
-- [ ] A8: Review PR diff and commit history; keep changes isolated and non-destructive.
+- [x] A6: CI run #33 succeeded for branch checkpoint 0909f2f; additional edits trigger new runs as applicable; repair regressions until green.
+- [x] A7: README/setup/catalog reviewed and updated in branch; static catalog explicitly distinguishes live verification and checkpoint roadmap; verify no stale backfill references remain in active UI/docs/config.
+- [ ] A8: PR review in progress; draft PR remains open and merge/deploy prohibited without approval; keep changes isolated and non-destructive.
 
 ## Gate B — Merge-ready review
 - [ ] B1: Check latest CI, review PR #13 diff, resolve comments and ensure branch is merge-ready.
@@ -142,3 +142,10 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 
 ### CI regression repair
 - [x] Latest CI surfaced an incorrectly constructed test boundary (365-day difference was within the accepted range). The test was corrected to exceed the 366-calendar-day policy; implementation unchanged. Awaiting CI on the corrected test and latest contract changes.
+
+
+## Gate A final static review checkpoint (2026-11-30)
+- CI #33 succeeded on branch checkpoint `0909f2f31fb538bd270c24b7999668f811b0c8b9`.
+- Static code review: GET-only API, bearer token, allowlisted dataset names, parameterized SQL, pagination and date bounds, no-store responses, safe malformed JSON and malformed route encoding handling, bounded individual payloads.
+- Remaining static work: formal OpenAPI YAML validation, additional tests for empty datasets and full aggregate semantics, total-response byte bounding, and abuse/rate-limit strategy. Static API is not certified production-ready until these are resolved.
+- Live schema, deployment and end-to-end checks remain blocked by external authorization/credentials.
