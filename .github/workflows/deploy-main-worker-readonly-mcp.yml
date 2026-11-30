@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: Type DEPLOY to deploy training-center-sync
+        description: Type DEPLOY to deploy training-center-mcp-readonly
         required: true
         type: string
 
@@ -46,20 +46,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
           set -eu
-          npm install --global wrangler@4
-          wrangler deploy
+          npm install --global wrangler@4 --allow-scripts=esbuild,workerd
+          wrangler deploy --config wrangler.mcp-readonly.toml
       - name: Set dedicated MCP bridge token
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
-        run: printf '%s' "$CHATGPT_READ_TOKEN" | wrangler secret put CHATGPT_READ_TOKEN --name training-center-sync
+        run: printf '%s' "$CHATGPT_READ_TOKEN" | wrangler secret put CHATGPT_READ_TOKEN --name training-center-mcp-readonly --config wrangler.mcp-readonly.toml
       - name: Verify live Worker health and read-only API
         env:
           CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
         run: |
           set -eu
-          base=https://training-center-sync.listaconcerti.workers.dev
+          base=https://training-center-mcp-readonly.listaconcerti.workers.dev
           curl --fail --silent --show-error --retry 3 "$base/health" | jq -e '.ok == true and .storage == true'
           curl --fail --silent --show-error "$base/api/v1/overview" -H "Authorization: Bearer $CHATGPT_READ_TOKEN" | jq -e '.ok == true and .counts.activities >= 0'
           curl --fail --silent --show-error "$base/api/v1/catalog" -H "Authorization: Bearer $CHATGPT_READ_TOKEN" | jq -e '.ok == true and (.datasets | length > 0)'
