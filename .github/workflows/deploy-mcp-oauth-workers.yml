@@ -49,7 +49,7 @@ jobs:
           content = p.read_text().replace("REPLACE_WITH_KV_NAMESPACE_ID", os.environ["OAUTH_KV_ID"])
           p.write_text(content)
           PY
-          npm ci
+          npm install
           npx wrangler deploy
       - name: Install Wrangler for legacy secret configuration
         run: npm install --global wrangler@4
@@ -69,7 +69,7 @@ jobs:
           CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
         run: |
           set -eu
-          npm ci
+          npm install
           printf '%s' "$CHATGPT_READ_TOKEN" | npx wrangler secret put CHATGPT_READ_TOKEN
       - name: Deploy MCP Resource Worker
         working-directory: oauth/resource-worker
