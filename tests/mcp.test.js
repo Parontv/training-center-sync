@@ -20,5 +20,5 @@ test("MCP accepts correctly formatted valid date ranges",async()=>{
  const r=await handleMcp(req({jsonrpc:"2.0",id:16,method:"tools/call",params:{name:"query_dataset",arguments:{dataset:"sleep",from:"2026-02-28",to:"2026-03-01"}}}),env);
  const j=await r.json();
  assert.equal(j.result.isError,false);
- assert.match(j.result.content[0].text,/\\"ok\\":true/);
+ assert.equal(JSON.parse(j.result.content[0].text).ok,true);
 });
