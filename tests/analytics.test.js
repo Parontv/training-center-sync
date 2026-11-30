@@ -96,3 +96,5 @@ test("total response byte budget truncates rows safely",async()=>{
  const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2026-01-01&to=2026-01-01&limit=100"),{DB:db,CHATGPT_READ_TOKEN:"secret"});
  const j=await r.json();assert.equal(r.status,200);assert.equal(j.responseTruncated,true);assert.ok(j.rows.length<20);assert.ok(new TextEncoder().encode(JSON.stringify(j)).length<=64*1024);
 });
+
+test("total response byte budget keeps pagination offset aligned with returned rows",async()=>{\n const rows=Array.from({length:20},(_,i)=>({dataset:"sleep",record_key:String(i),record_date:"2026-01-01",source_endpoint:"x",raw_json:JSON.stringify({blob:"x".repeat(7000)}),retrieved_at:"now"}));\n const db={prepare(){return {bind(){return this;},async first(){return null;},async all(){return {results:rows}}};}};\n const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2026-01-01&to=2026-01-01&limit=100&offset=20"),{DB:db,CHATGPT_READ_TOKEN:"secret"});\n const j=await r.json();assert.equal(r.status,200);assert.equal(j.responseTruncated,true);assert.equal(j.nextOffset,20+j.rows.length);\n});\n
