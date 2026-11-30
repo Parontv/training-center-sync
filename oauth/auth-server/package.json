@@ -5,5 +5,9 @@
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "^1.0.0",
     "jose": "^6.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "wrangler": "^4.50.0"
   }
 }
