@@ -179,3 +179,12 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - Cloudflare Preview Build PR #15 ha fallito (commit 419b1c3, build 430f9759-d14b-4ebd-b285-9ba2ebfdb1f7); log accessibili solo dalla dashboard Cloudflare e non disponibili tramite connettore GitHub.
 - PR #15 risulta mergeable=false/dirty rispetto al branch base PR #13; sincronizzazione/rebase da risolvere.
 - Nessun deploy o cambiamento D1/Sync live.
+
+
+## Gate A security review follow-up (2026-11-30)
+- [x] Credential separation and token-handling constraints documented: CHATGPT_READ_TOKEN must remain a Worker Secret, never in OpenAPI or source.
+- [x] API response privacy reviewed: no-store, bounded payloads and parameterized/allowlisted read-only queries are present in code.
+- [x] README now documents production WAF/rate-limit requirement and logging hygiene.
+- [ ] Edge throttling/WAF rules remain configuration work in Cloudflare and cannot be verified from repository access.
+- [ ] CORS/action compatibility and live token rotation remain unverified until deployed; no permissive CORS policy added without a defined client need.
+- [ ] PR #15 Cloudflare preview build logs remain inaccessible via GitHub tools; merge-base conflict also remains unresolved. Avoid blind branch merging that could overwrite API hardening.
