@@ -73,6 +73,6 @@ test("dataset invalid JSON returns a safe marker",async()=>{
  const j=await r.json();assert.equal(r.status,200);assert.deepEqual(j.rows[0].data,{parseError:true});
 });
 test("date range maximum is enforced and offset beyond bound rejected",async()=>{
- const db=fakeDB();const tooLong=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2025-01-01&to=2026-01-01"),{DB:db,CHATGPT_READ_TOKEN:"secret"});assert.equal(tooLong.status,400);
+ const db=fakeDB();const tooLong=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2024-12-31&to=2026-01-01"),{DB:db,CHATGPT_READ_TOKEN:"secret"});assert.equal(tooLong.status,400);
  const tooFar=await handleAnalyticsApi(request("/api/v1/activities?offset=10001"),{DB:db,CHATGPT_READ_TOKEN:"secret"});assert.equal(tooFar.status,400);
 });
