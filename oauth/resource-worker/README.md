@@ -14,11 +14,11 @@ This Worker validates OAuth bearer tokens for the MCP resource and proxies accep
 2. Confirm the Auth Worker is deployed and its canonical issuer is correct.
 3. Confirm the `AUTH_SERVER` Service Binding name and entrypoint (`AuthServer`) match the deployed Auth Worker.
 4. Confirm `LEGACY_MCP` points to the deployed `training-center-sync` Worker.
+5. Set the same dedicated secret locally via `npx wrangler secret put CHATGPT_READ_TOKEN` in both the resource Worker and sync Worker directories. Enter the secret only in the terminal prompt; never put it in chat or source files.
 6. Confirm resource metadata uses the exact canonical MCP resource URI and authorization server URI.
-7. Verify metadata discovery, invalid token rejection, wrong resource/audience rejection, missing scope rejection, and authorized MCP calls end-to-end.
-5. Set the same secret locally via `npx wrangler secret put CHATGPT_READ_TOKEN` in both `oauth/resource-worker` and the sync Worker directory (enter the secret only in the terminal prompt). Do not use a secret copied into repository files.
-9. Verify the proxy only forwards MCP POST requests and the MCP handler enforces read-only tool allowlisting.
-10. Test all six tools and date/pagination bounds using actual Garmin data after deployment.
+7. Verify metadata discovery, invalid token rejection, wrong resource/audience rejection, and missing scope rejection.
+8. Confirm the proxy only forwards MCP POST requests and the MCP handler enforces read-only tool allowlisting.
+9. After deployment, test all six tools and date/pagination bounds using actual Garmin data.
 
 ## Readiness checklist
 - [ ] Auth Worker canonical issuer and binding validated
