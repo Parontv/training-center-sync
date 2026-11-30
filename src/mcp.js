@@ -7,6 +7,23 @@ const TOOLS = [
  {name:"get_activity",description:"Get a single activity summary and bounded detail.",inputSchema:{type:"object",properties:{id:{type:"string"}},required:["id"],additionalProperties:false}},
  {name:"query_dataset",description:"Query an allowlisted Garmin dataset for a bounded date range.",inputSchema:{type:"object",properties:{dataset:{type:"string"},from:{type:"string",format:"date"},to:{type:"string",format:"date"},limit:{type:"integer",minimum:1,maximum:100},offset:{type:"integer",minimum:0,maximum:10000}},required:["dataset","from","to"],additionalProperties:false}}
 ];
+function validDate(s){if(typeof s!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))return false;const d=new Date(s+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s;}
+function validateToolArgs(name,args){
+ if(!args||typeof args!=="object"||Array.isArray(args))return "arguments must be an object";
+ const allowed={get_overview:[],get_catalog:[],get_sync_status:[],list_activities:["from","to","limit","offset"],get_activity:["id"],query_dataset:["dataset","from","to","limit","offset"]}[name];
+ if(!allowed)return "Unknown tool";
+ if(Object.keys(args).some(k=>!allowed.includes(k)))return "Unexpected argument";
+ if(["list_activities","query_dataset"].includes(name)){
+  if((args.from!==undefined&&!validDate(args.from))||(args.to!==undefined&&!validDate(args.to)))return "Dates must use valid YYYY-MM-DD format";
+  if(name==="query_dataset"&&(!args.from||!args.to))return "from and to are required";
+  if((args.from&&!args.to)||(!args.from&&args.to))return "from and to must be provided together";
+ }
+ if(name==="get_activity"&&(typeof args.id!=="string"||!args.id.trim()))return "id is required";
+ if(name==="query_dataset"&&(typeof args.dataset!=="string"||!args.dataset.trim()))return "dataset is required";
+ if(args.limit!==undefined&&(!Number.isInteger(args.limit)||args.limit<1||args.limit>100))return "limit must be 1-100";
+ if(args.offset!==undefined&&(!Number.isInteger(args.offset)||args.offset<0||args.offset>10000))return "offset must be 0-10000";
+ return null;
+}
 const error=(code,message)=>({jsonrpc:"2.0",error:{code,message}});
 function response(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json","cache-control":"no-store"}});}
 export async function handleMcp(request,env){
@@ -23,7 +40,7 @@ export async function handleMcp(request,env){
  if(body.method==="ping")return response({jsonrpc:"2.0",id:body.id,result:{}});
  if(body.method==="tools/list"){if(!body.id)return new Response(null,{status:202,headers:{"cache-control":"no-store"}});return response({jsonrpc:"2.0",id:body.id,result:{tools:TOOLS}});}
  if(body.method!=="tools/call")return response(error(-32601,"Method not found"));
- const name=body.params?.name,args=body.params?.arguments||{};
+ const name=body.params?.name,args=body.params?.arguments||{};\n const validation=validateToolArgs(name,args);if(validation)return response({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:validation}]} });
  const routes={
   get_overview:"/api/v1/overview",get_catalog:"/api/v1/catalog",get_sync_status:"/api/v1/sync-status"
  };
