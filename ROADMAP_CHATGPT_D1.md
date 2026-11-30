@@ -249,3 +249,13 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [ ] Next coding tranche: isolate MCP dispatch from the main Worker, implement OAuth resource-server wrapper with `mcp:read` scope enforcement and token resource binding, add test coverage for missing/invalid token, wrong audience/resource, insufficient scope, metadata discovery and authenticated calls.
 - [ ] Authorization worker tranche: consent-page security and authenticated upstream identity, provider configuration, grant/token storage, revocation and tests.
 - [ ] No deployment or production modifications. Provider secrets, KV and Service Binding remain account-level setup and must not be placed in Git.
+
+
+## OAuth code tranche checkpoint (2026-11-30)
+- [x] Added auth Worker scaffold `oauth/auth-server`: Cloudflare Workers OAuth Provider v1, Client ID Metadata Documents, DCR compatibility endpoint, KV binding placeholder, read-only `mcp:read` scope, browser-bound consent handle and Access JWT validation (signature/issuer/audience via jose).
+- [x] Added OAuth resource proxy Worker scaffold `oauth/resource-worker`: resource metadata, token validation via auth Service Binding, scope enforcement, and forwarding to existing MCP endpoint via Service Binding.
+- [x] Added separate Wrangler/package/setup files for the two Workers; configuration points at planned workers.dev names.
+- [ ] Correct external routing and Access policy: Access should protect only the interactive `/authorize` path; OAuth discovery/token/revocation/register endpoints must remain reachable by MCP clients. Validate routing and policy before deployment.
+- [ ] Install/build/test the new Worker packages, validate the actual provider library API, implement resource/service binding tests and security cases, and fix errors.
+- [ ] Configure KV, Access application/policy/IdP, the read token as Worker secrets, Service Bindings and deploy. These remain unconfigured account-side tasks; no deploy performed.
+- [ ] OAuth resource proxy is not yet wired to main Worker or tested live; this checkpoint is scaffolding, not connection-ready.
