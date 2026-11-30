@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: Read-only analytics access to Training Center Garmin D1. All calls require CHATGPT_READ_TOKEN. Date ranges are limited to 366 calendar days and pages to 100 rows; raw JSON payloads larger than 8000 bytes are replaced by truncation markers.
 servers:
-  - url: https://training-center-sync.example.workers.dev
+  - url: https://training-center-sync.listaconcerti.workers.dev
 security:
   - BearerAuth: []
 paths:
