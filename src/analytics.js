@@ -10,6 +10,7 @@ const MAX_OFFSET = 10000;
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache":"no-store"}});
 function validDate(v){if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
 function boundedRange(from,to){if(!validDate(from)||!validDate(to)||from>to)return false;return (Date.parse(to+"T00:00:00Z")-Date.parse(from+"T00:00:00Z"))/86400000<=MAX_RANGE_DAYS;}
+function nextDateExclusive(date){const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);}
 function auth(request,env){const token=env.CHATGPT_READ_TOKEN;return Boolean(token && request.headers.get("Authorization")==="Bearer "+token);}
 async function count(db,table){const row=await db.prepare("SELECT COUNT(*) AS n FROM "+table).first();return Number(row?.n||0);}
 export async function handleAnalyticsApi(request,env){
@@ -31,7 +32,7 @@ export async function handleAnalyticsApi(request,env){
    const from=url.searchParams.get("from"),to=url.searchParams.get("to");
    if((from||to)&&(!from||!to||!boundedRange(from,to)))return json({error:"invalid_date_range",maxDays:MAX_RANGE_DAYS},400);
    const requestedLimit=Number(url.searchParams.get("limit")||50),requestedOffset=Number(url.searchParams.get("offset")||0);if(!Number.isInteger(requestedLimit)||requestedLimit<1||!Number.isInteger(requestedOffset)||requestedOffset<0||requestedOffset>MAX_OFFSET)return json({error:"invalid_pagination",maxPageSize:MAX_PAGE,maxOffset:MAX_OFFSET},400);const limit=Math.min(MAX_PAGE,requestedLimit),offset=requestedOffset;
-   let stmt=from?env.DB.prepare("SELECT activity_id,start_time_local,activity_type,activity_name,distance_m,duration_s,calories,average_hr,max_hr,first_seen_at,last_seen_at FROM activities WHERE start_time_local >= ? AND start_time_local < ? ORDER BY start_time_local DESC LIMIT ? OFFSET ?").bind(from,to+"T23:59:59.999",limit,offset):env.DB.prepare("SELECT activity_id,start_time_local,activity_type,activity_name,distance_m,duration_s,calories,average_hr,max_hr,first_seen_at,last_seen_at FROM activities ORDER BY start_time_local DESC LIMIT ? OFFSET ?").bind(limit,offset);
+   let stmt=from?env.DB.prepare("SELECT activity_id,start_time_local,activity_type,activity_name,distance_m,duration_s,calories,average_hr,max_hr,first_seen_at,last_seen_at FROM activities WHERE start_time_local >= ? AND start_time_local < ? ORDER BY start_time_local DESC LIMIT ? OFFSET ?").bind(from,nextDateExclusive(to),limit,offset):env.DB.prepare("SELECT activity_id,start_time_local,activity_type,activity_name,distance_m,duration_s,calories,average_hr,max_hr,first_seen_at,last_seen_at FROM activities ORDER BY start_time_local DESC LIMIT ? OFFSET ?").bind(limit,offset);
    const result=await stmt.all();return json({ok:true,limit,offset,rows:result.results||[],nextOffset:(result.results||[]).length===limit?offset+limit:null});
   }
   const detail=url.pathname.match(/^\/api\/v1\/activities\/([^/]+)$/);
