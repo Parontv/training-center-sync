@@ -8,7 +8,22 @@ const MAX_PAGE = 100;
 const MAX_RANGE_DAYS = 366;
 const MAX_OFFSET = 10000;
 const MAX_RAW_BYTES = 8000;
-const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache":"no-store"}});
+const MAX_RESPONSE_BYTES = 64 * 1024;
+const json = (data, status=200) => {
+ let payload=data;
+ if(payload && Array.isArray(payload.rows)){
+   let encoded=JSON.stringify(payload);
+   while(new TextEncoder().encode(encoded).length>MAX_RESPONSE_BYTES && payload.rows.length){
+     payload={...payload,rows:payload.rows.slice(0,-1),responseTruncated:true};
+     encoded=JSON.stringify(payload);
+   }
+   if(new TextEncoder().encode(encoded).length>MAX_RESPONSE_BYTES){
+     payload={ok:false,error:"response_too_large"};
+     status=413;
+   }
+ }
+ return new Response(JSON.stringify(payload), {status, headers:{"content-type":"application/json; charset=utf-8","cache":"no-store"}});
+};
 function validDate(v){if(typeof v!=="string"||!/\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
 function boundedRange(from,to){if(!validDate(from)||!validDate(to)||from>to)return false;return (Date.parse(to+"T00:00:00Z")-Date.parse(from+"T00:00:00Z"))/86400000<MAX_RANGE_DAYS;}
 function safeParseJson(value){try{return value==null?null:JSON.parse(value);}catch{return {parseError:true};}}
