@@ -1,0 +1,9 @@
+{
+  "name": "training-center-oauth-auth-server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.0.0",
+    "jose": "^6.0.0"
+  }
+}
