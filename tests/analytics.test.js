@@ -8,7 +8,7 @@ function fakeDB(){
 }
 function request(path,token="secret",method="GET"){return new Request("https://example.test"+path,{method,headers:token?{Authorization:"Bearer "+token}:{}});}
 test("API rejects missing and invalid credentials",async()=>{const env={DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"};assert.equal((await handleAnalyticsApi(request("/api/v1/catalog",null),env)).status,401);assert.equal((await handleAnalyticsApi(request("/api/v1/catalog","wrong"),env)).status,401);});
-test("catalog returns allowlist and bounds",async()=>{const r=await handleAnalyticsApi(request("/api/v1/catalog"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,200);const j=await r.json();assert.ok(j.datasets.includes("sleep"));assert.equal(j.limits.maxPageSize,100);});
+test("catalog returns allowlist and bounds",async()=>{const r=await handleAnalyticsApi(request("/api/v1/catalog"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,200);const j=await r.json();assert.ok(j.datasets.includes("sleep"));assert.equal(j.limits.maxPageSize,100);assert.equal(j.limits.maxRawPayloadBytes,8000);});
 test("overview counts tables",async()=>{const r=await handleAnalyticsApi(request("/api/v1/overview"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,200);assert.equal((await r.json()).counts.activities,3);});
 test("dataset rejects non allowlisted name",async()=>{const r=await handleAnalyticsApi(request("/api/v1/datasets/not_a_dataset?from=2026-01-01&to=2026-01-02"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,400);});
 test("dataset enforces bounded date range",async()=>{const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2025-01-01&to=2026-12-31"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});assert.equal(r.status,400);});
@@ -65,4 +65,14 @@ test("activity detail response does not select normalized raw_json",async()=>{
  const sqls=[];const db={prepare(sql){sqls.push(sql);return {bind(){return this;},async first(){if(sql.includes("FROM activities"))return {activity_id:"1"};return {raw_json:"{}"};},async all(){return {results:[]}}};}};
  await handleAnalyticsApi(request("/api/v1/activities/1"),{DB:db,CHATGPT_READ_TOKEN:"secret"});
  assert.ok(sqls.some(s=>s.includes("FROM activities")&&!s.includes("raw_json")));
+});
+
+test("dataset invalid JSON returns a safe marker",async()=>{
+ const db={prepare(sql){return {sql,bind(){return this;},async first(){return null;},async all(){return {results:[{dataset:"sleep",record_key:"x",record_date:"2026-01-01",raw_json:"{bad",retrieved_at:"now"}]}}};}};
+ const r=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2026-01-01&to=2026-01-01"),{DB:db,CHATGPT_READ_TOKEN:"secret"});
+ const j=await r.json();assert.equal(r.status,200);assert.deepEqual(j.rows[0].data,{parseError:true});
+});
+test("date range maximum is enforced and offset beyond bound rejected",async()=>{
+ const db=fakeDB();const tooLong=await handleAnalyticsApi(request("/api/v1/datasets/sleep?from=2025-01-01&to=2026-01-01"),{DB:db,CHATGPT_READ_TOKEN:"secret"});assert.equal(tooLong.status,400);
+ const tooFar=await handleAnalyticsApi(request("/api/v1/activities?offset=10001"),{DB:db,CHATGPT_READ_TOKEN:"secret"});assert.equal(tooFar.status,400);
 });
