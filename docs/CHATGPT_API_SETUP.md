@@ -74,3 +74,11 @@ Direct bearer-token MCP is not suitable for the ChatGPT OAuth connection UI. The
 4. Test ChatGPT connection and all six read-only tools against live D1. Never use live D1 writes.
 
 No OAuth credentials, KV namespace, Access IdP, or Service Binding have yet been configured. This is a genuine external prerequisite, not something repository-only code can silently complete.
+
+
+## OAuth worker prototype
+Two non-production workers have been added under `oauth/auth-server` and `oauth/resource-worker`. The authorization worker uses Cloudflare Access JWT assertions for user identity and grants only `mcp:read`; the resource worker verifies token/resource/scope and proxies through Service Bindings to the legacy MCP endpoint.
+
+**Access policy requirement:** Protect the interactive `/authorize` route with a Cloudflare Access application and policy, but leave OAuth discovery, token, revocation and client-registration endpoints reachable without Access browser challenges. The Worker itself verifies Access JWT signature, issuer and audience on authorization requests. This must be configured and tested in Cloudflare before deployment.
+
+Prototype is not deploy-ready: the package/API build and tests, account KV ID, Access audience/team domain, resource bindings and secrets are placeholders/unconfigured. Do not deploy until the end-to-end checks are completed.
