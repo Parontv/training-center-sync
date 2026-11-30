@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {handleMcp} from "../src/mcp.js";
-function req(body,token="secret",method="POST"){return new Request("https://example.test/mcp",{method,headers:token?{Authorization:"Bearer "+token,"Content-Type":"application/json"}:{},body:method==="POST"?JSON.stringify(body):undefined});}
+function req(body,token="secret",method="POST"){return new Request("https://example.test/mcp",{method,headers:token?{Authorization:"Bearer "+token,"Content-Type":"application/json","Accept":"application/json, text/event-stream"}:{},body:method==="POST"?JSON.stringify(body):undefined});}
 const env={CHATGPT_READ_TOKEN:"secret",DB:{prepare(sql){return {bind(){return this;},async first(){return {n:1};},async all(){return {results:[]}}};}}};
 test("MCP endpoint requires bearer authentication",async()=>{assert.equal((await handleMcp(req({jsonrpc:"2.0",id:1,method:"initialize"},null),env)).status,401);});
 test("MCP initialize negotiates protocol and read-only tools",async()=>{const r=await handleMcp(req({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-11-25"}}),env);assert.equal(r.status,200);const j=await r.json();assert.equal(j.result.serverInfo.name,"Training Center Garmin");assert.equal(j.result.protocolVersion,"2025-11-25");});
