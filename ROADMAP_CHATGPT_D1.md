@@ -216,3 +216,11 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [ ] Implement OAuth discovery, dynamic client registration, authorization/consent, PKCE, and token issuance compatible with ChatGPT MCP client; do not assume direct bearer auth is accepted by the UI.
 - [ ] Review MCP spec compatibility and transport/session/notification semantics.
 - [ ] Deployment and live connection remain explicitly gated; no production changes made.
+
+
+## MCP transport hardening (2026-11-30)
+- [x] Require JSON content-type and supported JSON/SSE Accept headers on MCP POST.
+- [x] Require initialization protocol-version parameter and handle notifications without response IDs.
+- [x] Add transport-validation tests.
+- [ ] Verify latest CI results for this checkpoint.
+- [ ] OAuth is still not implemented: metadata discovery, dynamic client registration, authorization UI/consent, PKCE validation, code/token storage, revocation, and token issuance. This needs a dedicated design and tests; don't deploy as OAuth-ready.
