@@ -42,3 +42,9 @@ test("API does not handle non-versioned route",async()=>{
  const r=await handleAnalyticsApi(request("/health"),{DB:fakeDB(),CHATGPT_READ_TOKEN:"secret"});
  assert.equal(r,null);
 });
+
+test("malformed activity detail JSON is handled safely",async()=>{
+ const db={prepare(sql){return {sql,bind(...args){this.args=args;return this;},async first(){if(sql.includes("FROM activities"))return {activity_id:"123"};if(sql.includes("FROM activity_details"))return {source_endpoint:"test",raw_json:"{broken",retrieved_at:"now"};return null;},async all(){return {results:[]}}};}};
+ const r=await handleAnalyticsApi(request("/api/v1/activities/123"),{DB:db,CHATGPT_READ_TOKEN:"secret"});
+ assert.equal(r.status,200);assert.deepEqual((await r.json()).detail.data,{parseError:true});
+});
