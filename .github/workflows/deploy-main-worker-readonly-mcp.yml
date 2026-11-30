@@ -6,6 +6,9 @@ on:
       - feat/mcp-connectivity-completion
     paths:
       - .github/workflows/deploy-main-worker-readonly-mcp.yml
+      - wrangler.mcp-readonly.toml
+      - src/**
+      - tests/**
   workflow_dispatch:
     inputs:
       confirm:
