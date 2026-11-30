@@ -7,7 +7,7 @@ const TOOLS = [
  {name:"get_activity",description:"Get a single activity summary and bounded detail.",inputSchema:{type:"object",properties:{id:{type:"string"}},required:["id"],additionalProperties:false}},
  {name:"query_dataset",description:"Query an allowlisted Garmin dataset for a bounded date range.",inputSchema:{type:"object",properties:{dataset:{type:"string"},from:{type:"string",format:"date"},to:{type:"string",format:"date"},limit:{type:"integer",minimum:1,maximum:100},offset:{type:"integer",minimum:0,maximum:10000}},required:["dataset","from","to"],additionalProperties:false}}
 ];
-function validDate(s){if(typeof s!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))return false;const d=new Date(s+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s;}
+function validDate(s){if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s;}
 function validateToolArgs(name,args){
  if(!args||typeof args!=="object"||Array.isArray(args))return "arguments must be an object";
  const allowed={get_overview:[],get_catalog:[],get_sync_status:[],list_activities:["from","to","limit","offset"],get_activity:["id"],query_dataset:["dataset","from","to","limit","offset"]}[name];
