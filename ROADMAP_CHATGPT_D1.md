@@ -212,7 +212,7 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [x] Delegate tool execution to existing analytics API and its limits/auth protections.
 - [x] Add protocol/auth/tool-list/bridge tests.
 - [x] Document the current authentication limitation.
-- [ ] Run CI and repair issues.
+- [x] Run CI and repair issues; MCP test workflow and OpenAPI validation both passed for checkpoint `25c48fc898b0e14af7cb213964347b6a9247eae6`.
 - [ ] Implement OAuth discovery, dynamic client registration, authorization/consent, PKCE, and token issuance compatible with ChatGPT MCP client; do not assume direct bearer auth is accepted by the UI.
 - [ ] Review MCP spec compatibility and transport/session/notification semantics.
 - [ ] Deployment and live connection remain explicitly gated; no production changes made.
