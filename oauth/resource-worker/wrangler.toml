@@ -13,4 +13,4 @@ entrypoint = "AuthServer"
 
 [[services]]
 binding = "LEGACY_MCP"
-service = "training-center-sync"
+service = "training-center-mcp-readonly"
