@@ -1,0 +1,42 @@
+const DATASETS = new Set([
+  "daily_summaries", "steps", "stress", "sleep", "hrv", "body_battery",
+  "weight", "hydration", "vo2_max", "wellness_activity_summaries",
+  "daily_heart_rate", "fitness_age", "spo2_acclimation", "activity_workouts",
+  "food_logs"
+]);
+const MAX_PAGE = 100;
+const MAX_RANGE_DAYS = 366;
+const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache":"no-store"}});
+function validDate(v){return typeof v==="string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v+"T00:00:00Z"));}
+function boundedRange(from,to){if(!validDate(from)||!validDate(to)||from>to)return false;return (Date.parse(to+"T00:00:00Z")-Date.parse(from+"T00:00:00Z"))/86400000<=MAX_RANGE_DAYS;}
+function auth(request,env){const token=env.CHATGPT_READ_TOKEN;return Boolean(token && request.headers.get("Authorization")==="Bearer "+token);}
+async function count(db,table){const row=await db.prepare("SELECT COUNT(*) AS n FROM "+table).first();return Number(row?.n||0);}
+export async function handleAnalyticsApi(request,env){
+ const url=new URL(request.url); if(!url.pathname.startsWith("/api/v1/"))return null;
+ if(request.method!=="GET")return json({error:"method_not_allowed"},405);
+ if(!auth(request,env))return json({error:"unauthorized"},401);
+ if(!env.DB)return json({error:"database_unavailable"},503);
+ try{
+  if(url.pathname==="/api/v1/overview"){
+   const [activities,details,daily,records,runs]=await Promise.all([count(env.DB,"activities"),count(env.DB,"activity_details"),count(env.DB,"daily_records"),count(env.DB,"garmin_records"),count(env.DB,"sync_runs")]);
+   return json({ok:true,generatedAt:new Date().toISOString(),counts:{activities,activity_details:details,daily_records:daily,garmin_records:records,sync_runs:runs}});
+  }
+  if(url.pathname==="/api/v1/catalog")return json({ok:true,datasets:[...DATASETS].sort(),tables:["activities","activity_details","daily_records","garmin_records","sync_runs"],limits:{maxPageSize:MAX_PAGE,maxDateRangeDays:MAX_RANGE_DAYS}});
+  if(url.pathname==="/api/v1/sync-status"){
+   const latest=await env.DB.prepare("SELECT started_at,finished_at,status,activities_seen,daily_records_seen,message,sync_type FROM sync_runs ORDER BY id DESC LIMIT 1").first();
+   return json({ok:true,latestRun:latest||null});
+  }
+  if(url.pathname==="/api/v1/activities"){
+   const from=url.searchParams.get("from"),to=url.searchParams.get("to");
+   if((from||to)&&(!from||!to||!boundedRange(from,to)))return json({error:"invalid_date_range",maxDays:MAX_RANGE_DAYS},400);
+   const limit=Math.min(MAX_PAGE,Math.max(1,Number(url.searchParams.get("limit")||50)||50)),offset=Math.max(0,Number(url.searchParams.get("offset")||0)||0);
+   let stmt=from?env.DB.prepare("SELECT activity_id,start_time_local,activity_type,activity_name,distance_m,duration_s,calories,average_hr,max_hr,first_seen_at,last_seen_at FROM activities WHERE start_time_local >= ? AND start_time_local < ? ORDER BY start_time_local DESC LIMIT ? OFFSET ?").bind(from,to+"T23:59:59.999",limit,offset):env.DB.prepare("SELECT activity_id,start_time_local,activity_type,activity_name,distance_m,duration_s,calories,average_hr,max_hr,first_seen_at,last_seen_at FROM activities ORDER BY start_time_local DESC LIMIT ? OFFSET ?").bind(limit,offset);
+   const result=await stmt.all();return json({ok:true,limit,offset,rows:result.results||[],nextOffset:(result.results||[]).length===limit?offset+limit:null});
+  }
+  const detail=url.pathname.match(/^\/api\/v1\/activities\/([^/]+)$/);
+  if(detail){const id=decodeURIComponent(detail[1]);const [activity,raw]=await Promise.all([env.DB.prepare("SELECT activity_id,start_time_local,activity_type,activity_name,distance_m,duration_s,calories,average_hr,max_hr,raw_json FROM activities WHERE activity_id=?").bind(id).first(),env.DB.prepare("SELECT source_endpoint,raw_json,retrieved_at FROM activity_details WHERE activity_id=?").bind(id).first()]);if(!activity)return json({error:"not_found"},404);return json({ok:true,activity,detail:raw?{source_endpoint:raw.source_endpoint,retrieved_at:raw.retrieved_at,data:JSON.parse(raw.raw_json)}:null});}
+  const datasetMatch=url.pathname.match(/^\/api\/v1\/datasets\/([^/]+)$/);
+  if(datasetMatch){const dataset=decodeURIComponent(datasetMatch[1]);if(!DATASETS.has(dataset))return json({error:"dataset_not_allowed"},400);const from=url.searchParams.get("from"),to=url.searchParams.get("to");if(!from||!to||!boundedRange(from,to))return json({error:"invalid_date_range",maxDays:MAX_RANGE_DAYS},400);const limit=Math.min(MAX_PAGE,Math.max(1,Number(url.searchParams.get("limit")||50)||50)),offset=Math.max(0,Number(url.searchParams.get("offset")||0)||0);const result=await env.DB.prepare("SELECT dataset,record_key,record_date,source_endpoint,raw_json,retrieved_at FROM garmin_records WHERE dataset=? AND record_date >= ? AND record_date <= ? ORDER BY record_date,record_key LIMIT ? OFFSET ?").bind(dataset,from,to,limit,offset).all();return json({ok:true,dataset,from,to,limit,offset,rows:result.results||[],nextOffset:(result.results||[]).length===limit?offset+limit:null});}
+  return json({error:"not_found"},404);
+ }catch(error){console.error("Analytics API error",String(error?.message||error).slice(0,200));return json({error:"internal_error"},500);}
+}
