@@ -15,6 +15,7 @@ const json = (data, status=200) => {
    let encoded=JSON.stringify(payload);
    while(new TextEncoder().encode(encoded).length>MAX_RESPONSE_BYTES && payload.rows.length){
      payload={...payload,rows:payload.rows.slice(0,-1),responseTruncated:true};
+     if(Number.isInteger(payload.offset)) payload.nextOffset=payload.offset+payload.rows.length;
      encoded=JSON.stringify(payload);
    }
    if(new TextEncoder().encode(encoded).length>MAX_RESPONSE_BYTES){
