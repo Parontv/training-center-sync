@@ -1,0 +1,38 @@
+# ChatGPT read-only access configuration
+
+## Scope
+The Analytics API is read-only and uses a separate Worker secret, `CHATGPT_READ_TOKEN`. It must never reuse the Garmin Sync secret.
+
+## Configure secret (manual Cloudflare action)
+1. Open Cloudflare Dashboard -> Workers & Pages -> `training-center-sync`.
+2. Settings -> Variables and Secrets.
+3. Add a secret named `CHATGPT_READ_TOKEN`.
+4. Generate a long random token locally or in a trusted password manager; do not paste it into GitHub, repository files, issues, or ChatGPT.
+5. Save and deploy only after reviewing the deployment diff/plan.
+
+Alternatively, from a local trusted terminal using Wrangler, run:
+```sh
+npx wrangler secret put CHATGPT_READ_TOKEN
+```
+Paste the token into the terminal prompt, not into command arguments. Never store it in shell history.
+
+## API surface
+- `GET /api/v1/overview`
+- `GET /api/v1/catalog`
+- `GET /api/v1/sync-status`
+- `GET /api/v1/activities`
+- `GET /api/v1/activities/{id}`
+- `GET /api/v1/datasets/{dataset}?from=YYYY-MM-DD&to=YYYY-MM-DD`
+
+All API calls require `Authorization: Bearer <CHATGPT_READ_TOKEN>`. Dataset access is allowlisted, date ranges are bounded and requests are read-only.
+
+## Before deployment
+- Validate the deployed Worker URL and D1 binding.
+- Confirm live schema and dataset names using safe read-only probes.
+- Verify unauthorized requests are rejected.
+- Verify no write methods are exposed.
+- Replace the placeholder server URL in the OpenAPI contract with the actual Worker URL.
+- Deployment and live-data verification require explicit approval.
+
+## ChatGPT connection
+Use the OpenAPI file `openapi/training-center-analytics.yaml` in the supported ChatGPT API/action configuration. Configure the token through its credential/authentication UI, never in the schema itself.
