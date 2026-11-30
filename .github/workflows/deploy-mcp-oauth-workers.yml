@@ -15,7 +15,6 @@ jobs:
   deploy:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY' }}
     runs-on: ubuntu-latest
-    environment: cloudflare-mcp-deploy
     steps:
       - uses: actions/checkout@v4
         with:
