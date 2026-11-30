@@ -1,14 +1,6 @@
 name: Deploy Sync Worker with read-only MCP API
 
 on:
-  push:
-    branches:
-      - feat/mcp-connectivity-completion
-    paths:
-      - .github/workflows/deploy-main-worker-readonly-mcp.yml
-      - wrangler.mcp-readonly.toml
-      - src/**
-      - tests/**
   workflow_dispatch:
     inputs:
       confirm:
@@ -21,7 +13,7 @@ permissions:
 
 jobs:
   deploy:
-    if: ${{ github.event_name == 'push' || inputs.confirm == 'DEPLOY' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY' }}
     runs-on: ubuntu-latest
     environment: cloudflare-mcp-deploy
     steps:
