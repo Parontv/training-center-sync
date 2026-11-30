@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Training Center Analytics API
   version: 1.0.0
-  description: Bounded, authenticated, read-only API for Garmin D1. Payload JSON is parsed and individual raw payloads above 24000 bytes are replaced with a truncation marker. Requires CHATGPT_READ_TOKEN configured as a Worker secret.
+  description: Bounded, authenticated, read-only API for Garmin D1. Payload JSON is parsed and individual raw payloads above 8000 bytes are replaced with a truncation marker. Requires CHATGPT_READ_TOKEN configured as a Worker secret.
 servers:
   - url: https://training-center-sync.example.workers.dev
 security:
@@ -15,7 +15,7 @@ paths:
       responses:
         '200': { description: Archive counts }
         '401': { description: Unauthorized }
-        '500': { description: Internal error }
+        '500': { description: Internal error }\n        '503': { description: Database unavailable }
   /api/v1/catalog:
     get:
       operationId: getCatalog
@@ -40,7 +40,7 @@ paths:
         - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
         - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
       responses:
-        '200': { description: Activity page }
+        '200': { description: Activity page with bounded pagination }
         '400': { description: Invalid date range or pagination }
         '401': { description: Unauthorized }
   /api/v1/activities/{id}:
@@ -50,7 +50,7 @@ paths:
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
-        '200': { description: Activity and detail }
+        '200': { description: Activity summary and bounded detail payload }
         '404': { description: Activity not found }
         '401': { description: Unauthorized }
   /api/v1/datasets/{dataset}:
@@ -64,7 +64,7 @@ paths:
         - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
         - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
       responses:
-        '200': { description: Dataset page; raw_json payloads parsed into data and bounded to 24000 bytes per record }
+        '200': { description: Dataset page; raw_json payloads parsed into data and bounded to 8000 bytes per record }
         '400': { description: Invalid range, pagination or dataset }
         '401': { description: Unauthorized }
 components:
