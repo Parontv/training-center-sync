@@ -241,3 +241,11 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [ ] Implement and test OAuth authorization/resource server split and metadata endpoints.
 - [ ] Configure Cloudflare KV, Service Binding, issuer/resource URLs and identity provider. These are account-side prerequisites and cannot be provisioned through repository GitHub access.
 - [ ] Deploy only after explicit approval and verify OAuth flow, token resource binding and read-only MCP tools live.
+
+
+## OAuth implementation readiness review (2026-11-30)
+- [x] Rechecked current Cloudflare MCP OAuth documentation: v1 split API supports authorization Worker and resource Worker; resource metadata (RFC 9728) is published by `OAuthResourceServer`; token validation can be performed through Service Binding; Client ID Metadata Documents and older DCR clients are supported.
+- [x] Latest branch CI confirmed: Analytics API validation run #33 and Analytics API tests run #75 succeeded on commit `543c93b57669eba7ed2f111fca74404352526ce0`.
+- [ ] Next coding tranche: isolate MCP dispatch from the main Worker, implement OAuth resource-server wrapper with `mcp:read` scope enforcement and token resource binding, add test coverage for missing/invalid token, wrong audience/resource, insufficient scope, metadata discovery and authenticated calls.
+- [ ] Authorization worker tranche: consent-page security and authenticated upstream identity, provider configuration, grant/token storage, revocation and tests.
+- [ ] No deployment or production modifications. Provider secrets, KV and Service Binding remain account-level setup and must not be placed in Git.
