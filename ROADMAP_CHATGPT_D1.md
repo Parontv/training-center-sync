@@ -65,3 +65,10 @@ Provide ChatGPT with a secure, stable, read-only API for querying the historical
 - No production changes have been applied.
 
 - API route-parameter decoding now returns controlled 400 errors on malformed percent-encoding; regression test added. Run #14 passed; a further malformed-dataset-encoding regression test was added after it and is awaiting CI.
+
+
+## Checkpoint update (2026-11-30, continued)
+- CI runs #17, #18 and #19 passed for API path-encoding hardening/regression coverage and checkpoint changes.
+- Static Worker source review confirms no `/backfill` route, `*/3` cron, or `runScheduledSync` handler remains. Daily cron and manual Sync path are retained in the development branch.
+- Removed obsolete backfill wording from read-only dashboard labels/help text.
+- Remaining work before live phases: deeper API/contract review, live D1 schema verification, deployment and end-to-end testing (deployment/credentials require explicit authorization).
