@@ -120,3 +120,13 @@ This roadmap is the execution checklist. Work proceeds sequentially, completing 
 
 ## Explicit blockers and safety
 Only Gates A and parts of B can be completed autonomously in repository context. Production credentials, secret creation, deployment, merge approval, live verification and ChatGPT connection require explicit authorization and/or user-side configuration. No live D1 mutations, destructive migrations, or changes to Garmin sync.
+
+
+## Gate A execution checkpoint (2026-11-30)
+- [x] Static payload privacy review identified unbounded/raw JSON exposure risk in activity-detail and dataset responses.
+- [x] Analytics API updated to omit normalized activity raw_json from detail query and parse dataset payload JSON into `data` rather than returning raw_json string.
+- [x] Individual JSON payloads larger than 24,000 bytes now return a truncation marker; catalog limits updated.
+- [x] Added regression tests for payload bounding/parsing and normalized activity raw_json exclusion.
+- [x] OpenAPI descriptions updated for payload bounds/minimization.
+- [ ] CI validation for these latest changes (latest run pending).
+- [ ] Continue contract/security review and improve tests; this checkpoint is not a deployment or live validation.
