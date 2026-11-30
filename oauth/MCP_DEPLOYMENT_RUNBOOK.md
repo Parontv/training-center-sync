@@ -1,50 +1,32 @@
-# MCP OAuth deployment runbook (Cloudflare configuration step)
+# MCP OAuth deployment runbook
 
-This runbook deploys the read-only MCP connection. It does not alter D1 rows, schema, or Garmin sync.
+This is a read-only MCP deployment. It does not modify D1 rows, schema, or Garmin Sync code.
 
-## 0. Prerequisites
-- Install Node.js/npm and Cloudflare Wrangler.
-- Authenticate locally: `npx wrangler login`.
-- Never paste secrets into chat or commit them.
+## Prerequisites
+Node/npm and Wrangler. Never paste secrets into chat or commit them.
 
-## 1. Auth Worker KV
-From `oauth/auth-server`:
+## 1. OAuth KV
+From `oauth/auth-server`, create a KV namespace:
 ```sh
 npx wrangler kv namespace create OAUTH_KV
 ```
-Copy the returned namespace ID into `wrangler.toml`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`.
+Replace the namespace ID placeholder in `wrangler.toml`.
 
-## 2. Configure Cloudflare Access
-Create an Access application/policy for the OAuth consent flow using your identity provider. Record the team issuer domain and the audience tag. Set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in the Auth Worker `wrangler.toml`. Carefully configure policy so discovery, registration and token protocol routes can be reached as required by the OAuth client while the consent page is protected; validate this in live testing.
-
-## 3. Deploy authorization server
-From `oauth/auth-server`:
+## 2. Deploy Auth Worker
 ```sh
 npx wrangler deploy
 ```
-Then verify the issuer host and metadata endpoints before proceeding.
+The consent screen is public and grants only `mcp:read`; it does not authenticate a real-world identity. Apply appropriate abuse controls before production.
 
-## 4. Set legacy sync secret
-In the root Worker project, set a dedicated secret (generate it locally; don't reuse Garmin credentials):
-```sh
-npx wrangler secret put CHATGPT_READ_TOKEN
-```
-Enter it only at the terminal prompt. Deployment of the sync Worker requires reviewing the production daily sync config first and is a release step, not an automatic change.
+## 3. Set legacy Sync Worker bridge secret
+Set a dedicated random `CHATGPT_READ_TOKEN` on the existing `training-center-sync` Worker without changing its code.
 
-## 5. Resource Worker secret and deploy
-From `oauth/resource-worker`, enter the same secret at the prompt:
-```sh
-npx wrangler secret put CHATGPT_READ_TOKEN
-npx wrangler deploy
-```
-Service bindings are declared in its `wrangler.toml`.
+## 4. Deploy resource Worker
+Set the same secret in `oauth/resource-worker`, then deploy. Service bindings are in its Wrangler config.
 
-## 6. Live acceptance checks
-- Discovery and resource metadata are reachable.
-- Invalid token, wrong audience and missing scope are rejected.
-- MCP initialize and tools/list succeed.
-- Test each tool with bounded requests and cross-check results against known read-only D1 data.
-- Confirm no mutation/write operations are exposed.
-- Only then connect the MCP server to ChatGPT.
-
-Do not expose token values in shell history, screenshots, logs or chat. Resolve errors before proceeding.
+## 5. Acceptance
+- OAuth metadata/consent works
+- Invalid token and missing scope rejected
+- MCP initialize/tools/list succeeds
+- Cross-check bounded read-only queries against D1
+- Confirm no write tools or routes exposed
