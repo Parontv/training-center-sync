@@ -40,6 +40,12 @@ Use the OpenAPI file `openapi/training-center-analytics.yaml` in the supported C
 
 ## Security limitations before production
 - This branch has no API-level rate limiter yet. Configure Cloudflare rate limiting/WAF on `/api/v1/*` before exposing the endpoint publicly.
-- The API bounds individual parsed payloads and rows per page, but does not yet enforce a total response-byte budget across a page.
+- The API bounds individual parsed payloads to 8 KB and page responses to 64 KiB by trimming rows and aligning the next pagination offset. Verify this behavior against live D1 before production use.
 - Rotate the dedicated read token periodically and immediately if exposed. Keep it out of query strings, logs and client-side storage.
-- The OpenAPI schema has not yet been formally linted with a dedicated OpenAPI validator; review/CI checks are currently tests and static inspection.
+- OpenAPI is formally linted in CI using Redocly. CI does not replace live-schema or Cloudflare deployment verification.
+
+
+## Diagnostics page
+- `/diagnostics` provides browser-based smoke checks for the API, including authentication and write-method rejection.
+- The read token is entered at runtime, kept in page memory only, and cleared by the user; it is not saved in local storage.
+- Use only after deployment and when you can safely supply the token. The diagnostics page performs read-only calls.
