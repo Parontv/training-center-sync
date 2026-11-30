@@ -3,7 +3,7 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 interface Env { OAUTH_KV: KVNamespace; ISSUER: string; MCP_SERVER_URL: string; ACCESS_TEAM_DOMAIN: string; ACCESS_AUD: string; }
 const SCOPES = ["mcp:read", "offline_access"];
-const server = new OAuthAuthorizationServer<Env>({issuer:"https://oauth-training-center.example.workers.dev",resources:["https://training-center-sync.listaconcerti.workers.dev/mcp"],scopesSupported:SCOPES,clientIdMetadataDocumentEnabled:true,clientRegistrationEndpoint:"/oauth/register"});
+const server = new OAuthAuthorizationServer<Env>({issuer:"https://training-center-oauth.listaconcerti.workers.dev",resources:["https://training-center-mcp-resource.listaconcerti.workers.dev/mcp"],scopesSupported:SCOPES,clientIdMetadataDocumentEnabled:true,clientRegistrationEndpoint:"/oauth/register"});
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
 async function userFromAccess(request:Request,env:Env){const token=request.headers.get("Cf-Access-Jwt-Assertion");if(!token||!env.ACCESS_TEAM_DOMAIN||!env.ACCESS_AUD)return null;const issuer=env.ACCESS_TEAM_DOMAIN.replace(/\/$/,"");jwks??=createRemoteJWKSet(new URL(issuer+"/cdn-cgi/access/certs"));try{const {payload}=await jwtVerify(token,jwks,{issuer,audience:env.ACCESS_AUD});if(!payload.sub||typeof payload.email!=="string")return null;return{id:String(payload.sub),email:payload.email};}catch{return null;}}
 const esc=(s:string)=>s.replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c]!));
