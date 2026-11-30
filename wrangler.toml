@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-11-23"
 
 [triggers]
-crons = ["*/3 * * * *", "0 10,11 * * *"]
+crons = ["0 10,11 * * *"]
 
 [[d1_databases]]
 binding = "DB"
@@ -12,4 +12,3 @@ database_id = "51fba949-8cdd-48aa-8e1b-35be948cfd25"
 
 [vars]
 SYNC_LOOKBACK_DAYS = "3"
-BACKFILL_START_DATE = "2015-01-01"
