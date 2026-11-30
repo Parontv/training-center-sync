@@ -149,3 +149,9 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - Static code review: GET-only API, bearer token, allowlisted dataset names, parameterized SQL, pagination and date bounds, no-store responses, safe malformed JSON and malformed route encoding handling, bounded individual payloads.
 - Remaining static work: formal OpenAPI YAML validation, additional tests for empty datasets and full aggregate semantics, total-response byte bounding, and abuse/rate-limit strategy. Static API is not certified production-ready until these are resolved.
 - Live schema, deployment and end-to-end checks remain blocked by external authorization/credentials.
+
+
+## Gate A additional verification (2026-11-30)
+- [x] CI #34 succeeded on commit `170c009dcb15c985f1bf025cdf07fb00e4b91b90`, including empty dataset and database-unavailable tests.
+- [x] Production security prerequisites documented: rate limiting/WAF, total page-byte budget and formal OpenAPI validation remain outstanding.
+- [ ] Gate A cannot be declared fully closed until those remaining items are implemented or deliberately accepted with documented rationale.
