@@ -40,7 +40,8 @@ export async function handleMcp(request,env){
  if(body.method==="ping")return response({jsonrpc:"2.0",id:body.id,result:{}});
  if(body.method==="tools/list"){if(!body.id)return new Response(null,{status:202,headers:{"cache-control":"no-store"}});return response({jsonrpc:"2.0",id:body.id,result:{tools:TOOLS}});}
  if(body.method!=="tools/call")return response(error(-32601,"Method not found"));
- const name=body.params?.name,args=body.params?.arguments||{};\n const validation=validateToolArgs(name,args);if(validation)return response({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:validation}]} });
+ const name=body.params?.name,args=body.params?.arguments||{};
+ const validation=validateToolArgs(name,args);if(validation)return response({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:validation}]} });
  const routes={
   get_overview:"/api/v1/overview",get_catalog:"/api/v1/catalog",get_sync_status:"/api/v1/sync-status"
  };
