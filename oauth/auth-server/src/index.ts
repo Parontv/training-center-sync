@@ -19,7 +19,7 @@ function html(details:any, handle:string) {
 async function verifyAccessIdentity(request:Request,env:Env) {
   const assertion=request.headers.get("Cf-Access-Jwt-Assertion");
   if(!assertion||!env.ACCESS_TEAM_DOMAIN||!env.ACCESS_AUD)throw new Error("Access identity missing");
-  const issuer=env.ACCESS_TEAM_DOMAIN.replace(/\\/$/,"");
+  const issuer=env.ACCESS_TEAM_DOMAIN.replace(/\/$/,"");
   const jwks=createRemoteJWKSet(new URL(issuer+"/cdn-cgi/access/certs"));
   const {payload}=await jwtVerify(assertion,jwks,{issuer,audience:env.ACCESS_AUD});
   if(typeof payload.sub!=="string"||!payload.sub)throw new Error("Access subject missing");
