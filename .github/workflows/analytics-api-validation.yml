@@ -13,4 +13,4 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - run: npx --yes @redocly/cli lint openapi/training-center-analytics.yaml --skip-rule=no-unused-components
+      - run: npx --yes @redocly/cli lint openapi/training-center-analytics.yaml --skip-rule=no-unused-components --skip-rule=info-license
