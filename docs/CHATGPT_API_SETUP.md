@@ -31,7 +31,7 @@ All API calls require `Authorization: Bearer <CHATGPT_READ_TOKEN>`. Dataset acce
 - Confirm live schema and dataset names using safe read-only probes.
 - Verify unauthorized requests are rejected.
 - Verify no write methods are exposed.
-- Replace the placeholder server URL in the OpenAPI contract with the actual Worker URL.
+- The OpenAPI server URL now points to `https://training-center-sync.listaconcerti.workers.dev`; confirm it matches the deployed Worker before use.
 - Deployment and live-data verification require explicit approval.
 
 ## ChatGPT connection
