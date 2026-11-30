@@ -1,0 +1,16 @@
+name = "training-center-mcp-resource"
+main = "src/index.ts"
+compatibility_date = "2026-11-30"
+
+[vars]
+AUTH_SERVER_URL = "https://training-center-oauth.listaconcerti.workers.dev"
+MCP_SERVER_URL = "https://training-center-mcp-resource.listaconcerti.workers.dev/mcp"
+
+[[services]]
+binding = "AUTH_SERVER"
+service = "training-center-oauth"
+entrypoint = "AuthServer"
+
+[[services]]
+binding = "LEGACY_MCP"
+service = "training-center-sync"
