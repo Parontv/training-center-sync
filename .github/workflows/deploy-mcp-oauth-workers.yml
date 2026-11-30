@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/deploy-mcp-oauth-workers.yml
       - oauth/**
+      - wrangler.mcp-readonly.toml
   workflow_dispatch:
     inputs:
       confirm:
@@ -59,14 +60,14 @@ jobs:
           npx wrangler deploy
       - name: Install Wrangler for legacy secret configuration
         run: npm install --global wrangler@4
-      - name: Configure legacy Sync Worker bridge secret
+      - name: Configure isolated read-only Worker bridge secret
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
         run: |
           set -eu
-          printf '%s' "$CHATGPT_READ_TOKEN" | wrangler secret put CHATGPT_READ_TOKEN --name training-center-sync
+          printf '%s' "$CHATGPT_READ_TOKEN" | wrangler secret put CHATGPT_READ_TOKEN --name training-center-mcp-readonly --config wrangler.mcp-readonly.toml
       - name: Configure Resource Worker legacy bridge secret
         working-directory: oauth/resource-worker
         env:
