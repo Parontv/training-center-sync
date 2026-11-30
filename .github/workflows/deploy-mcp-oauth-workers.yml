@@ -51,6 +51,14 @@ jobs:
           sed -i "s|CONFIGURE_ACCESS_APPLICATION_AUD|$ACCESS_AUD|" wrangler.toml
           npm ci
           npx wrangler deploy
+      - name: Configure legacy Sync Worker bridge secret
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
+        run: |
+          set -eu
+          printf '%s' "$CHATGPT_READ_TOKEN" | npx wrangler secret put CHATGPT_READ_TOKEN --name training-center-sync
       - name: Configure Resource Worker legacy bridge secret
         working-directory: oauth/resource-worker
         env:
