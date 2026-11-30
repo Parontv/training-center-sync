@@ -1,0 +1,31 @@
+name: MCP live endpoint smoke test
+
+on:
+  push:
+    branches:
+      - feat/mcp-connectivity-completion
+    paths:
+      - ".github/workflows/mcp-live-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public OAuth metadata and MCP resource metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          oauth="https://training-center-oauth.listaconcerti.workers.dev"
+          resource="https://training-center-mcp-resource.listaconcerti.workers.dev"
+          check_json() {
+            local url="$1"
+            local expected="$2"
+            echo "Checking $url"
+            body="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$url")"
+            echo "$body" | jq -e "$expected" >/dev/null
+            echo "PASS: $url"
+          }
+          check_json "$oauth/.well-known/oauth-authorization-server" '.issuer and .authorization_endpoint and .token_endpoint'
+          check_json "$resource/.well-known/oauth-protected-resource/mcp" '.resource and (.authorization_servers | length > 0)'
+          echo "Public metadata smoke tests passed."
