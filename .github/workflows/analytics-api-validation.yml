@@ -13,4 +13,4 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - run: npx --yes @apidevtools/swagger-cli validate openapi/training-center-analytics.yaml
+      - run: npx --yes @redocly/cli lint openapi/training-center-analytics.yaml --skip-rule=no-unused-components
