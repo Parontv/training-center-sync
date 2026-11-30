@@ -1,6 +1,11 @@
 name: Deploy Sync Worker with read-only MCP API
 
 on:
+  push:
+    branches:
+      - feat/mcp-connectivity-completion
+    paths:
+      - .github/workflows/deploy-main-worker-readonly-mcp.yml
   workflow_dispatch:
     inputs:
       confirm:
@@ -13,13 +18,13 @@ permissions:
 
 jobs:
   deploy:
-    if: ${{ inputs.confirm == 'DEPLOY' }}
+    if: ${{ github.event_name == 'push' || inputs.confirm == 'DEPLOY' }}
     runs-on: ubuntu-latest
     environment: cloudflare-mcp-deploy
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feat/deploy-main-worker-readonly-mcp
+          ref: feat/mcp-connectivity-completion
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
