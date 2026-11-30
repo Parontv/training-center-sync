@@ -170,3 +170,12 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [x] CI passed (test and OpenAPI validation) on latest checkpoint.
 - [x] PR #15 diagnostics branch synchronized with the latest API implementation and regression tests.
 - [ ] Cloudflare Build failure on diagnostics PR remains uninvestigated at provider build-log level; GitHub check has no annotations. No deployment performed.
+
+
+## Stato aggiornato (2026-11-30, verifica PR diagnostica)
+- PR #13: branch API/roadmap ancora draft; non mergeato e non deployato.
+- PR #15: pagina diagnostica con token temporaneo in memoria e test read-only; ramo ancora draft.
+- Il workflow test in PR #15 ora ha trigger pull_request senza restrizione sul branch target, ma GitHub Actions non mostra ancora run associati al branch. Da verificare.
+- Cloudflare Preview Build PR #15 ha fallito (commit 419b1c3, build 430f9759-d14b-4ebd-b285-9ba2ebfdb1f7); log accessibili solo dalla dashboard Cloudflare e non disponibili tramite connettore GitHub.
+- PR #15 risulta mergeable=false/dirty rispetto al branch base PR #13; sincronizzazione/rebase da risolvere.
+- Nessun deploy o cambiamento D1/Sync live.
