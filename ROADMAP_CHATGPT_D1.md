@@ -233,3 +233,11 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [x] OpenAPI validation succeeded on the same commit (run #29).
 - [ ] OAuth-compatible authorization-server design and implementation remain required before deployment or ChatGPT connection.
 - [ ] Cloudflare live build/deployment, D1 verification, rate limiting, and live connection tests remain gated and unperformed.
+
+
+## OAuth design checkpoint (2026-11-30)
+- [x] Confirmed current Cloudflare-maintained `@cloudflare/workers-oauth-provider` v1 approach for MCP OAuth 2.1: dedicated authorization Worker and MCP resource Worker, token validation via Service Binding.
+- [x] Documented proposed split, read-only scope policy, consent requirements, identity-provider choices and explicit deployment gates in `docs/CHATGPT_API_SETUP.md`.
+- [ ] Implement and test OAuth authorization/resource server split and metadata endpoints.
+- [ ] Configure Cloudflare KV, Service Binding, issuer/resource URLs and identity provider. These are account-side prerequisites and cannot be provisioned through repository GitHub access.
+- [ ] Deploy only after explicit approval and verify OAuth flow, token resource binding and read-only MCP tools live.
