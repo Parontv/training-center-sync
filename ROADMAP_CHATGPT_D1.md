@@ -188,3 +188,11 @@ Only Gates A and parts of B can be completed autonomously in repository context.
 - [ ] Edge throttling/WAF rules remain configuration work in Cloudflare and cannot be verified from repository access.
 - [ ] CORS/action compatibility and live token rotation remain unverified until deployed; no permissive CORS policy added without a defined client need.
 - [ ] PR #15 Cloudflare preview build logs remain inaccessible via GitHub tools; merge-base conflict also remains unresolved. Avoid blind branch merging that could overwrite API hardening.
+
+
+## Diagnostics branch consolidation (2026-11-30, follow-up)
+- [x] PR #15 diagnostics branch reset/rebased onto latest PR #13 head to remove stale ancestry and conflict; PR is open again and currently reports mergeable=true.
+- [x] Restored diagnostics module, route, regression test, and unrestricted pull_request trigger on the consolidated branch.
+- [ ] GitHub Actions run discovery for the diagnostics branch currently returns zero runs; cannot claim CI pass.
+- [ ] Cloudflare build/provider preview still needs diagnosis from Cloudflare build logs (previous failure is not reproduced/diagnosed yet).
+- [ ] Gate C/D/E still require deployment and live D1 verification; no merge or deployment performed.
