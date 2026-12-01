@@ -26,4 +26,6 @@ jobs:
           grep -q 'environment: cloudflare-mcp-deploy' "$file"
           if grep -q '^[[:space:]]*push:' "$file"; then echo "Deployment must not run on push"; exit 1; fi
           for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET; do grep -q "$name" "$file"; done
+          grep -q "GITHUB_ALLOWED_USER_ID" wrangler.mcp-oauth.toml
+          grep -q "requiredScopes" src/mcp-oauth-worker.ts
           echo "PASS: single-worker deployment is manually gated."
