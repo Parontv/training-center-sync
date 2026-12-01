@@ -7,10 +7,9 @@
 - PR #16 is still a draft and has not been merged.
 
 ## Remaining acceptance blockers
-1. The Auth Worker source now validates the `Cf-Access-Jwt-Assertion` on both GET and POST requests to `/authorize`, using the configured issuer, JWKS, audience and subject. This is a static source-level control; the actual Cloudflare Access application/policy, assertion delivery and live authorization flow have not been verified.
-2. The Auth Worker Wrangler config contains a KV namespace placeholder (`REPLACE_WITH_KV_NAMESPACE_ID`). The deployment workflow substitutes it, but the committed configuration is not independently proof that the namespace exists or is configured correctly.
-3. The consent route depends on the external Cloudflare Access policy being configured to protect `/authorize` and deliver the JWT assertion, while leaving required OAuth protocol endpoints reachable. That configuration has not been live-tested.
-4. Current live smoke tests check discovery metadata and the unauthenticated resource boundary, plus the legacy MCP endpoint using its separate token. They do not test OAuth dynamic client registration, PKCE authorization, token exchange, resource-bound token validation, or MCP calls through the OAuth Resource Worker.
+1. GitHub OAuth configuration must be supplied to the Cloudflare deploy environment; CI deployment workflow validation and OAuth Workers compile validation must be green.
+2. The Auth Worker GitHub OAuth callback and resource-token exchange must be verified against live endpoints. This repository change alone is not live proof.
+3. Live authenticated MCP acceptance through ChatGPT remains necessary.
 
 ## Acceptance gate (must remain read-only)
 - Verify exact OAuth issuer and resource URI consistency.
