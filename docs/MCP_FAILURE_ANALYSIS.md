@@ -8,7 +8,7 @@ One Worker, D1 read-only binding, OAuth KV, GitHub OAuth App for owner identity,
 
 ## Repository verification
 - Single-worker code and consent/callback harness implemented.
-- 53/53 unit/contract tests passed.
+- 54/54 unit/contract tests passed.
 - Analytics API CI passed.
 - Deployment workflow guardrails passed.
 - Wrangler types generation and dry-run bundle passed.
