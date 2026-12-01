@@ -1,6 +1,14 @@
 name: Deploy MCP OAuth Workers
 
 on:
+  push:
+    branches:
+      - feat/mcp-connectivity-completion
+    paths:
+      - 'oauth/auth-server/**'
+      - 'oauth/resource-worker/**'
+      - 'wrangler.mcp-readonly.toml'
+      - '.github/workflows/deploy-mcp-oauth-workers.yml'
   workflow_dispatch:
     inputs:
       confirm:
@@ -14,7 +22,7 @@ permissions:
 jobs:
   deploy:
     environment: cloudflare-mcp-deploy
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY' }}
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
