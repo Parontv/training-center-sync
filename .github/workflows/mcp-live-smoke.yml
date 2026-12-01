@@ -1,57 +1,20 @@
-name: MCP live endpoint smoke test
-
+name: MCP OAuth live acceptance smoke
 on:
-  push:
-    branches:
-      - feat/mcp-connectivity-completion
-    paths:
-      - ".github/workflows/mcp-live-smoke.yml"
-      - "src/**"
-      - "oauth/**"
-      - "wrangler*.toml"
-      - "tests/**"
-      - "package.json"
   workflow_dispatch:
-
+permissions:
+  contents: read
 jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - name: Check public OAuth metadata and MCP resource metadata
+      - name: Verify public metadata and unauthenticated boundary
         shell: bash
         run: |
           set -euo pipefail
-          oauth="https://training-center-oauth.listaconcerti.workers.dev"
-          resource="https://training-center-mcp-resource.listaconcerti.workers.dev"
-          check_json() {
-            local url="$1"
-            local expected="$2"
-            echo "Checking $url"
-            body="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$url")"
-            echo "$body" | jq -e "$expected" >/dev/null
-            echo "PASS: $url"
-          }
-          check_json "$oauth/.well-known/oauth-authorization-server" '.issuer and .authorization_endpoint and .token_endpoint'
-          check_json "$resource/.well-known/oauth-protected-resource/mcp" '.resource and (.authorization_servers | length > 0)'
-          echo "Public metadata smoke tests passed."
-
-      - name: MCP protocol and read-only tools smoke test (legacy endpoint)
-        env:
-          CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://training-center-mcp-readonly.listaconcerti.workers.dev/mcp"
-          test -n "$CHATGPT_READ_TOKEN"
-          call() {
-            curl --fail --silent --show-error --retry 3 "$base" \
-              -H "Authorization: Bearer $CHATGPT_READ_TOKEN" \
-              -H 'Content-Type: application/json' \
-              -H 'Accept: application/json, text/event-stream' \
-              --data "$1"
-          }
-          call '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}' | jq -e '.result.capabilities.tools != null and .result.serverInfo.name == "Training Center Garmin"' >/dev/null
-          call '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | tee /tmp/tools.json | jq -e '[.result.tools[].name] | index("get_overview") != null and index("get_sync_status") != null and index("get_catalog") != null' >/dev/null
-          call '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_overview","arguments":{}}}' | jq -e '.result.isError != true and .result.content[0].text != null' >/dev/null
-          call '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_sync_status","arguments":{}}}' | jq -e '.result.isError != true and .result.content[0].text != null' >/dev/null
-          echo "PASS: initialize, tools/list, get_overview and get_sync_status on legacy MCP."
+          base="https://training-center-mcp-oauth.listaconcerti.workers.dev"
+          curl --fail --silent --show-error "$base/health" | jq -e '.ok == true and .storage == true'
+          curl --fail --silent --show-error "$base/.well-known/oauth-authorization-server" | jq -e '.issuer and .authorization_endpoint and .token_endpoint'
+          curl --fail --silent --show-error "$base/.well-known/oauth-protected-resource/mcp" | jq -e '.resource and (.authorization_servers | length > 0)'
+          status=$(curl --silent --show-error -o /tmp/mcp-unauth.json -w '%{http_code}' -X POST "$base/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}')
+          test "$status" = "401"
+          echo "PASS: metadata and unauthenticated boundary. This does not prove interactive OAuth or D1 MCP query acceptance."
