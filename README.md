@@ -47,6 +47,10 @@ After deployment, verify `GET /health` reports `storage: true`. The daily schedu
 - `GET /status`: authenticated dataset counts and latest sync status; requires `Authorization: Bearer <SYNC_BEARER_TOKEN>`.
 - `POST /sync`: manual sync; requires `Authorization: Bearer <SYNC_BEARER_TOKEN>`.
 
+## Direct OAuth MCP endpoint
+
+The isolated `training-center-mcp-oauth` Worker is prepared at `https://training-center-mcp-oauth.listaconcerti.workers.dev/mcp`. It exposes six read-only tools for the Garmin D1 archive (`storico_garmin`) and requires `mcp:read`. GitHub sign-in is restricted to the repository owner's numeric account ID. The OAuth Worker is not deployed; the endpoint is a release target only. Configuration, tests and a dry-run bundle are maintained on PR #16.
+
 ## Important
 - Deployment is not considered successful until a real authenticated Garmin request succeeds.
 - Manual `/sync` supports a bounded rolling refresh. Daily scheduled sync refreshes the previous Rome-local day. All writes use upserts and do not delete historical records.
