@@ -1,0 +1,32 @@
+import { OAuthProvider, insufficientScope } from "@cloudflare/workers-oauth-provider";
+import { handleMcp } from "./mcp.js";
+import { handleMcpOAuthDefault } from "./mcp-oauth-handler.js";
+
+interface Env {
+  DB: D1Database;
+  OAUTH_KV: KVNamespace;
+  GITHUB_OAUTH_CLIENT_ID: string;
+  GITHUB_OAUTH_CLIENT_SECRET: string;
+  MCP_OAUTH_ISSUER: string;
+  OAUTH_PROVIDER: any;
+}
+const issuer="https://training-center-mcp-oauth.listaconcerti.workers.dev";
+const resource=issuer+"/mcp";
+const apiHandler={fetch(request:Request,env:Env,ctx:any){
+  if(!ctx.auth.scope.includes("mcp:read"))return insufficientScope(ctx.auth,["mcp:read"]);
+  return handleMcp(request,env,true);
+}};
+const defaultHandler={fetch(request:Request,env:Env){
+  return handleMcpOAuthDefault(request,env,env.OAUTH_PROVIDER);
+}};
+export default new OAuthProvider<Env>({
+  apiRoute:"/mcp",
+  apiHandler,
+  defaultHandler,
+  authorizeEndpoint:"/authorize",
+  tokenEndpoint:"/oauth/token",
+  scopesSupported:["mcp:read"],
+  requiredScopes:["mcp:read"],
+  resourceMetadata:{resource,authorization_servers:[issuer],resource_name:"Training Center Garmin"},
+  clientIdMetadataDocumentEnabled:true,
+});
