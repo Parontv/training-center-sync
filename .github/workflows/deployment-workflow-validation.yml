@@ -2,15 +2,13 @@ name: Deployment workflow validation
 on:
   pull_request:
     paths:
-      - '.github/workflows/deploy-main-worker-readonly-mcp.yml'
-      - '.github/workflows/deploy-mcp-oauth-workers.yml'
+      - '.github/workflows/deploy-single-worker-mcp.yml'
       - '.github/workflows/deployment-workflow-validation.yml'
   push:
     branches:
       - feat/mcp-connectivity-completion
     paths:
-      - '.github/workflows/deploy-main-worker-readonly-mcp.yml'
-      - '.github/workflows/deploy-mcp-oauth-workers.yml'
+      - '.github/workflows/deploy-single-worker-mcp.yml'
       - '.github/workflows/deployment-workflow-validation.yml'
 permissions:
   contents: read
@@ -19,17 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate deployment workflow guardrails
-        shell: bash
+      - name: Validate manual deployment guardrails
         run: |
-          set -euo pipefail
-          for file in .github/workflows/deploy-main-worker-readonly-mcp.yml .github/workflows/deploy-mcp-oauth-workers.yml; do
-            grep -q 'workflow_dispatch:' "$file"
-            grep -q "inputs.confirm == 'DEPLOY'" "$file"
-            grep -q 'environment: cloudflare-mcp-deploy' "$file"
-            if grep -q 'push:' "$file"; then
-              echo "FAIL: deployment must not run on push: $file"
-              exit 1
-            fi
-            echo "PASS: explicit deployment confirmation and environment found in $file"
-          done
+          set -eu
+          file=.github/workflows/deploy-single-worker-mcp.yml
+          grep -q 'workflow_dispatch:' "$file"
+          grep -q "inputs.confirm == 'DEPLOY'" "$file"
+          grep -q 'environment: cloudflare-mcp-deploy' "$file"
+          if grep -q '^[[:space:]]*push:' "$file"; then echo "Deployment must not run on push"; exit 1; fi
+          for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET; do grep -q "$name" "$file"; done
+          echo "PASS: single-worker deployment is manually gated."
