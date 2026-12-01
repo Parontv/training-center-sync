@@ -10,8 +10,8 @@ Set these in repository Settings > Environments > `cloudflare-mcp-deploy` > Envi
 | `CF_API_TOKEN` | Scoped Cloudflare API token for Worker deployment, D1 read access configuration and KV namespace management as required by the deployment |
 | `OAUTH_KV_ID` | ID of the OAuth provider KV namespace |
 | `CHATGPT_READ_TOKEN` | Dedicated legacy read-only MCP bridge token, identical in the bridge and resource Workers |
-| `ACCESS_TEAM_DOMAIN` | Cloudflare Access team issuer domain, e.g. `https://<team-name>.cloudflareaccess.com` |
-| `ACCESS_AUD` | Audience tag of the Cloudflare Access application protecting the authorization route |
+| `` | Cloudflare Access team issuer domain, e.g. `https://<team-name>.cloudflareaccess.com` |
+| `` | Audience tag of the Cloudflare Access application protecting the authorization route |
 
 ## Cloudflare Access setup
 
