@@ -67,6 +67,7 @@ jobs:
           PY
           npm install
           npx wrangler deploy
+          printf '%s' "$GITHUB_CLIENT_SECRET" | npx wrangler secret put GITHUB_CLIENT_SECRET
       - name: Install Wrangler for legacy secret configuration
         if: steps.config.outputs.available == 'true'
         run: npm install --global wrangler@4
