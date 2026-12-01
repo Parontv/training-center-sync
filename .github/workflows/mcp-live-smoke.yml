@@ -6,6 +6,11 @@ on:
       - feat/mcp-connectivity-completion
     paths:
       - ".github/workflows/mcp-live-smoke.yml"
+      - "src/**"
+      - "oauth/**"
+      - "wrangler*.toml"
+      - "tests/**"
+      - "package.json"
   workflow_dispatch:
 
 jobs:
