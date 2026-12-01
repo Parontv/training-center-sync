@@ -21,7 +21,7 @@ async function routeAuthorize(request:Request,env:Env){
 }
 async function callback(request:Request,env:Env){
  const api=server.getOAuthApi(env);const {request:original,data,headers}=await api.finishUpstream<{verifier:string}>(request);
- const url=new URL(request.url);if(url.searchParams.get("error")){headers.set("Location",api.authorizationErrorRedirect(original,"access_denied"));return new Response(null,{status:302,headers});}
+ const url=new URL(request.url);if(url.searchParams.get("error"))return new Response("GitHub sign-in was cancelled",{status:400,headers:{"cache-control":"no-store"}});
  const code=url.searchParams.get("code");if(!code)return new Response("Missing code",{status:400});
  const tokenResponse=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,code,redirect_uri:new URL("/callback",env.ISSUER).toString(),code_verifier:data.verifier})});
  const tokenJson:any=await tokenResponse.json();if(!tokenResponse.ok||!tokenJson.access_token)return new Response("GitHub token exchange failed",{status:502});
