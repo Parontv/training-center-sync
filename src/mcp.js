@@ -60,7 +60,7 @@ export async function handleMcp(request,env,authVerified=false){
  }
  if(!path)return response(error(-32602,"Unknown tool or invalid arguments"));
  const target=new URL(path,"https://internal.invalid");
- const internal=new Request(target,{method:"GET",headers:{Authorization:"Bearer "+env.CHATGPT_READ_TOKEN}});
+ const internal=new Request(target,{method:"GET"});
  const api=await (await import("./analytics.js")).handleAnalyticsApi(internal,env,{authVerified:true});
  const data=await api.json();
  return response({jsonrpc:"2.0",id:body.id,result:{content:[{type:"text",text:JSON.stringify(data)}],isError:api.status>=400}});
