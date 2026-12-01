@@ -33,8 +33,10 @@ export async function handleMcp(request,env){
  if(!accept.includes("application/json")&&!accept.includes("text/event-stream"))return response({error:"unsupported_accept"},406);
  if(request.headers.get("Content-Type")?.split(";")[0].trim()!=="application/json")return response({error:"unsupported_content_type"},415);
  if(!env.CHATGPT_READ_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.CHATGPT_READ_TOKEN)return response({error:"unauthorized"},401);
- let body;try{body=await request.json();}catch{return response(error(-32700,"Parse error"),400);}
- if(!body||body.jsonrpc!=="2.0"||typeof body.method!=="string")return response(error(-32600,"Invalid request"),400);
+ const contentLength=Number(request.headers.get("Content-Length")||0);if(contentLength>32768)return response(error(-32600,"Request too large"),413);
+ let raw;try{raw=await request.text();}catch{return response(error(-32700,"Parse error"),400);}if(new TextEncoder().encode(raw).length>32768)return response(error(-32600,"Request too large"),413);
+ let body;try{body=JSON.parse(raw);}catch{return response(error(-32700,"Parse error"),400);}
+ if(!body||body.jsonrpc!=="2.0"||typeof body.method!=="string"||(!("id" in body)&&!body.method.startsWith("notifications/")))return response(error(-32600,"Invalid request"),400);
  if(body.method==="initialize"){if(!body.params?.protocolVersion)return response(error(-32602,"protocolVersion required"));return response({jsonrpc:"2.0",id:body.id,result:{protocolVersion:PROTOCOL,capabilities:{tools:{}},serverInfo:{name:"Training Center Garmin",version:"1.0.0"}}});}
  if(body.method==="notifications/initialized"||body.method==="notifications/cancelled")return new Response(null,{status:202,headers:{"cache-control":"no-store"}});
  if(body.method==="ping")return response({jsonrpc:"2.0",id:body.id,result:{}});
