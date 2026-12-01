@@ -31,9 +31,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Install Worker dependencies
+        run: npm install
       - name: Run all unit and contract tests
         run: node --test
-      - name: Validate Wrangler configuration
+      - name: Validate and bundle Worker without deploying
         run: |
           npm install --global wrangler@4 --allow-scripts=esbuild,workerd
           wrangler types --config wrangler.mcp-oauth.toml
+          wrangler deploy --dry-run --config wrangler.mcp-oauth.toml
