@@ -47,6 +47,7 @@ async function authorize(request,env,oauth){
   try{const denied=await oauth.denyConsent(request,handle);return new Response(null,{status:302,headers:denied.headers});}catch{return errorPage("Consent expired or invalid",400);}
  }
  const scopes=form.getAll("scope").map(String);if(scopes.some(s=>s!==READ_SCOPE))return errorPage("Unsupported scope",400);
+ if(!env.GITHUB_OAUTH_CLIENT_ID||!env.GITHUB_ALLOWED_USER_ID||!env.MCP_OAUTH_ISSUER)return errorPage("Authorization is not configured",503);
  try{
   const approved=await oauth.approveConsent(request,handle,{scope:[READ_SCOPE]});
   const verifier=crypto.randomUUID()+crypto.randomUUID();
@@ -60,7 +61,7 @@ async function authorize(request,env,oauth){
 }
 async function exchangeGithubCode(code,verifier,env,fetcher){
  const callbackUrl=new URL("/callback",env.MCP_OAUTH_ISSUER).toString();
- const tokenResponse=await fetcher("https://github.com/login/oauth/access_token",{method:"POST",headers:{"accept":"application/json","content-type":"application/json"},body:JSON.stringify({client_id:env.GITHUB_OAUTH_CLIENT_ID,client_secret:env.GITHUB_OAUTH_CLIENT_SECRET,code,redirect_uri:callbackUrl,code_verifier:verifier})});
+ const tokenResponse=await fetcher("https://github.com/login/oauth/access_token",{method:"POST",headers:{"accept":"application/json","content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:env.GITHUB_OAUTH_CLIENT_ID,client_secret:env.GITHUB_OAUTH_CLIENT_SECRET,code,redirect_uri:callbackUrl,code_verifier:verifier}).toString()});
  if(!tokenResponse.ok)throw new Error("GitHub token exchange failed");
  const token=await tokenResponse.json();if(typeof token.access_token!=="string"||!token.access_token)throw new Error("GitHub token response invalid");
  const userResponse=await fetcher("https://api.github.com/user",{headers:{authorization:"Bearer "+token.access_token,accept:"application/vnd.github+json","user-agent":"Training-Center-MCP"}});
@@ -76,6 +77,9 @@ async function callback(request,env,oauth,fetcher){
  const code=url.searchParams.get("code");if(!code)return errorPage("Missing GitHub authorization code",400);
  try{
   const userId=await exchangeGithubCode(code,data.verifier,env,fetcher);
+  if(!env.GITHUB_ALLOWED_USER_ID||userId!=="github:"+String(env.GITHUB_ALLOWED_USER_ID)){
+   headers.set("Location",safeRedirectError(original,"access_denied"));headers.set("cache-control","no-store");return new Response(null,{status:302,headers});
+  }
   const completed=await oauth.completeAuthorization({request:original,userId,metadata:{},scope:original.scope,props:{userId}});
   headers.set("Location",completed.redirectTo);headers.set("cache-control","no-store");return new Response(null,{status:302,headers});
  }catch{return errorPage("GitHub sign-in failed; no MCP token was issued",502);}
