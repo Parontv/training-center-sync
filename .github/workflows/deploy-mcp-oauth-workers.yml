@@ -38,12 +38,10 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           OAUTH_KV_ID: ${{ secrets.OAUTH_KV_ID }}
           CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
-          ACCESS_TEAM_DOMAIN: ${{ secrets.ACCESS_TEAM_DOMAIN }}
-          ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
         run: |
           set -eu
           missing=""
-          for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID CHATGPT_READ_TOKEN ACCESS_TEAM_DOMAIN ACCESS_AUD; do
+          for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID CHATGPT_READ_TOKEN; do
             if [ -z "${!name}" ]; then missing="$missing $name"; fi
           done
           if [ -n "$missing" ]; then
@@ -59,8 +57,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           OAUTH_KV_ID: ${{ secrets.OAUTH_KV_ID }}
-          ACCESS_TEAM_DOMAIN: ${{ secrets.ACCESS_TEAM_DOMAIN }}
-          ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
         run: |
           set -eu
           python - <<'PY'
@@ -68,8 +64,6 @@ jobs:
           from pathlib import Path
           p = Path("wrangler.toml")
           content = p.read_text().replace("REPLACE_WITH_KV_NAMESPACE_ID", os.environ["OAUTH_KV_ID"])
-          content = content.replace("https://YOUR_TEAM.cloudflareaccess.com", os.environ["ACCESS_TEAM_DOMAIN"])
-          content = content.replace("REPLACE_WITH_ACCESS_APPLICATION_AUD", os.environ["ACCESS_AUD"])
           p.write_text(content)
           PY
           npm install
