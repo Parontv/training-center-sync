@@ -54,8 +54,6 @@ jobs:
           fi
       - name: Deploy OAuth Authorization Worker
         if: steps.config.outputs.available == 'true'
-      - name: Deploy OAuth Authorization Worker
-        if: steps.config.outputs.available == 'true'
         working-directory: oauth/auth-server
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
