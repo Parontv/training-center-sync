@@ -15,3 +15,4 @@ id = "REPLACE_WITH_OAUTH_KV_ID"
 [vars]
 MCP_OAUTH_ISSUER = "https://training-center-mcp-oauth.listaconcerti.workers.dev"
 GITHUB_OAUTH_CLIENT_ID = "REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID"
+GITHUB_ALLOWED_USER_ID = "321569223"
