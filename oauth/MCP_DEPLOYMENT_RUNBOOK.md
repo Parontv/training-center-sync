@@ -1,6 +1,6 @@
 # MCP OAuth deployment runbook
 
-This is an isolated, read-only MCP deployment. It is designed to query Garmin data from D1 `storico_garmin` without modifying the existing Garmin synchronization pipeline or database contents.
+This is an isolated, read-only MCP deployment. It uses `src/readonly.js`, a dedicated entrypoint that deliberately excludes the sync, export, dashboard, diagnostics and admin routes from the full Worker entrypoint. It queries Garmin data from D1 `storico_garmin` without modifying the existing Garmin synchronization pipeline or database contents.
 
 ## Deployment source of truth
 Use `oauth/DEPLOYMENT_RUNBOOK.md` and the guarded GitHub Actions workflows:
@@ -20,7 +20,7 @@ See `oauth/DEPLOYMENT_RUNBOOK.md` for the six environment secrets and exact purp
 
 ## Deployment order
 1. Deploy the isolated read-only MCP Worker using the guarded workflow `Deploy Sync Worker with read-only MCP API` and input `confirm=DEPLOY`. This is a separate Worker with its own D1 binding to `storico_garmin`; it does not deploy the existing sync Worker configuration.
-2. Confirm its health, authenticated overview/catalog, and unauthenticated boundary tests pass.
+2. Confirm its health, authenticated overview/catalog, and unauthenticated boundary tests pass. Its isolated entrypoint has no sync, export, dashboard, diagnostics or administrative routes.
 3. Deploy the OAuth Authorization and Resource Workers using `Deploy MCP OAuth Workers` and input `confirm=DEPLOY`.
 4. Confirm metadata discovery and unauthenticated Resource Worker rejection.
 
