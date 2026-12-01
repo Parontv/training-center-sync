@@ -1,14 +1,6 @@
 name: Deploy Sync Worker with read-only MCP API
 
 on:
-  push:
-    branches:
-      - feat/mcp-connectivity-completion
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - 'wrangler.mcp-readonly.toml'
-      - '.github/workflows/deploy-main-worker-readonly-mcp.yml'
   workflow_dispatch:
     inputs:
       confirm:
@@ -22,7 +14,7 @@ permissions:
 jobs:
   deploy:
     environment: cloudflare-mcp-deploy
-    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +35,7 @@ jobs:
           done
       - name: Run API and MCP unit tests
         run: node --test tests/*.test.js
-      - name: Deploy main Sync Worker (same existing D1 binding and sync configuration)
+      - name: Deploy isolated read-only MCP Worker
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
