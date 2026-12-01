@@ -6,7 +6,8 @@ Goal: ChatGPT can securely query the full read-only Garmin archive in Cloudflare
 - [x] Read-only six-tool MCP layer and bounded, allowlisted D1 analytics queries.
 - [x] Combined single-Worker OAuth/MCP handler and GitHub identity flow.
 - [x] OAuth consent, browser-bound upstream state, PKCE S256 and token completion.
-- [x] Scope ceiling: `mcp:read`; no sync, export, arbitrary SQL, admin or mutation tool.
+- [x] Scope ceiling: `mcp:read`; protected-resource metadata advertises the required scope. No sync, export, arbitrary SQL, admin or mutation tool.
+- [x] GitHub identity allowlist restricts OAuth grants to the repository owner; missing allowlist fails closed.
 - [x] Retire Cloudflare Access and split-worker/Service-Binding prototype.
 - [x] Unit/contract test harness (54/54 PASS).
 - [x] Analytics API CI PASS.
