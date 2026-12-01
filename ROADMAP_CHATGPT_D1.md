@@ -8,7 +8,7 @@ Goal: ChatGPT can securely query the full read-only Garmin archive in Cloudflare
 - [x] OAuth consent, browser-bound upstream state, PKCE S256 and token completion.
 - [x] Scope ceiling: `mcp:read`; no sync, export, arbitrary SQL, admin or mutation tool.
 - [x] Retire Cloudflare Access and split-worker/Service-Binding prototype.
-- [x] Unit/contract test harness (53/53 PASS).
+- [x] Unit/contract test harness (54/54 PASS).
 - [x] Analytics API CI PASS.
 - [x] Deployment workflow guardrails PASS.
 - [x] Wrangler type generation and dry-run bundle PASS.
