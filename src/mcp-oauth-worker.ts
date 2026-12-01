@@ -7,6 +7,7 @@ interface Env {
   OAUTH_KV: KVNamespace;
   GITHUB_OAUTH_CLIENT_ID: string;
   GITHUB_OAUTH_CLIENT_SECRET: string;
+  GITHUB_ALLOWED_USER_ID: string;
   MCP_OAUTH_ISSUER: string;
   OAUTH_PROVIDER: any;
 }
