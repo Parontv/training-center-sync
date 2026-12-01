@@ -1,4 +1,4 @@
-import { AuthorizationError, OAuthAuthorizationServer } from "@cloudflare/workers-oauth-provider";
+import { AuthorizationError, OAuthAuthorizationServer, authorizationErrorRedirect } from "@cloudflare/workers-oauth-provider";
 import { WorkerEntrypoint } from "cloudflare:workers";
 
 interface Env { OAUTH_KV: KVNamespace; ISSUER: string; MCP_SERVER_URL: string; GITHUB_CLIENT_ID: string; GITHUB_CLIENT_SECRET: string; }
@@ -21,13 +21,13 @@ async function routeAuthorize(request:Request,env:Env){
 }
 async function callback(request:Request,env:Env){
  const api=server.getOAuthApi(env);const {request:original,data,headers}=await api.finishUpstream<{verifier:string}>(request);
- const url=new URL(request.url);if(url.searchParams.get("error"))return new Response("GitHub sign-in was cancelled",{status:400,headers:{"cache-control":"no-store"}});
+ const url=new URL(request.url);if(url.searchParams.get("error")){headers.set("Location",authorizationErrorRedirect(original,"access_denied"));headers.set("cache-control","no-store");return new Response(null,{status:302,headers});}
  const code=url.searchParams.get("code");if(!code)return new Response("Missing code",{status:400});
  const tokenResponse=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,code,redirect_uri:new URL("/callback",env.ISSUER).toString(),code_verifier:data.verifier})});
- const tokenJson:any=await tokenResponse.json();if(!tokenResponse.ok||!tokenJson.access_token)return new Response("GitHub token exchange failed",{status:502});
+ const tokenJson:any=await tokenResponse.json();if(!tokenResponse.ok||tokenJson.error||!tokenJson.access_token)return new Response("GitHub token exchange failed",{status:502});
  const userResponse=await fetch("https://api.github.com/user",{headers:{Authorization:"Bearer "+tokenJson.access_token,Accept:"application/vnd.github+json","User-Agent":"Training-Center-MCP"}});
  if(!userResponse.ok)return new Response("GitHub identity lookup failed",{status:502});const user:any=await userResponse.json();
- const done=await api.completeAuthorization({request:original,userId:String(user.id),scope:["mcp:read"],metadata:{githubId:user.id},props:{githubId:String(user.id)}});headers.set("Location",done.redirectTo);headers.set("cache-control","no-store");return new Response(null,{status:302,headers});
+ const done=await api.completeAuthorization({request:original,userId:String(user.id),scope:original.scope,metadata:{githubId:user.id},props:{githubId:String(user.id)}});headers.set("Location",done.redirectTo);headers.set("cache-control","no-store");return new Response(null,{status:302,headers});
 }
 export default class AuthServer extends WorkerEntrypoint<Env>{
  async fetch(request:Request){
