@@ -26,13 +26,13 @@ function validateToolArgs(name,args){
 }
 const error=(code,message)=>({jsonrpc:"2.0",error:{code,message}});
 function response(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json","cache-control":"no-store"}});}
-export async function handleMcp(request,env){
+export async function handleMcp(request,env,authVerified=false){
  if(new URL(request.url).pathname!=="/mcp")return null;
  if(request.method!=="POST")return response({error:"method_not_allowed"},405);
  const accept=request.headers.get("Accept")||"";
  if(!accept.includes("application/json")&&!accept.includes("text/event-stream"))return response({error:"unsupported_accept"},406);
  if(request.headers.get("Content-Type")?.split(";")[0].trim()!=="application/json")return response({error:"unsupported_content_type"},415);
- if(!env.CHATGPT_READ_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.CHATGPT_READ_TOKEN)return response({error:"unauthorized"},401);
+ if(!authVerified&&(!env.CHATGPT_READ_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.CHATGPT_READ_TOKEN))return response({error:"unauthorized"},401);
  const contentLength=Number(request.headers.get("Content-Length")||0);if(contentLength>32768)return response(error(-32600,"Request too large"),413);
  let raw;try{raw=await request.text();}catch{return response(error(-32700,"Parse error"),400);}if(new TextEncoder().encode(raw).length>32768)return response(error(-32600,"Request too large"),413);
  let body;try{body=JSON.parse(raw);}catch{return response(error(-32700,"Parse error"),400);}
@@ -61,7 +61,7 @@ export async function handleMcp(request,env){
  if(!path)return response(error(-32602,"Unknown tool or invalid arguments"));
  const target=new URL(path,"https://internal.invalid");
  const internal=new Request(target,{method:"GET",headers:{Authorization:"Bearer "+env.CHATGPT_READ_TOKEN}});
- const api=await (await import("./analytics.js")).handleAnalyticsApi(internal,env);
+ const api=await (await import("./analytics.js")).handleAnalyticsApi(internal,env,{authVerified:true});
  const data=await api.json();
  return response({jsonrpc:"2.0",id:body.id,result:{content:[{type:"text",text:JSON.stringify(data)}],isError:api.status>=400}});
 }
