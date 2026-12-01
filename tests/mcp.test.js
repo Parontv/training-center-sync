@@ -25,3 +25,5 @@ test("MCP accepts correctly formatted valid date ranges",async()=>{
 
 test("MCP rejects oversized JSON requests",async()=>{const r=new Request("https://example.test/mcp",{method:"POST",headers:{Authorization:"Bearer secret","Content-Type":"application/json","Accept":"application/json"},body:" ".repeat(33000)});assert.equal((await handleMcp(r,env)).status,413);});
 test("MCP rejects missing JSON-RPC id on non-notification",async()=>{const r=await handleMcp(req({jsonrpc:"2.0",method:"ping"}),env);assert.equal((await r.json()).error.code,-32600);});
+
+test("OAuth-validated internal MCP path works without legacy bridge token",async()=>{const r=await handleMcp(req({jsonrpc:"2.0",id:17,method:"tools/call",params:{name:"get_catalog",arguments:{}}},null),{DB:env.DB},true);const j=await r.json();assert.equal(r.status,200);assert.equal(j.result.isError,false);assert.match(j.result.content[0].text,/datasets/);});
