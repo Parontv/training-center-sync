@@ -5,6 +5,8 @@ compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 [vars]
 ISSUER = "https://training-center-oauth.listaconcerti.workers.dev"
 MCP_SERVER_URL = "https://training-center-mcp-resource.listaconcerti.workers.dev/mcp"
+ACCESS_TEAM_DOMAIN = "REPLACE_WITH_ACCESS_TEAM_DOMAIN"
+ACCESS_AUD = "REPLACE_WITH_ACCESS_AUD"
 [[kv_namespaces]]
 binding = "OAUTH_KV"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
