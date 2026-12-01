@@ -55,6 +55,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
           set -eu
+          npm install
           npm install --global wrangler@4 --allow-scripts=esbuild,workerd
           wrangler deploy --config wrangler.mcp-oauth.toml
       - name: Set GitHub OAuth client secret
