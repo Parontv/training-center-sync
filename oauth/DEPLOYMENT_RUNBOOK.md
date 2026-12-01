@@ -10,8 +10,8 @@ Set these in repository Settings > Environments > `cloudflare-mcp-deploy` > Envi
 | `CF_API_TOKEN` | Scoped Cloudflare API token for Worker deployment, D1 read access configuration and KV namespace management as required by the deployment |
 | `OAUTH_KV_ID` | ID of the OAuth provider KV namespace |
 | `CHATGPT_READ_TOKEN` | Dedicated legacy read-only MCP bridge token, identical in the bridge and resource Workers |
-| `` | Cloudflare Access team issuer domain, e.g. `https://<team-name>.cloudflareaccess.com` |
-| `` | Audience tag of the Cloudflare Access application protecting the authorization route |
+| `ACCESS_TEAM_DOMAIN` | Cloudflare Access team issuer domain, e.g. `https://<team-name>.cloudflareaccess.com` |
+| `ACCESS_AUD` | Audience tag of the Cloudflare Access application protecting the authorization route |
 
 ## Cloudflare Access setup
 
@@ -31,7 +31,7 @@ Set these in repository Settings > Environments > `cloudflare-mcp-deploy` > Envi
 
 ## Guarded deployment
 
-The deployment workflow is manually gated. It requires the workflow input `confirm=DEPLOY` and all six environment secrets. It deploys the Auth Worker, configures bridge secrets, deploys the protected Resource Worker, and runs public metadata and unauthenticated-boundary smoke tests. It does not prove a full interactive OAuth authorization or a real authenticated D1 query; those are subsequent acceptance tests.
+The deployment workflow is manually gated. It requires the workflow input `confirm=DEPLOY` and all six environment secrets. It requires the KV namespace ID, dedicated bridge token, Access team issuer and Access application audience. It deploys the Auth Worker with these values, configures bridge secrets, deploys the protected Resource Worker, and runs public metadata and unauthenticated-boundary smoke tests. It does not prove a full interactive OAuth authorization or a real authenticated D1 query; those are subsequent acceptance tests.
 
 ## Acceptance tests
 
