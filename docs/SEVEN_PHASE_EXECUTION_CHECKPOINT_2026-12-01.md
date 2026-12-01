@@ -8,7 +8,7 @@ PR: #16 (draft; unmerged)
 Previous source review completed. The old Access/split-worker prototype has been retired in favor of a combined Worker.
 
 ## Phase 2 — implementation
-Single-worker MCP/OAuth source, GitHub callback and consent flow, PKCE, read-only D1 tools and contract tests are implemented. CI reports 53/53 tests passed, Analytics API PASS, deployment guardrails PASS, and Wrangler type generation/dry-run bundle PASS.
+Single-worker MCP/OAuth source, GitHub callback and consent flow, PKCE, read-only D1 tools and contract tests are implemented. CI reports 54/54 tests passed, Analytics API PASS, deployment guardrails PASS, and Wrangler type generation/dry-run bundle PASS.
 
 ## Phase 3 — live D1
 Not accepted: no verified live query from the deployed Worker.
