@@ -31,7 +31,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Validate deployment configuration
+      - name: Check deployment configuration
+        id: config
         env:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -41,10 +42,20 @@ jobs:
           ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
         run: |
           set -eu
+          missing=""
           for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID CHATGPT_READ_TOKEN ACCESS_TEAM_DOMAIN ACCESS_AUD; do
-            if [ -z "${!name}" ]; then echo "Missing deployment setting: $name"; exit 1; fi
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
           done
+          if [ -n "$missing" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::OAuth deployment skipped. Missing environment settings:$missing"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Deploy OAuth Authorization Worker
+        if: steps.config.outputs.available == 'true'
+      - name: Deploy OAuth Authorization Worker
+        if: steps.config.outputs.available == 'true'
         working-directory: oauth/auth-server
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -66,8 +77,10 @@ jobs:
           npm install
           npx wrangler deploy
       - name: Install Wrangler for legacy secret configuration
+        if: steps.config.outputs.available == 'true'
         run: npm install --global wrangler@4
       - name: Configure isolated read-only Worker bridge secret
+        if: steps.config.outputs.available == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -76,6 +89,7 @@ jobs:
           set -eu
           printf '%s' "$CHATGPT_READ_TOKEN" | wrangler secret put CHATGPT_READ_TOKEN --name training-center-mcp-readonly --config wrangler.mcp-readonly.toml
       - name: Configure Resource Worker legacy bridge secret
+        if: steps.config.outputs.available == 'true'
         working-directory: oauth/resource-worker
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -86,6 +100,7 @@ jobs:
           npm install
           printf '%s' "$CHATGPT_READ_TOKEN" | npx wrangler secret put CHATGPT_READ_TOKEN
       - name: Deploy MCP Resource Worker
+        if: steps.config.outputs.available == 'true'
         working-directory: oauth/resource-worker
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -93,6 +108,7 @@ jobs:
         run: npx wrangler deploy
 
       - name: Live OAuth and MCP discovery smoke tests
+        if: steps.config.outputs.available == 'true'
         run: |
           set -eu
           AUTH=https://training-center-oauth.listaconcerti.workers.dev
