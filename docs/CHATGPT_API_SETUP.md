@@ -54,23 +54,23 @@ Use the OpenAPI file `openapi/training-center-analytics.yaml` in the supported C
 ## MCP protocol bridge (development branch)
 A stateless HTTP MCP bridge is implemented at `POST /mcp`, protected by the same dedicated `CHATGPT_READ_TOKEN` Bearer secret. It exposes only six read-only tools: overview, catalog, sync status, activity listing, activity detail, and bounded allowlisted dataset queries. It delegates requests to the existing Analytics API; no Garmin sync/write tool is exposed.
 
-**Important:** this bridge currently uses direct Bearer authentication and does not implement OAuth authorization-server discovery, dynamic client registration, consent/login, PKCE authorization, or token issuance. Therefore it is not yet ready to connect through ChatGPT's OAuth-based MCP setup UI. Do not deploy or expose it publicly until the OAuth compatibility layer or an authentication mode supported by the client has been implemented and verified. Protocol tests are added, but live tests and CI remain pending.
+**Important:** the isolated legacy bridge still uses a dedicated internal Bearer secret. The separate OAuth Authorization and Resource Workers wrap it, validate OAuth resource tokens and replace the client token with the internal secret over Service Bindings. The OAuth wrapper is implemented in this branch but not deployed or accepted live. Do not connect ChatGPT until the deployment and interactive acceptance gates pass. Protocol tests are added, but live tests and CI remain pending.
 
 
-## OAuth implementation plan (MCP connection)
+## OAuth implementation status (MCP connection)
 
 Direct bearer-token MCP is not suitable for the ChatGPT OAuth connection UI. The implementation target is MCP's OAuth 2.1 authorization flow, using Cloudflare's maintained `@cloudflare/workers-oauth-provider` library (v1), rather than hand-rolling token, PKCE, client registration, discovery, and validation logic.
 
-### Proposed split
-- **Resource Worker:** the existing `training-center-sync`, exposing only the six read-only tools. Replace direct bearer-token checks on `/mcp` with token validation against the authorization Worker through a Cloudflare Service Binding; keep the Analytics API independently protected.
-- **Authorization Worker:** a separate Worker using `OAuthAuthorizationServer`, bound KV storage for grants/tokens, an issuer/resource binding to this MCP URL, and an authorization page that authenticates the user and explicitly displays client, host, and requested scopes before consent.
+### Implemented split
+- **Resource Worker:** a dedicated Worker validates OAuth resource tokens through the Authorization Worker Service Binding, requires `mcp:read`, and proxies to the isolated six-tool legacy bridge through a Service Binding. The legacy bridge keeps its separate secret.
+- **Authorization Worker:** a separate Worker using `OAuthAuthorizationServer` and KV. Consent requires a verified Cloudflare Access JWT assertion on GET and POST, and the pending consent handle is bound to the same verified subject. Consent grants only `mcp:read`.
 - **Identity/login:** choose a configured identity provider (Cloudflare Access One-time PIN or an external OIDC provider) and set its secrets in Cloudflare, never GitHub. Do not invent a static shared-password or insecure token exchange.
 - **Scope:** read-only scopes only. Reject write scopes; tokens must be resource-bound and short-lived/refresh behavior follow the provider library defaults and documented configuration.
 
 ### Deployment gates
-1. Review the provider library API against its current documentation and build/test the two-worker setup.
-2. Create and bind KV and Service Binding in Cloudflare, configure issuer/resource URLs and identity-provider secrets.
-3. Deploy only after explicit user approval; verify protected-resource and authorization-server metadata, consent, PKCE, token exchange/refresh/revocation, wrong-resource rejection, and unauthenticated 401 metadata discovery.
+1. CI/unit tests for the provider and two-worker setup are passing; the Access verifier has independent unit tests.
+2. Configure and bind KV and Service Binding in Cloudflare, configure issuer/resource URLs, Access policy, issuer and audience values, and dedicated bridge secrets.
+3. Deploy only after explicit user approval; verify protected-resource and authorization-server metadata, consent, PKCE, token exchange/revocation, wrong-resource rejection, and unauthenticated 401 metadata discovery.
 4. Test ChatGPT connection and all six read-only tools against live D1. Never use live D1 writes.
 
 No OAuth credentials, KV namespace, Access IdP, or Service Binding have yet been configured. This is a genuine external prerequisite, not something repository-only code can silently complete.
