@@ -35,3 +35,12 @@ A live end-to-end authorization test requires the actual ChatGPT OAuth client/se
 ## Correction (2026-12-01)
 - Earlier statements in this file that the Auth Worker did not validate Cloudflare Access identity and that the consent route was unprotected are stale. The current source validates the Access JWT on both `/authorize` GET and POST; the external Access configuration and real flow still require verification.
 - This document-only correction does not change code, secrets, D1, or deployment configuration.
+
+
+## Additional security audit (2026-12-01, repository-only)
+- The earlier checkpoint/documentation overstated the Auth Worker source: the consent handler was not actually validating `Cf-Access-Jwt-Assertion` and generated a random user ID. This was corrected in the branch.
+- Added a strict RS256 Cloudflare Access JWT verifier (JWKS signature, issuer, exact audience, expiry, optional `nbf` and `iat`, non-empty subject) with fail-closed behavior.
+- Both consent GET and POST now require a verified Access assertion. The GET stores the verified subject against a short-lived consent handle in OAuth KV; POST must present the same verified subject, the pending mapping is single-use, and approval uses that verified subject as the OAuth user ID. The OAuth protocol endpoints outside `/authorize` remain delegated to the provider.
+- Added Node unit tests for successful verification and issuer/audience/expiry/nbf/signature/malformed-token failures.
+- Guarded deployment now requires `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` environment secrets and substitutes them alongside the KV ID; missing values fail before deploy.
+- These are source/unit-test changes only. Cloudflare Access policy, JWKS endpoint, browser assertion delivery, OAuth flow and D1 remain unverified live.
