@@ -2,10 +2,11 @@ name: OAuth Workers validation
 on:
   pull_request:
     paths:
-      - 'oauth/**'
+      - 'src/mcp-oauth-worker.ts'
+      - 'src/mcp-oauth-handler.js'
       - 'src/mcp.js'
       - 'src/analytics.js'
-      - 'src/index.js'
+      - 'wrangler.mcp-oauth.toml'
       - 'tests/**'
       - '.github/workflows/oauth-workers-validation.yml'
   push:
@@ -13,7 +14,12 @@ on:
       - feat/chatgpt-d1-roadmap-execution
       - feat/mcp-connectivity-completion
     paths:
-      - 'oauth/**'
+      - 'src/mcp-oauth-worker.ts'
+      - 'src/mcp-oauth-handler.js'
+      - 'src/mcp.js'
+      - 'src/analytics.js'
+      - 'wrangler.mcp-oauth.toml'
+      - 'tests/**'
       - '.github/workflows/oauth-workers-validation.yml'
 permissions:
   contents: read
@@ -25,25 +31,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Validate manifests
+      - name: Run all unit and contract tests
+        run: node --test
+      - name: Validate Wrangler configuration
         run: |
-          node -e "JSON.parse(require('fs').readFileSync('oauth/auth-server/package.json'))"
-          node -e "JSON.parse(require('fs').readFileSync('oauth/resource-worker/package.json'))"
-      - name: Install auth worker dependencies
-        working-directory: oauth/auth-server
-        run: npm install
-      - name: Install resource worker dependencies
-        working-directory: oauth/resource-worker
-        run: npm install
-      - name: Generate auth Worker types
-        working-directory: oauth/auth-server
-        run: npx wrangler types
-      - name: TypeScript compile auth worker
-        working-directory: oauth/auth-server
-        run: npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM --skipLibCheck src/index.ts worker-configuration.d.ts
-      - name: Generate resource Worker types
-        working-directory: oauth/resource-worker
-        run: npx wrangler types
-      - name: TypeScript compile resource worker
-        working-directory: oauth/resource-worker
-        run: npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM --skipLibCheck src/index.ts worker-configuration.d.ts
+          npm install --global wrangler@4 --allow-scripts=esbuild,workerd
+          wrangler types --config wrangler.mcp-oauth.toml
