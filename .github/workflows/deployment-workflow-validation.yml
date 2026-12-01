@@ -25,9 +25,11 @@ jobs:
           set -euo pipefail
           for file in .github/workflows/deploy-main-worker-readonly-mcp.yml .github/workflows/deploy-mcp-oauth-workers.yml; do
             grep -q 'workflow_dispatch:' "$file"
-            grep -q 'push:' "$file"
             grep -q "inputs.confirm == 'DEPLOY'" "$file"
-            grep -q "github.event_name == 'push'" "$file"
             grep -q 'environment: cloudflare-mcp-deploy' "$file"
-            echo "PASS: manual gate and deployment environment found in $file"
+            if grep -q 'push:' "$file"; then
+              echo "FAIL: deployment must not run on push: $file"
+              exit 1
+            fi
+            echo "PASS: explicit deployment confirmation and environment found in $file"
           done
