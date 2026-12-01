@@ -9,9 +9,10 @@ Goal: ChatGPT can answer user questions by securely querying the complete read-o
 - [x] OAuth Protected Resource Worker scaffolded (`oauth/resource-worker`).
 - [x] OAuth Resource Server and AuthServer Service Binding code configured.
 - [x] OAuth consent restricted to `mcp:read`.
+- [x] Cloudflare Access assertion verification implemented for consent GET/POST (RS256 signature, issuer, audience, expiry, nbf, subject) with same-subject pending-consent binding in KV and unit tests.
 - [x] Confirm latest branch and CI checks.
 - [x] Remove unsupported `offline_access` scope advertisement; OAuth advertises/grants `mcp:read` only.
-- [ ] Complete config values and deployment names for the KV namespace, Cloudflare Access issuer and audience.
+- [ ] Configure the KV namespace ID and Cloudflare Access issuer/audience in the guarded deployment environment (required secrets are validated and config placeholders are replaced at deployment time).
 - [ ] Review Access policy so OAuth discovery/token endpoints are accessible to the client while the user consent route authenticates the user.
 - [ ] Configure the same dedicated legacy MCP bearer secret in the Resource Worker and Sync Worker.
 - [ ] Deploy Authorization Worker.
