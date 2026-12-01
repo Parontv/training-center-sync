@@ -20,3 +20,14 @@
 
 ## Guardrails
 - No production deploy, D1 write, sync mutation, secret exposure, or PR merge performed.
+
+
+## Additional autonomous checkpoint — 2026-12-01 23:54 CET
+- The Preview build error caused by the nonexistent zero UUID D1 placeholder was corrected by removing the placeholder binding. Preview remains isolated and intentionally has no D1 until a staging database exists.
+- Static security audit found a discrepancy: prior docs/checkpoint asserted Access JWT validation, but the Auth Worker source did not validate the assertion and generated a random OAuth user ID.
+- Remediation added: strict Cloudflare Access RS256 JWT verification (JWKS, issuer, audience, expiry, nbf/iat and subject); verified identity required on both consent GET and POST; pending consent handle bound to the same subject in KV for 10 minutes and consumed once; OAuth user ID now comes from the verified Access subject.
+- Added verifier unit tests for valid assertion, malformed token, wrong issuer/audience, expiry, nbf and signature failures.
+- Guarded OAuth deployment now requires `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`, validates them with the other deployment settings and replaces config placeholders before deployment.
+- Updated OAuth runbook, Auth Worker README, roadmap and failure analysis.
+- Current branch head at time of writing: security/documentation commits are being pushed sequentially; CI verification for these changes is pending. No deploy, merge, live D1 query or Garmin mutation performed.
+- Next: verify all CI/check runs and Cloudflare Preview build for the current head; inspect failure logs and fix repository defects; run acceptance/unit harness; live OAuth/D1 acceptance remains blocked on configured environment secrets, Cloudflare Access and a ChatGPT OAuth session.
