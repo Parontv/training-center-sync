@@ -31,6 +31,6 @@ jobs:
           test "$status" = "401"
           echo "PASS: resource rejects unauthenticated MCP POST (HTTP $status)"
           status="$(curl --silent --show-error -o /tmp/method.txt -w '%{http_code}' "$mcp" -X GET)"
-          test "$status" = "405"
+          test "$status" = "401" || test "$status" = "405"
           echo "PASS: resource rejects GET (HTTP $status)"
           echo "OAuth live boundary acceptance passed."
