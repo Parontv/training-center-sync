@@ -1,14 +1,6 @@
 name: Deploy MCP OAuth Workers
 
 on:
-  push:
-    branches:
-      - feat/mcp-connectivity-completion
-    paths:
-      - 'oauth/auth-server/**'
-      - 'oauth/resource-worker/**'
-      - 'wrangler.mcp-readonly.toml'
-      - '.github/workflows/deploy-mcp-oauth-workers.yml'
   workflow_dispatch:
     inputs:
       confirm:
@@ -22,7 +14,7 @@ permissions:
 jobs:
   deploy:
     environment: cloudflare-mcp-deploy
-    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,16 +32,10 @@ jobs:
           CHATGPT_READ_TOKEN: ${{ secrets.CHATGPT_READ_TOKEN }}
         run: |
           set -eu
-          missing=""
           for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID CHATGPT_READ_TOKEN; do
-            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+            if [ -z "${!name}" ]; then echo "Missing deployment setting: $name"; exit 1; fi
           done
-          if [ -n "$missing" ]; then
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::OAuth deployment skipped. Missing environment settings:$missing"
-          else
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          fi
+          echo "available=true" >> "$GITHUB_OUTPUT"
       - name: Deploy OAuth Authorization Worker
         if: steps.config.outputs.available == 'true'
         working-directory: oauth/auth-server
