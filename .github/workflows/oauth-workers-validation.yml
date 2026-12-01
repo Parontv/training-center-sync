@@ -7,6 +7,9 @@ on:
       - 'src/mcp.js'
       - 'src/analytics.js'
       - 'wrangler.mcp-oauth.toml'
+      - 'wrangler.toml'
+      - 'src/index.js'
+      - 'src/diagnostics.js'
       - 'tests/**'
       - '.github/workflows/oauth-workers-validation.yml'
   push:
@@ -19,6 +22,9 @@ on:
       - 'src/mcp.js'
       - 'src/analytics.js'
       - 'wrangler.mcp-oauth.toml'
+      - 'wrangler.toml'
+      - 'src/index.js'
+      - 'src/diagnostics.js'
       - 'tests/**'
       - '.github/workflows/oauth-workers-validation.yml'
 permissions:
@@ -38,5 +44,7 @@ jobs:
       - name: Validate and bundle Worker without deploying
         run: |
           npm install --global wrangler@4 --allow-scripts=esbuild,workerd
+          wrangler types --config wrangler.toml
+          wrangler deploy --dry-run --config wrangler.toml
           wrangler types --config wrangler.mcp-oauth.toml
           wrangler deploy --dry-run --config wrangler.mcp-oauth.toml
