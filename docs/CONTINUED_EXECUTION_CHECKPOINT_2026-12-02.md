@@ -1,19 +1,19 @@
 # Training Center MCP checkpoint — 2026-12-02
 
-## Repository completion progress
+## Repository implementation
 - PR #16 remains draft/open and unmerged.
 - Branch: `feat/mcp-connectivity-completion`.
-- Single-worker OAuth/MCP implementation is in place: one Worker, D1 binding, KV, GitHub upstream identity and Cloudflare OAuthProvider.
+- Single-worker OAuth/MCP implementation: one Worker, D1 binding, KV, GitHub upstream identity and Cloudflare OAuthProvider.
 - Scope is `mcp:read` only. Six bounded read-only tools remain; no sync, export, arbitrary SQL, admin or mutation tool is exposed.
 - Cloudflare Access, the split Authorization/Resource Workers, Service Bindings, bridge token and obsolete deployment prototype were removed from this PR path.
 - GitHub access token is exchanged only to fetch the stable GitHub user ID; the upstream token is not stored in the MCP grant.
 
 ## Verified CI evidence
-- Analytics API tests: **53/53 PASS** (latest code commit 1c7bf7630a0a267346d6e9dc0be2933972eba340, run #206).
-- OAuth Workers validation: **PASS**, including unit/contract tests, Wrangler types and dry-run bundle (run #174).
+- Analytics API tests: **54/54 PASS** (run #211).
+- OAuth Workers validation: unit/contract tests and Wrangler type/dry-run bundle passed on the same implementation (run #174).
 - Deployment workflow validation: **PASS**, manual deploy guardrails (run #69).
 - Wrangler dry-run output: **270.28 KiB / 61.01 KiB gzip**; D1/KV/config bindings recognized. No deployment occurred.
-- A documentation-only checkpoint commit is being revalidated by CI; no code/config changes are pending in that commit.
+- A later test-only commit added coverage for the OAuth-verified internal MCP path without the legacy bridge token; Analytics API tests are green.
 
 ## Live acceptance — not yet performed
 - No deployment to Cloudflare.
