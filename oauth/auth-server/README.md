@@ -15,12 +15,17 @@ This Worker is the authorization server for the read-only Garmin MCP connection.
 3. Deploy the OAuth Worker using `npx wrangler deploy` and confirm the canonical issuer hostname.
 4. Configure Cloudflare Access for the intended identity provider and policy. Configure the exact team issuer domain and JWT audience in Worker vars.
 5. **Review the Access boundary carefully:** the Access application must not block MCP OAuth discovery, token exchange, or client registration endpoints needed by the MCP client. Protect the `/authorize` route with Access so the browser receives `Cf-Access-Jwt-Assertion`, while public OAuth protocol endpoints remain reachable as required by the OAuth client flow. Verify using an actual browser authorization flow.
-6. Configure `ACCESS_TEAM_DOMAIN` (the exact Access team issuer, e.g. `https://<team>.cloudflareaccess.com`) and `ACCESS_AUD` (the Access application audience tag) in Worker variables. The Worker verifies the assertion signature against Access JWKS, issuer, audience and subject before consent. It uses the verified subject as the OAuth user ID.
-7. Confirm that the OAuth provider endpoints, dynamic client registration/client metadata and authorization-server metadata are reachable on the canonical hostname.
-8. Deploy only after CI passes and the Resource Worker is configured.
+6. Configure `ACCESS_TEAM_DOMAIN` (the exact Access team issuer, e.g. `https://<team>.cloudflareaccess.com`) and `ACCESS_AUD` (the Access application audience tag) in Worker variables. The Worker now verifies the assertion signature against Access JWKS, issuer, audience, expiry, not-before and subject on both consent GET and POST. It stores a short-lived pending consent subject in OAuth KV and requires the same verified subject on POST; approval uses that verified subject as the OAuth user ID.
+7. Set the GitHub Environment secrets `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` (along with `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `OAUTH_KV_ID`, and `CHATGPT_READ_TOKEN`) before the guarded deployment workflow. The workflow substitutes the Access values into the Worker config; it fails if any value is missing.
+8. Confirm that the OAuth provider endpoints, dynamic client registration/client metadata and authorization-server metadata are reachable on the canonical hostname.
+9. Deploy only after CI passes and the Resource Worker is configured.
 
 ## Consent
 The consent UI identifies the signed-in user and the MCP client and grants only `mcp:read`. User identity is taken from a verified Cloudflare Access JWT (signature/JWKS, issuer, audience and subject), never from form input. The consent handle is browser-bound and single-use.
+
+## Verifier tests
+
+`tests/access-jwt.test.js` covers signature verification, issuer/audience mismatch, expiration, future `nbf`, malformed tokens and JWKS retrieval. These are unit tests, not evidence that the actual Cloudflare Access application or browser assertion delivery is configured.
 
 ## Readiness checklist
 - [ ] KV namespace ID replaced and namespace exists
