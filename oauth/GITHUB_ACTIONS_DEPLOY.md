@@ -1,24 +1,27 @@
 # GitHub Actions MCP deployment
 
-One-time Repository Settings -> Secrets and variables -> Actions configuration:
+Deployment is split into two isolated, manually gated workflows. Both require the repository GitHub Environment `cloudflare-mcp-deploy` and typed confirmation `confirm=DEPLOY`.
 
-**Secrets**
+## Environment secrets
+
+**Required for the read-only API Worker workflow:**
 - `CF_ACCOUNT_ID`
 - `CF_API_TOKEN`
-- `OAUTH_KV_ID`
 - `CHATGPT_READ_TOKEN`
 
-No repository Variables are required.
+**Additional secrets required for OAuth/resource Worker deployment:**
+- `OAUTH_KV_ID`
+- `ACCESS_TEAM_DOMAIN`
+- `ACCESS_AUD`
 
-The OAuth consent page is public and grants only the `mcp:read` scope. OAuth consent is not personal identity verification; keep the server limited to the intended client, monitor abuse, and review OAuth security before production use.
+Set these in Settings -> Environments -> `cloudflare-mcp-deploy`. Never paste secrets into chat or commits.
 
-## Deploy
-1. Open Actions -> Deploy MCP OAuth Workers.
-2. Run workflow on `feat/mcp-connectivity-completion`.
-3. Enter `DEPLOY`.
-4. Workflow deploys the authorization Worker, sets the dedicated bridge secret on the existing Sync Worker without deploying its code, sets the secret on the resource Worker, and deploys Resource Worker.
+## Deployment sequence
 
-No D1 migrations, data writes, or Garmin Sync code changes are included.
+1. Run **Deploy Sync Worker with read-only MCP API** manually, on branch `feat/mcp-connectivity-completion`, entering `DEPLOY`. This deploys the isolated `training-center-mcp-readonly` Worker using the dedicated configuration and its D1 binding; it does not deploy or alter the Garmin sync pipeline.
+2. Verify its authenticated API and unauthenticated boundaries through the workflow smoke tests.
+3. Run **Deploy MCP OAuth Workers** manually, entering `DEPLOY`. It configures the Access identity values and OAuth KV binding, deploys the Authorization and Resource Workers, and sets the bridge token secrets.
+4. Confirm metadata discovery and resource endpoint unauthenticated rejection.
+5. Perform interactive OAuth and authenticated MCP read acceptance. Metadata smoke tests alone do not prove a ChatGPT OAuth connection or live D1 query.
 
-## Live acceptance
-Test OAuth discovery/consent, token rejection, MCP initialize/tools/list and each read-only tool against live D1 before connecting ChatGPT.
+No D1 migrations or Garmin synchronization writes are part of these deployment workflows. Both workflows remain manual and gated; CI does not deploy.
