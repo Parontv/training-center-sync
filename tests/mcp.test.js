@@ -22,3 +22,6 @@ test("MCP accepts correctly formatted valid date ranges",async()=>{
  assert.equal(j.result.isError,false);
  assert.equal(JSON.parse(j.result.content[0].text).ok,true);
 });
+
+test("MCP rejects oversized JSON requests",async()=>{const r=new Request("https://example.test/mcp",{method:"POST",headers:{Authorization:"Bearer secret","Content-Type":"application/json","Accept":"application/json"},body:" ".repeat(33000)});assert.equal((await handleMcp(r,env)).status,413);});
+test("MCP rejects missing JSON-RPC id on non-notification",async()=>{const r=await handleMcp(req({jsonrpc:"2.0",method:"ping"}),env);assert.equal((await r.json()).error.code,-32600);});
