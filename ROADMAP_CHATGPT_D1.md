@@ -1,28 +1,20 @@
-# ChatGPT direct Garmin MCP connection — completion roadmap
+# ChatGPT direct Garmin MCP — completion roadmap
 
-Goal: ChatGPT can answer user questions by securely querying the complete read-only Garmin archive in Cloudflare D1 through the MCP server. The archive and daily Garmin Sync remain unchanged.
+Goal: ChatGPT can securely query the full read-only Garmin archive in Cloudflare D1 `storico_garmin` through a real MCP OAuth connection.
 
-## MCP completion sequence
-- [x] MCP tool handler implemented (`src/mcp.js`) with read-only tools: overview, catalog, sync status, activity listing, activity detail and bounded dataset query.
-- [x] Legacy MCP route integrated in `src/index.js`.
-- [x] OAuth Authorization Worker scaffolded (`oauth/auth-server`).
-- [x] OAuth Protected Resource Worker scaffolded (`oauth/resource-worker`).
-- [x] OAuth Resource Server and AuthServer Service Binding code configured.
-- [x] OAuth consent restricted to `mcp:read`.
-- [x] Cloudflare Access assertion verification implemented for consent GET/POST (RS256 signature, issuer, audience, expiry, nbf, subject) with same-subject pending-consent binding in KV and unit tests.
-- [x] Confirm latest branch and CI checks.
-- [x] Remove unsupported `offline_access` scope advertisement; OAuth advertises/grants `mcp:read` only.
-- [ ] Configure the KV namespace ID and Cloudflare Access issuer/audience in the guarded deployment environment (required secrets are validated and config placeholders are replaced at deployment time).
-- [ ] Review Access policy so OAuth discovery/token endpoints are accessible to the client while the user consent route authenticates the user.
-- [ ] Configure the same dedicated legacy MCP bearer secret in the Resource Worker and Sync Worker.
-- [ ] Deploy Authorization Worker.
-- [ ] Verify OAuth metadata, client registration, consent, denial, token issuance and validation.
-- [ ] Deploy Resource Worker.
-- [ ] Verify resource metadata and invalid-token/scope behavior.
-- [ ] Test end-to-end MCP initialize, tools/list and tools/call for all tools.
-- [ ] Connect MCP to ChatGPT and verify tool discovery.
-- [ ] Acceptance-test Garmin activities, detail, sleep, HRV, weight, heart rate, steps, VO2 max and other available datasets.
-- [ ] Document data coverage, date limits, pagination and payload truncation.
+## Architecture decision
+- [x] Read-only six-tool MCP layer and bounded, allowlisted D1 analytics queries.
+- [x] OAuth/MCP single-Worker architecture selected: one isolated Worker, D1 binding, KV for OAuth, GitHub sign-in, Cloudflare OAuthProvider.
+- [x] Cloudflare Access and two-worker/service-binding architecture retired from the intended path.
+- [ ] Implement and validate single-worker MCP OAuth handler, GitHub callback and consent.
+- [ ] Verify OAuth metadata, CIMD client discovery, PKCE, token resource/scope and unauthorized boundary.
+- [ ] Add unit/contract tests for OAuth handlers and read-only routes.
+- [ ] Run CI and Wrangler config validation.
+- [ ] Configure the GitHub OAuth App callback and protected deployment secrets/KV namespace.
+- [ ] Deploy the single Worker only with explicit release authorization.
+- [ ] Connect ChatGPT, discover tools and query actual D1 data.
+- [ ] Record live data coverage, units, freshness, truncation and pagination.
+- [ ] Complete phases 3-7 only after live evidence; no simulated D1 or Garmin Connect substitute.
 
-## Safety and release gates
-No D1 migrations, writes, archive resets or changes to daily Garmin Sync are part of this MCP work. Repository changes and tests can be completed independently; deployment, secret configuration and live connection validation require the Cloudflare configuration and production release step.
+## Release constraints
+Repository changes are reversible and may be committed to PR #16. No merge, deployment, production D1/Garmin mutation, sync changes or Grafana changes are included. CI and documentation are not live acceptance evidence.
