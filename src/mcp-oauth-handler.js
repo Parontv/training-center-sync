@@ -1,3 +1,4 @@
+// offline_access enables OAuth token renewal; it does not widen D1 permissions.
 const READ_SCOPE="mcp:read";
 const ALLOWED_SCOPES=new Set([READ_SCOPE,"offline_access"]);
 const noStore={"cache-control":"no-store"};
