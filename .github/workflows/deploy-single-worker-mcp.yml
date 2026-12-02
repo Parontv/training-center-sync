@@ -24,25 +24,25 @@ jobs:
         env:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          GITHUB_OAUTH_CLIENT_ID: ${{ secrets.GITHUB_OAUTH_CLIENT_ID }}
-          GITHUB_OAUTH_CLIENT_SECRET: ${{ secrets.GITHUB_OAUTH_CLIENT_SECRET }}
+          GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
         run: |
           set -eu
-          for name in CF_ACCOUNT_ID CF_API_TOKEN GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET; do
+          for name in CF_ACCOUNT_ID CF_API_TOKEN GH_OAUTH_CLIENT_ID GH_OAUTH_CLIENT_SECRET; do
             if [ -z "${!name}" ]; then echo "Missing deployment setting: $name"; exit 1; fi
           done
       - name: Run repository tests
         run: node --test
       - name: Prepare temporary Wrangler config
         env:
-          GITHUB_OAUTH_CLIENT_ID: ${{ secrets.GITHUB_OAUTH_CLIENT_ID }}
+          GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
         run: |
           python - <<'PY'
           import os
           from pathlib import Path
           p=Path("wrangler.mcp-oauth.toml")
           c=p.read_text()
-          c=c.replace("REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID",os.environ["GITHUB_OAUTH_CLIENT_ID"])
+          c=c.replace("REPLACE_WITH_GH_OAUTH_CLIENT_ID",os.environ["GH_OAUTH_CLIENT_ID"])
           if "REPLACE_WITH_" in c: raise SystemExit("Unresolved deployment placeholder")
           p.write_text(c)
           PY
@@ -59,8 +59,8 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          GITHUB_OAUTH_CLIENT_SECRET: ${{ secrets.GITHUB_OAUTH_CLIENT_SECRET }}
-        run: printf '%s' "$GITHUB_OAUTH_CLIENT_SECRET" | wrangler secret put GITHUB_OAUTH_CLIENT_SECRET --name training-center-mcp-oauth --config wrangler.mcp-oauth.toml
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+        run: printf '%s' "$GH_OAUTH_CLIENT_SECRET" | wrangler secret put GH_OAUTH_CLIENT_SECRET --name training-center-mcp-oauth --config wrangler.mcp-oauth.toml
       - name: Verify live public boundary
         run: |
           set -eu
