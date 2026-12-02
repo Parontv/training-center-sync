@@ -2,6 +2,8 @@ name: OAuth Workers validation
 on:
   pull_request:
     paths:
+      - 'package.json'
+      - 'package-lock.json'
       - 'src/mcp-oauth-worker.ts'
       - 'src/mcp-oauth-handler.js'
       - 'src/mcp.js'
@@ -17,6 +19,8 @@ on:
       - feat/chatgpt-d1-roadmap-execution
       - feat/mcp-connectivity-completion
     paths:
+      - 'package.json'
+      - 'package-lock.json'
       - 'src/mcp-oauth-worker.ts'
       - 'src/mcp-oauth-handler.js'
       - 'src/mcp.js'
