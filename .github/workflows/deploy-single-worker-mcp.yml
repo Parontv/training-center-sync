@@ -17,8 +17,9 @@ jobs:
         env:
           CONFIRM: ${{ inputs.confirm }}
         run: |
-          if [ "$CONFIRM" != "DEPLOY" ]; then
-            echo "Deployment bloccato: inserire esattamente DEPLOY nel campo confirm."
+          CONFIRM_NORMALIZED="$(printf '%s' "$CONFIRM" | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')"
+          if [ "$CONFIRM_NORMALIZED" != "DEPLOY" ]; then
+            echo "Deployment bloccato: conferma non valida. Inserire DEPLOY."
             exit 1
           fi
       - uses: actions/checkout@v7
