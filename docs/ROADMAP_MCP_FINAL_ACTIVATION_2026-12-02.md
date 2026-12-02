@@ -20,11 +20,12 @@ ChatGPT deve interrogare direttamente, in sola lettura, Cloudflare D1 `storico_g
 - [x] Corretto il workflow di deploy: rimosso il secret duplicato `OAUTH_KV_ID`; il binding è già nel file versionato.
 - [x] Aggiornato il filtro CI per includere il workflow di deploy.
 - [x] Test presenti per PKCE, consenso, allowlist GitHub, callback, scope refresh, health e routing MCP.
-- [ ] Nuova esecuzione CI sul commit più recente: non verificabile con gli strumenti GitHub disponibili, che non espongono dispatch workflow.
-- [ ] Esito finale test, Wrangler types e dry-run sul commit più recente.
-- [ ] Correggere eventuali regressioni rilevate dalla CI.
+- [x] CI GitHub Actions verificata sul commit head PR `dff6c9341fe230239daf0b42b1763301b9981f08` tramite il run PR merge-ref del 2026-12-02: `OAuth Workers validation` PASS e `Deployment workflow validation` PASS.
+- [x] Job `validate`: installazione dipendenze, `node --test`, Wrangler types e dry-run di entrambi i Worker completati con successo.
+- [x] Job `guardrails`: controlli del workflow di deploy manuale completati con successo.
+- [x] Nessuna regressione CI rilevata nei run verificati.
 
-**Stato fase 1: codice revisionato e correzioni repository applicate; validazione automatica finale ancora non attestata.** Il precedente checkpoint 59/59 test e dry-run PASS precede gli ultimi commit e non può essere riutilizzato come prova.
+**Stato fase 1: COMPLETATA per codice e CI.** I run sono associati alla PR #16 e riportano come head SHA `dff6c9341fe230239daf0b42b1763301b9981f08`; il commit di merge-ref testato da GitHub è `67f285b48f83871cc8946d32ff826944fb80ebe9`. Questo non equivale a un deployment o a un test live D1.
 
 ## Fase 2 — OAuth App e segreti
 - [x] Namespace KV esistente e associato al binding `OAUTH_KV`.
@@ -61,4 +62,4 @@ Dopo deploy e autorizzazione:
 - [ ] Registrare timestamp, conteggi e risultati; chiudere PR e roadmap solo dopo esito positivo.
 
 ## Limiti operativi attuali
-Gli strumenti disponibili consentono lettura e scrittura del repository GitHub e ispezione di run esistenti. Non espongono Cloudflare, GitHub Environment Secrets, creazione GitHub OAuth App, dispatch di workflow manuali o runtime MCP remoto. Pertanto le fasi 2–5 non possono essere completate in modo autentico da questa sessione. Non verranno simulate né dichiarate concluse senza evidenza.
+Gli strumenti disponibili consentono lettura e scrittura del repository GitHub e ispezione di run esistenti. Non espongono Cloudflare, GitHub Environment Secrets, creazione GitHub OAuth App, dispatch di workflow manuali o runtime MCP remoto. La CI PR è stata verificata direttamente tramite la raccolta dei run e dei job GitHub Actions. Pertanto le fasi 2–5 non possono essere completate in modo autentico da questa sessione. Non verranno simulate né dichiarate concluse senza evidenza.
