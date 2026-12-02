@@ -32,6 +32,7 @@ on:
       - 'src/diagnostics.js'
       - 'tests/**'
       - '.github/workflows/oauth-workers-validation.yml'
+      - '.github/workflows/deploy-single-worker-mcp.yml'
 permissions:
   contents: read
 jobs:
