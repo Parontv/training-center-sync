@@ -8,7 +8,7 @@ A single isolated Worker hosts OAuth 2.1, the MCP endpoint and the read-only Gar
 - MCP endpoint: `/mcp`
 - OAuth authorization endpoint: `/authorize`
 - Token endpoint: `/oauth/token`
-- Scope: `mcp:read` only
+- Resource permission: `mcp:read` only; authorization server also advertises `offline_access` for OAuth refresh tokens. This does not grant additional D1 permissions.
 - Resource URI: `https://training-center-mcp-oauth.listaconcerti.workers.dev/mcp`
 
 The MCP tools are limited to overview, catalog, sync status, activities, activity detail and bounded allowlisted dataset queries. D1 access is read-only in code: parameterized SELECT queries only, no sync, mutation, export or arbitrary SQL tool.
