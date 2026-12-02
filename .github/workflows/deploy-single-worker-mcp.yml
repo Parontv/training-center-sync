@@ -67,8 +67,6 @@ jobs:
           print(f"Cloudflare token normalized: {len(token)} printable ASCII characters; value hidden.")
           PY
       - name: Verify Cloudflare API token directly
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
           set -eu
           response=$(curl --silent --show-error --get https://api.cloudflare.com/client/v4/user/tokens/verify \
