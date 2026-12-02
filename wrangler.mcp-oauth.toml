@@ -1,6 +1,7 @@
 name = "training-center-mcp-oauth"
 main = "src/mcp-oauth-worker.ts"
 compatibility_date = "2026-12-02"
+keep_vars = true
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 
 [[d1_databases]]
@@ -14,5 +15,4 @@ id = "ff2bd5a108364cf1a2b452196869922b"
 
 [vars]
 MCP_OAUTH_ISSUER = "https://training-center-mcp-oauth.listaconcerti.workers.dev"
-GITHUB_OAUTH_CLIENT_ID = "REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID"
 GITHUB_ALLOWED_USER_ID = "321569223"
