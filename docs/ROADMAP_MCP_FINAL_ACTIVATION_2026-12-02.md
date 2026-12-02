@@ -32,7 +32,7 @@ ChatGPT deve interrogare direttamente, in sola lettura, Cloudflare D1 `storico_g
 - [ ] Creare/identificare una GitHub OAuth App.
 - [ ] Callback esatta: `https://training-center-mcp-oauth.listaconcerti.workers.dev/callback`.
 - [ ] Scope GitHub minimo: `read:user`.
-- [ ] Inserire nel GitHub Environment `cloudflare-mcp-deploy` i secrets `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`.
+- [ ] Inserire nel GitHub Environment `cloudflare-mcp-deploy` i secrets `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `GH_OAUTH_CLIENT_ID`, `GH_OAUTH_CLIENT_SECRET`.
 - [x] Non è richiesto `OAUTH_KV_ID` come secret: il KV ID è già nel file Wrangler.
 - [ ] Verificare che il token Cloudflare abbia i permessi minimi necessari per deploy Worker e gestione secret.
 
