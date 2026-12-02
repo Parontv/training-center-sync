@@ -23,7 +23,7 @@ Un singolo Cloudflare Worker ospita OAuth 2.1, MCP e il livello query Garmin D1 
 ## Prerequisiti ancora necessari
 1. Creare/identificare una GitHub OAuth App.
 2. Impostare la callback esatta indicata sopra e scope minimo `read:user`.
-3. Configurare il GitHub Environment `cloudflare-mcp-deploy` con secrets `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`.
+3. Configurare il GitHub Environment `cloudflare-mcp-deploy` con secrets `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `GH_OAUTH_CLIENT_ID`, `GH_OAUTH_CLIENT_SECRET`.
 4. Verificare che il token Cloudflare abbia i permessi necessari per deploy Worker e gestione secrets. Non condividere i valori in chat o nel repository.
 
 ## Deploy e accettazione
