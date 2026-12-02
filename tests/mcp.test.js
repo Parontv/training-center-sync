@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {handleMcp} from "../src/mcp.js";
 
 function req(body,token=null,method="POST"){
@@ -54,4 +55,9 @@ test("MCP rejects missing JSON-RPC id on non-notification",async()=>{
 });
 test("OAuth-validated internal MCP path works without a legacy bearer token",async()=>{
  const r=await handleMcp(req({jsonrpc:"2.0",id:17,method:"tools/call",params:{name:"get_catalog",arguments:{}}}),{DB:env.DB},true);const j=await r.json();assert.equal(r.status,200);assert.equal(j.result.isError,false);assert.match(j.result.content[0].text,/datasets/);
+});
+
+test("Garmin ingestion Worker no longer exposes legacy ChatGPT routes",async()=>{
+ const source=await readFile(new URL("../src/index.js",import.meta.url),"utf8");
+ assert.doesNotMatch(source,/handleMcp|handleAnalyticsApi|url\.pathname === \"\/mcp\"|url\.pathname\.startsWith\(\"\/api\/v1\/\")/);
 });
