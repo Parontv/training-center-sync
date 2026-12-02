@@ -1,12 +1,9 @@
+import { diagnosticsHtml } from "./diagnostics.js";
 const GARMIN_BASE = "https://personal.connectapi.garmin.com";
 const TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
 
 export default {
   async scheduled(event, env, ctx) {
-    if (event.cron === "*/3 * * * *") {
-      ctx.waitUntil(runScheduledSync(env));
-      return;
-    }
     if (event.cron === "0 10,11 * * *") {
       ctx.waitUntil(runScheduledDailySync(event, env));
     }
@@ -14,6 +11,7 @@ export default {
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/diagnostics" && request.method === "GET") return new Response(diagnosticsHtml(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     if (url.pathname === "/health" && request.method === "GET") {
       if (!env.DB) return json({ ok: false, service: "training-center-sync", storage: false, error: "D1 binding DB is missing" }, 503);
       try {
@@ -24,7 +22,7 @@ export default {
       }
     }
     if (url.pathname === "/run" && request.method === "GET") {
-      return new Response(`<!doctype html><html lang="it"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Training Center Sync</title><body style="font:16px system-ui;max-width:560px;margin:40px auto;padding:16px;background:#111;color:#eee"><h2>Training Center Sync</h2><p>Inserisci il tuo SYNC_BEARER_TOKEN configurato nei Secrets Cloudflare. Non è la chiave Garmin.</p><input id="token" type="password" autocomplete="off" placeholder="SYNC_BEARER_TOKEN" style="box-sizing:border-box;width:100%;padding:12px;margin:8px 0;background:#222;color:#fff;border:1px solid #555;border-radius:8px"><label style="display:block;margin:4px 0 12px;color:#ccc"><input id="remember" type="checkbox" checked> Ricorda il token su questo dispositivo</label><div id="feedback" role="status" style="padding:10px;margin:8px 0;background:#263238;border-radius:8px;color:#fff">Pagina caricata. Inserisci il token e scegli un’operazione.</div><button id="backfill" style="padding:12px 18px;margin-top:8px">Importa prossimo blocco (3 giorni)</button> <button id="status" style="padding:12px 18px;margin-top:8px">Stato agente</button> <button id="export" style="padding:12px 18px;margin-top:8px">Esporta tutti i dati D1</button> <button id="xlsx" style="padding:12px 18px;margin-top:8px">Genera Excel aggiornato</button><pre id="out" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#222;padding:12px;border-radius:8px"></pre><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+      return new Response(`<!doctype html><html lang="it"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Training Center Sync</title><body style="font:16px system-ui;max-width:560px;margin:40px auto;padding:16px;background:#111;color:#eee"><h2>Training Center Sync</h2><p>Inserisci il tuo SYNC_BEARER_TOKEN configurato nei Secrets Cloudflare. Non è la chiave Garmin.</p><input id="token" type="password" autocomplete="off" placeholder="SYNC_BEARER_TOKEN" style="box-sizing:border-box;width:100%;padding:12px;margin:8px 0;background:#222;color:#fff;border:1px solid #555;border-radius:8px"><label style="display:block;margin:4px 0 12px;color:#ccc"><input id="remember" type="checkbox" checked> Ricorda il token su questo dispositivo</label><div id="feedback" role="status" style="padding:10px;margin:8px 0;background:#263238;border-radius:8px;color:#fff">Pagina caricata. Inserisci il token e scegli un’operazione.</div><button id="status" style="padding:12px 18px;margin-top:8px">Stato agente</button> <button id="export" style="padding:12px 18px;margin-top:8px">Esporta tutti i dati D1</button> <button id="xlsx" style="padding:12px 18px;margin-top:8px">Genera Excel aggiornato</button><pre id="out" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#222;padding:12px;border-radius:8px"></pre><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -55,7 +53,7 @@ export default {
   }
   async function request(path, method) {
     const value = getToken(); if (!value) return;
-    const button = path === '/sync' ? $('go') : path === '/backfill' ? $('backfill') : $('status');
+    const button = path === '/sync' ? $('go') : $('status');
     button.disabled = true; show('Operazione in corso…');
     try {
       const response = await fetch(path, { method: method || 'GET', headers: { Authorization: 'Bearer ' + value }, cache: 'no-store' });
@@ -65,8 +63,7 @@ export default {
     } catch (error) { show('Errore di connessione: ' + String(error)); }
     finally { button.disabled = false; }
   }
-  $('backfill').addEventListener('click', () => request('/backfill', 'POST'));
-  $('status').addEventListener('click', () => request('/status', 'GET'));
+    $('status').addEventListener('click', () => request('/status', 'GET'));
   async function refreshStatus() {
     const value = token.value.trim();
     if (!value) return;
@@ -75,7 +72,6 @@ export default {
       const body = await response.json();
       if (response.ok && body.ok) {
         feedback.textContent = 'Monitor automatico · ' + new Date().toLocaleTimeString() +
-          ' · prossimo giorno storico: ' + (body.backfill?.nextDate || 'n/d') +
           ' · attività: ' + (body.counts?.activities ?? 'n/d') +
           ' · record Garmin: ' + (body.counts?.garmin_records ?? 'n/d');
         output.textContent = JSON.stringify(body, null, 2);
@@ -87,7 +83,6 @@ export default {
     }
   }
   refreshStatus();
-  setInterval(refreshStatus, 30000);
   $('xlsx').addEventListener('click', async () => {
     const value = getToken(); if (!value) return;
     const button = $('xlsx'); button.disabled = true;
@@ -359,7 +354,7 @@ if (url.pathname === "/dashboard-schema" && request.method === "GET") {
       }
     }
     if (url.pathname === "/audit" && request.method === "GET") {
-      const page = `<!doctype html><html lang="it"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>Training Center · Audit</title><body style="margin:0;background:#0b1220;color:#e5e7eb;font:16px system-ui"><main style="max-width:760px;margin:auto;padding:20px"><h2>Training Center · Audit database</h2><p style="color:#9ca3af">Controllo in sola lettura di storico_garmin. Non modifica dati, sincronizzazione o backfill.</p><label for="token">SYNC_BEARER_TOKEN</label><input id="token" type="password" autocomplete="off" placeholder="Inserisci il token" style="box-sizing:border-box;width:100%;padding:14px;margin:8px 0;background:#111827;color:white;border:1px solid #475569;border-radius:9px"><label style="display:block;color:#cbd5e1;font-size:14px"><input id="remember" type="checkbox"> Ricorda su questo dispositivo</label><button id="run" style="width:100%;padding:15px;margin:14px 0;background:#2563eb;color:white;border:0;border-radius:9px;font-weight:700">Esegui audit</button><p id="status" style="color:#93c5fd">Pronto. L'analisi interroga D1 senza scrivere.</p><section id="results"></section><script>
+      const page = `<!doctype html><html lang="it"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>Training Center · Audit</title><body style="margin:0;background:#0b1220;color:#e5e7eb;font:16px system-ui"><main style="max-width:760px;margin:auto;padding:20px"><h2>Training Center · Audit database</h2><p style="color:#9ca3af">Controllo in sola lettura di storico_garmin. Non modifica dati o sincronizzazione.</p><label for="token">SYNC_BEARER_TOKEN</label><input id="token" type="password" autocomplete="off" placeholder="Inserisci il token" style="box-sizing:border-box;width:100%;padding:14px;margin:8px 0;background:#111827;color:white;border:1px solid #475569;border-radius:9px"><label style="display:block;color:#cbd5e1;font-size:14px"><input id="remember" type="checkbox"> Ricorda su questo dispositivo</label><button id="run" style="width:100%;padding:15px;margin:14px 0;background:#2563eb;color:white;border:0;border-radius:9px;font-weight:700">Esegui audit</button><p id="status" style="color:#93c5fd">Pronto. L'analisi interroga D1 senza scrivere.</p><section id="results"></section><script>
 (function(){
 const $=id=>document.getElementById(id), token=$('token'), esc=v=>String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
 try{token.value=localStorage.getItem('training_center_sync_token')||'';if(token.value)$('remember').checked=true}catch(e){}
@@ -443,63 +438,17 @@ $('run').addEventListener('click',async()=>{
     }
     if (url.pathname === "/status" && request.method === "GET") {
       const expected = env.SYNC_BEARER_TOKEN;
-      if (!expected || request.headers.get("Authorization") !== `Bearer ${expected}`) {
-        return json({ error: "unauthorized" }, 401);
-      }
+      if (!expected || request.headers.get("Authorization") !== `Bearer ${expected}`) return json({ error: "unauthorized" }, 401);
       await ensureCoreSchema(env.DB);
-      await env.DB.prepare(`
-        CREATE TABLE IF NOT EXISTS sync_state (
-          state_key TEXT PRIMARY KEY,
-          state_value TEXT NOT NULL,
-          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-      `).run();
-      const today = new Date().toISOString().slice(0, 10);
-      const configuredStart = env.BACKFILL_START_DATE || "2015-01-01";
-      const state = await env.DB.prepare(
-        "SELECT state_value, updated_at FROM sync_state WHERE state_key='backfill_next_date'"
-      ).first();
-      const nextDate = state?.state_value || configuredStart;
-      const dayMs = 86400000;
-      const totalDays = Math.max(0, Math.floor((Date.parse(today + "T00:00:00Z") - Date.parse(configuredStart + "T00:00:00Z")) / dayMs) + 1);
-      const completedDays = Math.max(0, Math.min(totalDays, Math.floor((Date.parse(nextDate + "T00:00:00Z") - Date.parse(configuredStart + "T00:00:00Z")) / dayMs)));
-      const latest = await env.DB.prepare(
-        "SELECT started_at, finished_at, status, activities_seen, daily_records_seen, message FROM sync_runs ORDER BY id DESC LIMIT 1"
-      ).first();
       await ensureSyncLockSchema(env.DB);
-      const counts = {};
-      const countErrors = {};
+      const counts = {}, countErrors = {};
       for (const table of ["activities", "activity_details", "daily_records", "garmin_records", "sync_runs"]) {
-        try {
-          const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM " + table).first();
-          counts[table] = Number(row?.count || 0);
-        } catch (error) {
-          counts[table] = null;
-          countErrors[table] = String(error?.message || error).slice(0, 250);
-        }
+        try { const row = await env.DB.prepare("SELECT COUNT(*) AS count FROM " + table).first(); counts[table] = Number(row?.count || 0); }
+        catch (error) { counts[table] = null; countErrors[table] = String(error?.message || error).slice(0, 250); }
       }
-      const locks = await env.DB.prepare(
-        "SELECT lock_key, owner, lease_until, updated_at FROM sync_locks WHERE lock_key IN ('garmin_backfill','garmin_daily') ORDER BY lock_key"
-      ).all();
-      return json({
-        ok: true,
-        counts,
-        countErrors,
-        database: { bindingPresent: Boolean(env.DB), countQueriesSuccessful: Object.keys(countErrors).length === 0 },
-        agent: { backfillCron: "*/3 * * * *", dailyCron: "12:00 Europe/Rome", locks: locks.results || [] },
-        mode: nextDate > today ? "historical_backfill_complete" : "historical_backfill",
-        backfill: {
-          startDate: configuredStart,
-          nextDate,
-          today,
-          complete: nextDate > today,
-          completedDays,
-          totalDays,
-          percent: totalDays ? Math.round((completedDays / totalDays) * 1000) / 10 : 100,
-          cursorUpdatedAt: state?.updated_at || null
-        },
-        latestRun: latest || null
-      });
+      const latest = await env.DB.prepare("SELECT started_at, finished_at, status, activities_seen, daily_records_seen, message, sync_type FROM sync_runs ORDER BY id DESC LIMIT 1").first();
+      const locks = await env.DB.prepare("SELECT lock_key, owner, lease_until, updated_at FROM sync_locks WHERE lock_key='garmin_daily'").all();
+      return json({ ok: true, counts, countErrors, database: { bindingPresent: Boolean(env.DB), countQueriesSuccessful: Object.keys(countErrors).length === 0 }, agent: { dailySync: "12:00 Europe/Rome", locks: locks.results || [] }, latestRun: latest || null });
     }
     if (url.pathname === "/excel-export" && request.method === "GET") {
       // Dedicated read-only endpoint for the local Training Center Excel workbook.
@@ -563,14 +512,6 @@ $('run').addEventListener('click',async()=>{
         nextOffset: hasMore ? offset + limit : null,
         rows: page
       });
-    }
-    if (url.pathname === "/backfill" && request.method === "POST") {
-      const expected = env.SYNC_BEARER_TOKEN;
-      if (!expected || request.headers.get("Authorization") !== `Bearer ${expected}`) {
-        return json({ error: "unauthorized" }, 401);
-      }
-      const result = await withSyncLock(env.DB, 'garmin_backfill', () => runBackfill(env));
-      return json(result, result.busy ? 409 : result.ok ? 200 : 502);
     }
     if (url.pathname === "/sync" && request.method === "POST") {
       const expected = env.SYNC_BEARER_TOKEN;
@@ -793,38 +734,6 @@ function addDays(iso, days) {
   return d.toISOString().slice(0, 10);
 }
 
-async function runScheduledSync(env) {
-  // Keep new Garmin data fresh while the historical archive advances.
-  // Reuse one 24-hour bearer token for both bounded sync operations.
-  const owner = crypto.randomUUID();
-  try {
-    if (!env.DB) throw new Error("D1 binding DB is missing");
-    if (!await acquireSyncLock(env.DB, 'garmin_backfill', owner)) {
-      console.log("Garmin backfill skipped: another backfill run holds its D1 lock.");
-      return { ok: true, skipped: true, reason: "sync_already_running" };
-    }
-    if (!env.GARMIN_PERSONAL_API_KEY) throw new Error("Worker Secret GARMIN_PERSONAL_API_KEY is missing");
-    await env.DB.prepare(`
-      CREATE TABLE IF NOT EXISTS sync_state (
-        state_key TEXT PRIMARY KEY,
-        state_value TEXT NOT NULL,
-        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-      )
-    `).run();
-
-    const token = await getBearerToken(env.GARMIN_PERSONAL_API_KEY);
-    // This scheduled agent is dedicated to historical recovery only.
-    // Daily/current-data refresh is handled by the separate existing Garmin integration.
-    const backfill = await runBackfill(env, token);
-    return { ok: Boolean(backfill.ok), mode: "historical_backfill_only", backfill };
-  } catch (error) {
-    console.error("Scheduled Garmin sync failed:", error);
-    return { ok: false, mode: "scheduled_sync", error: String(error?.message || error).slice(0, 500) };
-  } finally {
-    if (env.DB) await releaseSyncLock(env.DB, 'garmin_backfill', owner).catch(error => console.error("Could not release Garmin backfill lock:", error));
-  }
-}
-
 async function runScheduledDailySync(event, env) {
   const romeHour = Number(new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Rome",
@@ -866,41 +775,6 @@ async function runScheduledDailySync(event, env) {
     return { ok: false, mode: "daily_previous_day", targetDate: yesterday, error: String(error?.message || error).slice(0, 500) };
   } finally {
     if (env.DB) await releaseSyncLock(env.DB, 'garmin_daily', owner).catch(error => console.error("Could not release daily Garmin sync lock:", error));
-  }
-}
-
-async function runBackfill(env, tokenOverride = null) {
-  try {
-    await env.DB.prepare(`
-      CREATE TABLE IF NOT EXISTS sync_state (
-        state_key TEXT PRIMARY KEY,
-        state_value TEXT NOT NULL,
-        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-      )
-    `).run();
-    const today = new Date().toISOString().slice(0, 10);
-    const configuredStart = env.BACKFILL_START_DATE || "2015-01-01";
-    let state = await env.DB.prepare(
-      "SELECT state_value FROM sync_state WHERE state_key='backfill_next_date'"
-    ).first();
-    const startDate = state?.state_value || configuredStart;
-    if (startDate > today) return { ok: true, complete: true, nextDate: startDate };
-    const proposedEnd = addDays(startDate, 2);
-    const endDate = proposedEnd > today ? today : proposedEnd;
-    const result = await runSync(env, { startDate, endDate }, tokenOverride, { syncType: "backfill" });
-    if (!result.ok || result.partial) {
-      return { ...result, backfill: true, cursorAdvanced: false, nextDate: startDate };
-    }
-    const nextDate = addDays(endDate, 1);
-    await env.DB.prepare(`
-      INSERT INTO sync_state (state_key, state_value, updated_at)
-      VALUES ('backfill_next_date', ?, CURRENT_TIMESTAMP)
-      ON CONFLICT(state_key) DO UPDATE SET
-        state_value=excluded.state_value, updated_at=CURRENT_TIMESTAMP
-    `).bind(nextDate).run();
-    return { ...result, backfill: true, cursorAdvanced: true, nextDate, complete: nextDate > today };
-  } catch (error) {
-    return { ok: false, backfill: true, error: String(error?.message || error).slice(0, 500) };
   }
 }
 
@@ -1206,7 +1080,7 @@ function dashboardHtml() {
     <summary>Esplora tutto il database D1 <span class="pill">navigazione completa</span></summary>
     <div class="inside">
       <p class="hint">Naviga tra tutte le tabelle, filtra per categoria, data o testo, apri qualsiasi riga e consulta i campi e il JSON originale. Usa Avanti/Indietro per scorrere l'intero archivio.</p>
-      <div class="controls"><select id="browserSource"><option value="garmin_records">Garmin records</option><option value="daily_records">Daily records</option><option value="activities">Attività</option><option value="activity_details">Dettagli attività</option><option value="sync_runs">Esecuzioni sync</option><option value="sync_state">Stato backfill</option><option value="sync_locks">Lock sincronizzazione</option></select><select id="browserCategory"><option value="">Tutte le categorie</option></select><input id="browserDate" type="date"><input id="browserSearch" placeholder="Cerca ID, nome o testo"><button id="browserSearchButton">Cerca</button></div>
+      <div class="controls"><select id="browserSource"><option value="garmin_records">Garmin records</option><option value="daily_records">Daily records</option><option value="activities">Attività</option><option value="activity_details">Dettagli attività</option><option value="sync_runs">Esecuzioni sync</option><option value="sync_state">Stato legacy</option><option value="sync_locks">Lock sincronizzazione</option></select><select id="browserCategory"><option value="">Tutte le categorie</option></select><input id="browserDate" type="date"><input id="browserSearch" placeholder="Cerca ID, nome o testo"><button id="browserSearchButton">Cerca</button></div>
       <div id="browserStatus" class="status">Seleziona una tabella e premi Cerca.</div><div id="browserRows"></div>
       <div class="controls"><button id="browserPrev" disabled>← Indietro</button><span id="browserPage" class="hint">Pagina 1</span><button id="browserNext" disabled>Avanti →</button></div>
       <div id="browserDetail"></div>
@@ -1227,9 +1101,9 @@ function dashboardHtml() {
 
   <details class="menu">
     <summary>Controllo importazioni <span class="pill">solo verifica</span></summary>
-    <div class="inside"><p class="hint">Sezione di controllo in sola lettura. Serve a verificare se le esecuzioni sono andate a buon fine e quali record risultano scritti. Non avvia importazioni e non modifica il backfill.</p><button id="auditLoad" type="button">Aggiorna controllo</button><div id="auditStatus" class="status">Controllo non ancora caricato.</div><div id="auditRows"></div></div>
+    <div class="inside"><p class="hint">Sezione di controllo in sola lettura. Serve a verificare se le esecuzioni sono andate a buon fine e quali record risultano scritti. Non avvia importazioni né modifica dati.</p><button id="auditLoad" type="button">Aggiorna controllo</button><div id="auditStatus" class="status">Controllo non ancora caricato.</div><div id="auditRows"></div></div>
   </details>
-  <div class="status">Dashboard in sola lettura: nessuna modifica al Cron, al cursore storico o ai record originali.</div>
+  <div class="status">Dashboard in sola lettura: nessuna modifica alla sincronizzazione o ai record originali.</div>
   </main><script>
   const $=id=>document.getElementById(id);const token=$('token');
   try{token.value=localStorage.getItem('training_center_sync_token')||''}catch(e){}

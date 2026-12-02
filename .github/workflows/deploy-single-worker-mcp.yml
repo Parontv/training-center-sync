@@ -1,0 +1,73 @@
+name: Deploy single-worker read-only MCP OAuth
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DEPLOY to deploy the single MCP OAuth Worker
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  deploy:
+    environment: cloudflare-mcp-deploy
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm == 'DEPLOY' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: feat/mcp-connectivity-completion
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Validate deployment configuration
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+        run: |
+          set -eu
+          for name in CF_ACCOUNT_ID CF_API_TOKEN GH_OAUTH_CLIENT_ID GH_OAUTH_CLIENT_SECRET; do
+            if [ -z "${!name}" ]; then echo "Missing deployment setting: $name"; exit 1; fi
+          done
+      - name: Run repository tests
+        run: node --test
+      - name: Prepare temporary Wrangler config
+        env:
+          GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          p=Path("wrangler.mcp-oauth.toml")
+          c=p.read_text()
+          c=c.replace("REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID",os.environ["GH_OAUTH_CLIENT_ID"])
+          if "REPLACE_WITH_" in c: raise SystemExit("Unresolved deployment placeholder")
+          p.write_text(c)
+          PY
+      - name: Deploy single Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          set -eu
+          npm install
+          npm install --global wrangler@4 --allow-scripts=esbuild,workerd
+          wrangler deploy --config wrangler.mcp-oauth.toml
+      - name: Set GitHub OAuth client secret
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+        run: printf '%s' "$GH_OAUTH_CLIENT_SECRET" | wrangler secret put GITHUB_OAUTH_CLIENT_SECRET --name training-center-mcp-oauth --config wrangler.mcp-oauth.toml
+      - name: Verify live public boundary
+        run: |
+          set -eu
+          base=https://training-center-mcp-oauth.listaconcerti.workers.dev
+          curl --fail --silent --show-error "$base/health" | jq -e '.ok == true and .storage == true'
+          curl --fail --silent --show-error "$base/.well-known/oauth-authorization-server" | jq -e '.issuer != null and .authorization_endpoint != null and .token_endpoint != null'
+          curl --fail --silent --show-error "$base/.well-known/oauth-protected-resource/mcp" | jq -e '.resource != null and (.authorization_servers | length > 0)'
+          status=$(curl --silent --show-error -o /tmp/mcp-unauth.json -w '%{http_code}' -X POST "$base/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}')
+          test "$status" = "401"
+          echo "Public metadata and unauthenticated boundary verified; interactive acceptance is separate."

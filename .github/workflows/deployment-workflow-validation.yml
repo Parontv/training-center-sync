@@ -1,0 +1,74 @@
+name: Deployment workflow validation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/deploy-single-worker-mcp.yml'
+      - '.github/workflows/deployment-workflow-validation.yml'
+      - '.github/workflows/mcp-live-smoke.yml'
+      - 'wrangler.mcp-oauth.toml'
+      - 'src/mcp-oauth-worker.ts'
+  push:
+    branches:
+      - feat/mcp-connectivity-completion
+    paths:
+      - '.github/workflows/deploy-single-worker-mcp.yml'
+      - '.github/workflows/deployment-workflow-validation.yml'
+      - 'wrangler.mcp-oauth.toml'
+      - 'src/mcp-oauth-worker.ts'
+permissions:
+  contents: read
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate manual deployment configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflow=.github/workflows/deploy-single-worker-mcp.yml
+          config=wrangler.mcp-oauth.toml
+
+          require() {
+            if ! grep -Fq -- "$2" "$1"; then
+              echo "::error::Missing expected configuration '$2' in $1"
+              exit 1
+            fi
+          }
+
+          require "$workflow" 'workflow_dispatch:'
+          require "$workflow" "inputs.confirm == 'DEPLOY'"
+          require "$workflow" 'environment: cloudflare-mcp-deploy'
+          require "$workflow" 'secrets.CF_ACCOUNT_ID'
+          require "$workflow" 'secrets.CF_API_TOKEN'
+          require "$workflow" 'secrets.GH_OAUTH_CLIENT_ID'
+          require "$workflow" 'secrets.GH_OAUTH_CLIENT_SECRET'
+          require "$workflow" 'wrangler secret put GITHUB_OAUTH_CLIENT_SECRET'
+          require "$workflow" 'wrangler deploy --config wrangler.mcp-oauth.toml'
+
+          if grep -Fq 'OAUTH_KV_ID' "$workflow"; then
+            echo "::error::OAUTH_KV_ID must not be required; the KV namespace ID is committed in Wrangler config."
+            exit 1
+          fi
+          if grep -Eq 'secrets\.GITHUB_OAUTH_CLIENT_(ID|SECRET)' "$workflow"; then
+            echo "::error::Obsolete GitHub Environment secret names detected. Use GH_OAUTH_CLIENT_ID and GH_OAUTH_CLIENT_SECRET."
+            exit 1
+          fi
+          if grep -Eq '^[[:space:]]*push:' "$workflow"; then
+            echo "::error::Production deployment must remain manually gated."
+            exit 1
+          fi
+
+          require "$config" 'binding = "OAUTH_KV"'
+          require "$config" 'id = "ff2bd5a108364cf1a2b452196869922b"'
+          require "$config" 'binding = "DB"'
+          require "$config" 'database_name = "storico_garmin"'
+          require "$config" 'GITHUB_ALLOWED_USER_ID'
+          require src/mcp-oauth-worker.ts 'requiredScopes'
+
+          if [ -e .github/workflows/mcp-live-smoke.yml ]; then
+            echo "::error::Unexpected duplicate live-smoke workflow found."
+            exit 1
+          fi
+
+          echo "PASS: deployment uses the four configured Environment secrets; KV ID is read from Wrangler; deployment remains manual."

@@ -1,18 +1,19 @@
 # Training Center Sync
 
-Private, personal Garmin Connect data archive for the Training Center project.
+Garmin Connect data ingestion service for the Training Center project. The historical archive has already been imported; ongoing operation now focuses on the daily Garmin Sync and read-only analytics access for ChatGPT.
 
-## Goals
-- Pull the owner's Garmin Connect Personal API data on a Cloudflare Cron Trigger.
-- Recover a rolling historical window so missed days are not lost.
-- Store raw JSON and normalized activity/day records in Cloudflare D1.
-- Deduplicate activities by Garmin activity ID and daily records by date + dataset.
-- Keep credentials in Cloudflare Worker Secrets only.
-- Never write personal data or credentials into Git.
+## Current architecture
+Garmin Connect Personal API -> Cloudflare Worker -> Cloudflare D1 (`storico_garmin`).
 
-## Architecture
-Garmin Connect Personal API -> Cloudflare Worker (scheduled) -> Cloudflare D1.
-The Excel Master remains the authoritative human-readable archive and is not modified by this service.
+- Historical backfill is retired and its scheduled trigger and manual endpoint have been removed from the current development branch.
+- Daily scheduled synchronization remains enabled at noon Europe/Rome (Cloudflare UTC triggers guarded by Rome time).
+- Manual authenticated `POST /sync` remains available for a rolling refresh.
+- The D1 archive and historical rows are preserved.
+- Grafana is deferred; it is not a dependency for direct ChatGPT access.
+- The roadmap is documented in [ROADMAP_CHATGPT_D1.md](ROADMAP_CHATGPT_D1.md).
+
+## Current cron
+The retained triggers are `0 10,11 * * *` UTC with a Europe/Rome noon guard to account for CET/CEST. The backfill trigger `*/3 * * * *` has been removed in this branch.
 
 ## Garmin API
 This project uses Garmin's official Personal API, read-only. Create a Personal API key in Garmin Connect Web under Profile & Account -> Settings -> Personal API Key. The key is shown only once. The Worker exchanges it for a bearer token when it runs; Garmin bearer tokens last up to 24 hours.
@@ -38,29 +39,26 @@ In the Cloudflare Worker settings, configure:
 
 Never commit these secrets or paste them into GitHub source files or ChatGPT. The Worker binding must remain named `DB`, because the code reads `env.DB`.
 
-After deployment, verify `GET /health` reports `storage: true`. Then run the first authenticated `POST /sync` or allow the 15-minute Cron Trigger to start the historical backfill from `BACKFILL_START_DATE`. The existing D1 archive is preserved; the first successful Garmin sync adds or updates records without deleting existing rows. Empty or missing optional Garmin responses are skipped rather than stored as zeros.
+After deployment, verify `GET /health` reports `storage: true`. The daily scheduled sync refreshes the previous day; authenticated manual `POST /sync` can trigger a rolling refresh. Upserts preserve the archive. Empty or missing optional Garmin responses are skipped rather than stored as zeros.
 
 ## Endpoints
 - `GET /health`: non-sensitive service status.
-- `/run`: dark operator page with historical backfill controls and automatic status refresh every 30 seconds.
-- `GET /status`: authenticated backfill cursor, progress percentage, mode, and latest sync run; requires `Authorization: Bearer <SYNC_BEARER_TOKEN>`.
+- `/run`: operator page for authenticated status and exports.
+- `GET /status`: authenticated dataset counts and latest sync status; requires `Authorization: Bearer <SYNC_BEARER_TOKEN>`.
 - `POST /sync`: manual sync; requires `Authorization: Bearer <SYNC_BEARER_TOKEN>`.
 
+## Direct OAuth MCP endpoint
+
+The isolated `training-center-mcp-oauth` Worker is prepared at `https://training-center-mcp-oauth.listaconcerti.workers.dev/mcp`. It exposes six read-only tools for the Garmin D1 archive (`storico_garmin`) and requires `mcp:read`. GitHub sign-in is restricted to the repository owner's numeric account ID. The OAuth Worker is not deployed; the endpoint is a release target only. Configuration, tests and a dry-run bundle are maintained on PR #16.
+
 ## Important
-- First deployment is not considered successful until a real authenticated Garmin request succeeds.
-- Manual `/sync` supports a three-day lookback when explicitly invoked; the scheduled agent does not call it. The scheduled agent only imports historical blocks. All writes use upserts and do not delete historical records.
+- Deployment is not considered successful until a real authenticated Garmin request succeeds.
+- Manual `/sync` supports a bounded rolling refresh. Daily scheduled sync refreshes the previous Rome-local day. All writes use upserts and do not delete historical records.
 - No Excel file is modified automatically in this first stage.
 - Do not paste API keys, passwords, bearer tokens, or Cloudflare tokens into GitHub issues, commits, or ChatGPT.
 
-## Historical backfill
-- `POST /backfill` runs one bounded three-day historical window manually.
-- The cursor is stored in D1 table `sync_state` and advances only when every dataset in the window succeeds.
-- The initial date defaults to `2015-01-01`; it can be overridden with Worker variable `BACKFILL_START_DATE`.
-- The scheduled agent resumes automatically from the saved cursor; repeated manual requests are not required.
-- A failed or partial window does not advance the cursor; the next scheduled run retries it. Records are upserted by dataset + record key.
-- Historical availability is limited to what Garmin Personal API actually returns for the account. The start date is a configurable search boundary, not a guarantee that Garmin has data back to that date.
-
-The Cron Trigger is configured for every 15 minutes and is dedicated exclusively to historical backfill: each invocation processes one bounded three-day window starting from the saved cursor. It does not run a rolling/current-data sync. Daily/current-data refresh remains the responsibility of the separate existing Garmin integration. A D1 lease lock prevents scheduled and manual runs from overlapping; a run already in progress causes a second request to return a busy status instead of duplicating work. One Garmin bearer token is reused for both operations in that invocation. Activity-detail/workout downloads are limited to three activities per sync run. Failed or partial historical windows do not advance the cursor and are retried on a later scheduled run. The manual `/backfill` endpoint remains available for one-step diagnostics.
+## Historical archive
+The historical import is complete and the operational backfill has been retired. Historical rows and tables are retained; no reset or destructive migration is performed.
 
 ## Activity details
 During activity synchronization, the Worker now fetches the Garmin activity detail endpoint for activities that do not yet have a detail row in D1. Full detail JSON is stored in `activity_details`, keyed by Garmin activity ID. Existing details are not repeatedly downloaded on every rolling sync. The activity summary, full detail and available workout structure are stored separately in D1. Original FIT/ZIP files are intentionally not downloaded because the Personal API JSON data is sufficient for the current project scope.
@@ -83,3 +81,8 @@ All responses are retained as raw JSON in D1. Empty Garmin responses remain abse
 - Maximum page size is 500 rows. Follow `nextOffset` until it is `null`.
 - Every export request requires `Authorization: Bearer <SYNC_BEARER_TOKEN>`. Never publish the token or expose this endpoint without authentication.
 - The export endpoint is the bridge for generating the separate Excel Master from D1. It does not modify an existing workbook.
+
+
+## ChatGPT MCP access
+
+The only supported ChatGPT data-access path is the OAuth-protected MCP Worker described in [docs/CHATGPT_API_SETUP.md](docs/CHATGPT_API_SETUP.md). The Garmin ingestion Worker does not expose the legacy static-token `/mcp` or `/api/v1` routes. Its bounded analytics query module is invoked internally by the MCP Worker only after OAuth token and `mcp:read` scope validation. No `CHATGPT_READ_TOKEN` is required.
