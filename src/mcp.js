@@ -32,7 +32,7 @@ export async function handleMcp(request,env,authVerified=false){
  const accept=request.headers.get("Accept")||"";
  if(!accept.includes("application/json")&&!accept.includes("text/event-stream"))return response({error:"unsupported_accept"},406);
  if(request.headers.get("Content-Type")?.split(";")[0].trim()!=="application/json")return response({error:"unsupported_content_type"},415);
- if(!authVerified&&(!env.CHATGPT_READ_TOKEN||request.headers.get("Authorization")!=="Bearer "+env.CHATGPT_READ_TOKEN))return response({error:"unauthorized"},401);
+ if(authVerified!==true)return response({error:"unauthorized"},401);
  const contentLength=Number(request.headers.get("Content-Length")||0);if(contentLength>32768)return response(error(-32600,"Request too large"),413);
  let raw;try{raw=await request.text();}catch{return response(error(-32700,"Parse error"),400);}if(new TextEncoder().encode(raw).length>32768)return response(error(-32600,"Request too large"),413);
  let body;try{body=JSON.parse(raw);}catch{return response(error(-32700,"Parse error"),400);}
