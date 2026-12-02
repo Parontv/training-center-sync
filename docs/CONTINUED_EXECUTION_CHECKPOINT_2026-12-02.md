@@ -3,7 +3,7 @@
 ## Current repository state
 - PR #16 is open, draft and unmerged.
 - Branch: `feat/mcp-connectivity-completion`.
-- Current verified head: `8e5b6b5e1477de058b746f69f477b1e017cf1b89`.
+- Code checkpoint covered by the latest passing CI: `8e5b6b5e1477de058b746f69f477b1e017cf1b89`. Subsequent commits only refresh the roadmap, checkpoint and PR description.
 - One combined Cloudflare Worker hosts the MCP endpoint, OAuth 2.1 and read-only D1 query layer. The existing Garmin ingestion Worker remains separate and unchanged for synchronization.
 - The MCP Worker binds D1 `storico_garmin` and one KV namespace for OAuth state/grants.
 - Authentication uses Cloudflare `OAuthProvider`, GitHub OAuth App identity (`read:user`), S256 PKCE, browser-bound upstream state, CIMD support and a strict owner-ID allowlist.
