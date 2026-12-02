@@ -36,17 +36,19 @@ jobs:
       - name: Prepare temporary Wrangler config
         env:
           GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: |
           python - <<'PY'
           import os
           from pathlib import Path
           p=Path("wrangler.mcp-oauth.toml")
           c=p.read_text()
-          c=c.replace("REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID",os.environ["GH_OAUTH_CLIENT_ID"])
+          c=c.replace("REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID", os.environ["GH_OAUTH_CLIENT_ID"])
+          c=c.replace('name = "training-center-mcp-oauth"', 'name = "training-center-mcp-oauth"\\naccount_id = "' + os.environ["CF_ACCOUNT_ID"] + '"')
           if "REPLACE_WITH_" in c: raise SystemExit("Unresolved deployment placeholder")
           p.write_text(c)
           PY
-      - name: Deploy single Worker
+      - name: Verify Cloudflare identity
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -54,7 +56,12 @@ jobs:
           set -eu
           npm install
           npm install --global wrangler@4 --allow-scripts=esbuild,workerd
-          wrangler deploy --config wrangler.mcp-oauth.toml
+          wrangler whoami
+      - name: Deploy single Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: wrangler deploy --config wrangler.mcp-oauth.toml
       - name: Set GitHub OAuth client secret
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
