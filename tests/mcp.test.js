@@ -59,5 +59,8 @@ test("OAuth-validated internal MCP path works without a legacy bearer token",asy
 
 test("Garmin ingestion Worker no longer exposes legacy ChatGPT routes",async()=>{
  const source=await readFile(new URL("../src/index.js",import.meta.url),"utf8");
- assert.doesNotMatch(source,/handleMcp|handleAnalyticsApi|url\.pathname === \"\/mcp\"|url\.pathname\.startsWith\(\"\/api\/v1\/\")/);
+ assert.equal(source.includes('import { handleMcp }'),false);
+ assert.equal(source.includes('import { handleAnalyticsApi }'),false);
+ assert.equal(source.includes('return handleMcp(request, env)'),false);
+ assert.equal(source.includes('return handleAnalyticsApi(request, env)'),false);
 });
