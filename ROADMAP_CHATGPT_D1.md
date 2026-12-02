@@ -10,10 +10,12 @@ Goal: ChatGPT can securely query the full read-only Garmin archive in Cloudflare
 - [x] GitHub identity allowlist restricts OAuth grants to the repository owner; missing allowlist fails closed.
 - [x] Retire Cloudflare Access and split-worker/Service-Binding prototype.
 - [x] Unit/contract test harness (58/58 PASS on latest CI).
-- [x] Analytics API CI PASS.
+- [x] Internal analytics query layer is covered by the MCP test suite; no public static-token analytics API is retained.
 - [x] Deployment workflow guardrails PASS.
 - [x] Remove duplicate manual MCP smoke workflow; deployment workflow retains post-deploy boundary checks.
 - [x] Upgrade remaining GitHub Actions checkout/setup-node references to Node 24-compatible v7 releases.
+- [x] Remove legacy static-token `/mcp` and `/api/v1` routes from the Garmin ingestion Worker; the OAuth MCP Worker is the only ChatGPT access path.
+- [x] Remove `CHATGPT_READ_TOKEN` code/docs, obsolete public OpenAPI schema and duplicate analytics-only workflows.
 - [x] Wrangler type generation and dry-run bundle PASS for both `training-center-sync` and the isolated MCP OAuth Worker.
 - [ ] Configure GitHub OAuth App callback and protected deployment secrets/KV namespace.
 - [ ] Deploy the single Worker only with explicit release authorization.
