@@ -64,3 +64,18 @@ test("Garmin ingestion Worker no longer exposes legacy ChatGPT routes",async()=>
  assert.equal(source.includes('return handleMcp(request, env)'),false);
  assert.equal(source.includes('return handleAnalyticsApi(request, env)'),false);
 });
+
+
+test("MCP get_overview bridges to the live analytics overview contract",async()=>{
+ const r=await call({jsonrpc:"2.0",id:18,method:"tools/call",params:{name:"get_overview",arguments:{}}});
+ const j=await r.json();assert.equal(r.status,200);assert.equal(j.result.isError,false);
+ const data=JSON.parse(j.result.content[0].text);
+ assert.equal(data.ok,true);assert.deepEqual(Object.keys(data.counts).sort(),["activities","activity_details","daily_records","garmin_records","sync_runs"]);
+});
+
+test("MCP get_sync_status bridges to the latest sync-run contract",async()=>{
+ const r=await call({jsonrpc:"2.0",id:19,method:"tools/call",params:{name:"get_sync_status",arguments:{}}});
+ const j=await r.json();assert.equal(r.status,200);assert.equal(j.result.isError,false);
+ const data=JSON.parse(j.result.content[0].text);
+ assert.equal(data.ok,true);assert.ok(Object.prototype.hasOwnProperty.call(data,"latestRun"));
+});
