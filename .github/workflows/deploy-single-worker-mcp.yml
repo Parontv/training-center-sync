@@ -48,23 +48,34 @@ jobs:
           if "REPLACE_WITH_" in c: raise SystemExit("Unresolved deployment placeholder")
           p.write_text(c)
           PY
-      - name: Normalize Cloudflare API token
+      - name: Normalize and validate Cloudflare API token
         env:
           CF_API_TOKEN_INPUT: ${{ secrets.CF_API_TOKEN }}
         run: |
           python - <<'PY'
           import os, re
-          token = os.environ["CF_API_TOKEN_INPUT"].strip()
+          token = os.environ["CF_API_TOKEN_INPUT"].replace("\\ufeff", "").strip()
           if token.lower().startswith("bearer "):
               token = token[7:].strip()
           if len(token) >= 2 and token[0] == token[-1] and token[0] in ("'", '"'):
               token = token[1:-1].strip()
-          if not token or re.search(r"\s", token):
-              raise SystemExit("CF_API_TOKEN has invalid formatting (empty value or embedded whitespace); token value was not printed.")
-          with open(os.environ["GITHUB_ENV"], "a") as f:
-              f.write("CLOUDFLARE_API_TOKEN=" + token + "\n")
-          print("Cloudflare API token formatting normalized; secret value hidden.")
+          token = re.sub(r"\\s+", "", token)
+          if not token or not token.isascii() or not all(32 <= ord(ch) <= 126 for ch in token):
+              raise SystemExit("CF_API_TOKEN contains invalid characters; secret value was not printed.")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+              f.write("CLOUDFLARE_API_TOKEN=" + token + "\\n")
+          print(f"Cloudflare token normalized: {len(token)} printable ASCII characters; value hidden.")
           PY
+      - name: Verify Cloudflare API token directly
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          set -eu
+          response=$(curl --silent --show-error --get https://api.cloudflare.com/client/v4/user/tokens/verify \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json")
+          printf '%s' "$response" | jq '{success, errors: [.errors[]? | {code, message}]}'
+          printf '%s' "$response" | jq -e '.success == true' >/dev/null
       - name: Verify Cloudflare identity
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
