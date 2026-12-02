@@ -1,30 +1,35 @@
 # Training Center direct MCP connection
 
-## Architecture (repository implementation target)
-A single isolated Worker hosts OAuth 2.1, the MCP endpoint and the read-only Garmin D1 query layer. No sync, export, dashboard, admin or mutation endpoints are exposed. The Worker binds only the D1 archive and OAuth KV. Authentication uses GitHub OAuth for owner identity followed by Cloudflare's OAuthProvider for the MCP client. Cloudflare Access and the two-Worker Service Binding prototype are retired from the implementation path.
+## Architettura
+Un singolo Cloudflare Worker ospita OAuth 2.1, MCP e il livello query Garmin D1 read-only. Il Worker di sincronizzazione Garmin rimane separato e invariato. Il server espone sei strumenti: `get_overview`, `get_catalog`, `get_sync_status`, `list_activities`, `get_activity`, `query_dataset`.
 
-## Repository configuration
-- Wrangler config: `wrangler.mcp-oauth.toml`
-- MCP endpoint: `/mcp`
-- OAuth authorization endpoint: `/authorize`
-- Token endpoint: `/oauth/token`
-- Resource permission: `mcp:read` only; authorization server also advertises `offline_access` for OAuth refresh tokens. This does not grant additional D1 permissions.
-- Resource URI: `https://training-center-mcp-oauth.listaconcerti.workers.dev/mcp`
+## Endpoint e permessi
+- MCP: `https://training-center-mcp-oauth.listaconcerti.workers.dev/mcp`
+- OAuth authorize: `/authorize`
+- OAuth token: `/oauth/token`
+- Callback GitHub: `https://training-center-mcp-oauth.listaconcerti.workers.dev/callback`
+- Scope D1: `mcp:read` soltanto.
+- `offline_access` abilita il rinnovo OAuth e non amplia i permessi sui dati.
+- GitHub OAuth richiede solo `read:user`, PKCE S256 e allowlist dell'ID numerico proprietario.
 
-The MCP tools are limited to overview, catalog, sync status, activities, activity detail and bounded allowlisted dataset queries. D1 access is read-only in code: parameterized SELECT queries only, no sync, mutation, export or arbitrary SQL tool.
+## Configurazione repository già presente
+- Wrangler: `wrangler.mcp-oauth.toml`
+- D1 binding `DB` → `storico_garmin`
+- KV binding `OAUTH_KV` → namespace `training-center-oauth-kv`
+- L'ID KV è già nel file Wrangler: **non serve il secret GitHub `OAUTH_KV_ID`**.
+- Il client ID GitHub è un placeholder sostituito dal workflow durante il deploy.
+- Il client secret GitHub viene impostato nel Worker dal workflow.
 
-## External setup required for live acceptance
-1. Create a GitHub OAuth App with callback URL `https://training-center-mcp-oauth.listaconcerti.workers.dev/callback` and only the `read:user` scope.
-2. Create/identify a Cloudflare KV namespace for OAuth state and grants.
-3. Store the GitHub OAuth client ID and secret, KV namespace ID, Cloudflare account ID and scoped deployment token in the protected GitHub Environment `cloudflare-mcp-deploy`. Do not paste credentials into chat or commits.
-4. Trigger the guarded workflow `Deploy single-worker read-only MCP OAuth` with confirmation `DEPLOY`. This is not automatic and is not authorized by repository work.
-5. Verify the callback URL in the GitHub OAuth app matches the Worker.
-6. Connect the public MCP endpoint in ChatGPT using OAuth. Complete GitHub sign-in and the MCP client consent.
-7. Invoke `get_overview`, `get_catalog`, `get_sync_status`, `list_activities`, `get_activity` and bounded `query_dataset` against live D1. Record timestamps and returned data as acceptance evidence.
+## Prerequisiti ancora necessari
+1. Creare/identificare una GitHub OAuth App.
+2. Impostare la callback esatta indicata sopra e scope minimo `read:user`.
+3. Configurare il GitHub Environment `cloudflare-mcp-deploy` con secrets `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`.
+4. Verificare che il token Cloudflare abbia i permessi necessari per deploy Worker e gestione secrets. Non condividere i valori in chat o nel repository.
 
-## Security and verification
-- Consent is bound to the browser and OAuth client, scope is constrained to `mcp:read`, and the OAuth provider handles PKCE/resource binding/token lifecycle.
-- The Worker stores the stable GitHub user ID in the OAuth grant, not the upstream GitHub access token.
-- Tests run without external credentials; the GitHub code exchange and profile fetch are mocked.
-- Deployment workflow is manual-only. No merge, deployment, live D1 mutation, sync or Grafana change is performed by repository CI.
-- Public health and OAuth discovery checks alone are not evidence of an authenticated ChatGPT D1 query.
+## Deploy e accettazione
+Il workflow `Deploy single-worker read-only MCP OAuth` è manuale e protetto: input `DEPLOY`. Esegue i test, prepara il client ID, distribuisce il Worker, imposta il client secret e verifica health, discovery OAuth e rifiuto MCP senza autenticazione. Il deploy non è stato eseguito da questa attività.
+
+Dopo il deploy, collegare il server MCP in ChatGPT da browser web con OAuth e completare il consenso. Il collaudo è valido soltanto quando il client scopre i sei strumenti e le chiamate read-only restituiscono dati reali D1. Health pubblico e discovery non dimostrano da soli l'accesso autenticato.
+
+## Sicurezza
+Nessun tool MCP per sync, export, scrittura, SQL arbitrario o amministrazione. Le query sono limitate e allowlisted. I test OAuth usano risposte GitHub simulate e non costituiscono un test live del provider.
