@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/deploy-single-worker-mcp.yml'
       - '.github/workflows/deployment-workflow-validation.yml'
+      - '.github/workflows/mcp-live-smoke.yml'
   push:
     branches:
       - feat/mcp-connectivity-completion
@@ -16,7 +17,7 @@ jobs:
   guardrails:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate manual deployment guardrails
         run: |
           set -eu
@@ -28,4 +29,6 @@ jobs:
           for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET; do grep -q "$name" "$file"; done
           grep -q "GITHUB_ALLOWED_USER_ID" wrangler.mcp-oauth.toml
           grep -q "requiredScopes" src/mcp-oauth-worker.ts
+          grep -q 'name: Verify live public boundary' "$file"
+          test ! -e .github/workflows/mcp-live-smoke.yml
           echo "PASS: single-worker deployment is manually gated."
