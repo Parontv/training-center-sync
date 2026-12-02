@@ -14,6 +14,7 @@ on:
       - 'src/diagnostics.js'
       - 'tests/**'
       - '.github/workflows/oauth-workers-validation.yml'
+      - '.github/workflows/deploy-single-worker-mcp.yml'
   push:
     branches:
       - feat/chatgpt-d1-roadmap-execution
