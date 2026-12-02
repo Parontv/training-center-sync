@@ -1,5 +1,3 @@
-import { handleAnalyticsApi } from "./analytics.js";
-import { handleMcp } from "./mcp.js";
 import { diagnosticsHtml } from "./diagnostics.js";
 const GARMIN_BASE = "https://personal.connectapi.garmin.com";
 const TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
@@ -14,8 +12,6 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/diagnostics" && request.method === "GET") return new Response(diagnosticsHtml(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
-    if (url.pathname === "/mcp") return handleMcp(request, env);
-    if (url.pathname.startsWith("/api/v1/")) return handleAnalyticsApi(request, env);
     if (url.pathname === "/health" && request.method === "GET") {
       if (!env.DB) return json({ ok: false, service: "training-center-sync", storage: false, error: "D1 binding DB is missing" }, 503);
       try {
