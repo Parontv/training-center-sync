@@ -1,4 +1,5 @@
 const READ_SCOPE="mcp:read";
+const ALLOWED_SCOPES=new Set([READ_SCOPE,"offline_access"]);
 const noStore={"cache-control":"no-store"};
 const escapeHtml=(value)=>String(value??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
 function errorPage(message,status=400){return new Response(escapeHtml(message),{status,headers:{"content-type":"text/plain; charset=utf-8",...noStore}});}
@@ -46,10 +47,10 @@ async function authorize(request,env,oauth){
  if(decision==="deny"||!form.getAll("scope").includes(READ_SCOPE)){
   try{const denied=await oauth.denyConsent(request,handle);return new Response(null,{status:302,headers:denied.headers});}catch{return errorPage("Consent expired or invalid",400);}
  }
- const scopes=form.getAll("scope").map(String);if(scopes.some(s=>s!==READ_SCOPE))return errorPage("Unsupported scope",400);
+ const scopes=[...new Set(form.getAll("scope").map(String))];if(scopes.some(s=>!ALLOWED_SCOPES.has(s)))return errorPage("Unsupported scope",400);
  if(!env.GITHUB_OAUTH_CLIENT_ID||!env.GITHUB_ALLOWED_USER_ID||!env.MCP_OAUTH_ISSUER)return errorPage("Authorization is not configured",503);
  try{
-  const approved=await oauth.approveConsent(request,handle,{scope:[READ_SCOPE]});
+  const approved=await oauth.approveConsent(request,handle,{scope:scopes});
   const verifier=crypto.randomUUID()+crypto.randomUUID();
   const upstream=await oauth.beginUpstream(approved.request,{data:{verifier},headers:approved.headers});
   const callbackUrl=new URL("/callback",env.MCP_OAUTH_ISSUER).toString();

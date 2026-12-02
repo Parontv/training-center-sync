@@ -26,7 +26,7 @@ export default new OAuthProvider<Env>({
   defaultHandler,
   authorizeEndpoint:"/authorize",
   tokenEndpoint:"/oauth/token",
-  scopesSupported:["mcp:read"],
+  scopesSupported:["mcp:read","offline_access"],
   requiredScopes:["mcp:read"],
   resourceMetadata:{resource,authorization_servers:[issuer],resource_name:"Training Center Garmin"},
   clientIdMetadataDocumentEnabled:true,
