@@ -44,7 +44,7 @@ jobs:
           p=Path("wrangler.mcp-oauth.toml")
           c=p.read_text()
           c=c.replace("REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID", os.environ["GH_OAUTH_CLIENT_ID"])
-          c=c.replace('name = "training-center-mcp-oauth"', 'name = "training-center-mcp-oauth"\\naccount_id = "' + os.environ["CF_ACCOUNT_ID"] + '"')
+          c=c.replace('name = "training-center-mcp-oauth"', 'name = "training-center-mcp-oauth"\naccount_id = "' + os.environ["CF_ACCOUNT_ID"] + '"')
           if "REPLACE_WITH_" in c: raise SystemExit("Unresolved deployment placeholder")
           p.write_text(c)
           PY
