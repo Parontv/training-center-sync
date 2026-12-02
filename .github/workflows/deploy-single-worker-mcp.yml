@@ -59,10 +59,10 @@ jobs:
               token = token[7:].strip()
           if len(token) >= 2 and token[0] == token[-1] and token[0] in ("'", '"'):
               token = token[1:-1].strip()
-          if not token or re.search(r"\\s", token):
+          if not token or re.search(r"\s", token):
               raise SystemExit("CF_API_TOKEN has invalid formatting (empty value or embedded whitespace); token value was not printed.")
           with open(os.environ["GITHUB_ENV"], "a") as f:
-              f.write("CLOUDFLARE_API_TOKEN=" + token + "\\n")
+              f.write("CLOUDFLARE_API_TOKEN=" + token + "\n")
           print("Cloudflare API token formatting normalized; secret value hidden.")
           PY
       - name: Verify Cloudflare identity
