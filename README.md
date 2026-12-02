@@ -83,6 +83,6 @@ All responses are retained as raw JSON in D1. Empty Garmin responses remain abse
 - The export endpoint is the bridge for generating the separate Excel Master from D1. It does not modify an existing workbook.
 
 
-## Read-only Analytics API for ChatGPT
+## ChatGPT MCP access
 
-The branch exposes a versioned API under `/api/v1` protected by the separate `CHATGPT_READ_TOKEN` secret. Configure this secret only in Worker Secrets, not in Git, chat, logs, or the OpenAPI contract. API calls are GET-only, use allowlisted datasets and parameterized SQL, and have bounded date ranges, pagination and payload sizes. The API is not considered live or production-ready until deployed and verified against D1. For production protection, configure Cloudflare rate limiting/WAF on `/api/v1/*` and monitor failures without logging bearer tokens or personal Garmin payloads. The OpenAPI schema is in `openapi/training-center-analytics.yaml`; setup notes are in `CHATGPT_API_SETUP.md`.
+The only supported ChatGPT data-access path is the OAuth-protected MCP Worker described in [docs/CHATGPT_API_SETUP.md](docs/CHATGPT_API_SETUP.md). The Garmin ingestion Worker does not expose the legacy static-token `/mcp` or `/api/v1` routes. Its bounded analytics query module is invoked internally by the MCP Worker only after OAuth token and `mcp:read` scope validation. No `CHATGPT_READ_TOKEN` is required.
