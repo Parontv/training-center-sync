@@ -24,19 +24,17 @@ jobs:
         env:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          OAUTH_KV_ID: ${{ secrets.OAUTH_KV_ID }}
           GITHUB_OAUTH_CLIENT_ID: ${{ secrets.GITHUB_OAUTH_CLIENT_ID }}
           GITHUB_OAUTH_CLIENT_SECRET: ${{ secrets.GITHUB_OAUTH_CLIENT_SECRET }}
         run: |
           set -eu
-          for name in CF_ACCOUNT_ID CF_API_TOKEN OAUTH_KV_ID GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET; do
+          for name in CF_ACCOUNT_ID CF_API_TOKEN GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET; do
             if [ -z "${!name}" ]; then echo "Missing deployment setting: $name"; exit 1; fi
           done
       - name: Run repository tests
         run: node --test
       - name: Prepare temporary Wrangler config
         env:
-          OAUTH_KV_ID: ${{ secrets.OAUTH_KV_ID }}
           GITHUB_OAUTH_CLIENT_ID: ${{ secrets.GITHUB_OAUTH_CLIENT_ID }}
         run: |
           python - <<'PY'
@@ -44,7 +42,6 @@ jobs:
           from pathlib import Path
           p=Path("wrangler.mcp-oauth.toml")
           c=p.read_text()
-          c=c.replace("REPLACE_WITH_OAUTH_KV_ID",os.environ["OAUTH_KV_ID"])
           c=c.replace("REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID",os.environ["GITHUB_OAUTH_CLIENT_ID"])
           if "REPLACE_WITH_" in c: raise SystemExit("Unresolved deployment placeholder")
           p.write_text(c)
