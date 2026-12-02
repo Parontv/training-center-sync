@@ -7,11 +7,11 @@ Consentire a ChatGPT di interrogare direttamente, in sola lettura, il database C
 ## Stato del codice
 - PR #16: aperta e in bozza; branch `feat/mcp-connectivity-completion`.
 - Architettura: un solo Worker `training-center-mcp-oauth`, con OAuthProvider e MCP.
-- D1 binding: `storico_garmin`; KV OAuth ancora da associare con ID reale.
+- D1 binding: `storico_garmin`; namespace KV esistente `training-center-oauth-kv` associato al binding `OAUTH_KV` nel commit `4190a2f`.
 - Sei strumenti read-only: `get_overview`, `get_catalog`, `get_sync_status`, `list_activities`, `get_activity`, `query_dataset`.
 - Nessun endpoint MCP per sync, export, SQL arbitrario, admin o scrittura.
 - Scope risorsa: `mcp:read`.
-- Il 2 dicembre è stato integrato il supporto `offline_access` per il rinnovo OAuth: PR #18 merged nella branch di PR #16. È stata aggiunta una regressione automatica. In seguito sono stati aggiunti due test per `get_overview` e `get_sync_status` (commit `04608b3`). Nessuno di questi ultimi cambiamenti ha ancora una nuova esecuzione CI verificata.
+- Il 2 dicembre è stato integrato il supporto `offline_access` per il rinnovo OAuth: PR #18 merged nella branch di PR #16. Sono stati aggiunti test per il rinnovo e per `get_overview`/`get_sync_status` (commit `04608b3`). Il binding KV reale è stato aggiunto in `wrangler.mcp-oauth.toml` (commit `4190a2f`). Al momento non risultano workflow CI associati a quest'ultimo commit.
 - Ultimo checkpoint CI precedente alla modifica refresh: 59/59 test, Wrangler types e dry-run dei due Worker PASS; deployment guardrails PASS.
 - Nessun deployment produzione e nessuna query D1 autenticata sono stati verificati.
 
@@ -26,16 +26,17 @@ Responsabile: assistente, per quanto consentito dagli strumenti.
 - [ ] Eseguire CI aggiornata sul commit con il fix refresh-token e i due nuovi test.
 - [ ] Verificare eventuali errori e correggerli prima del deployment.
 
-Limite operativo: la connessione GitHub disponibile consente lettura repository, commit e gestione PR, ma non espone l'azione per avviare workflow_dispatch né la lettura/modifica dei Secrets. Le scritture effettuate dal connettore non hanno prodotto un nuovo run CI. L'assistente non può quindi attestare il nuovo risultato CI senza una nuova esecuzione GitHub Actions.
+Limite operativo: la connessione GitHub disponibile consente lettura repository, commit e gestione PR, ma non espone l'azione per avviare workflow_dispatch né la lettura/modifica dei Secrets. Le scritture effettuate dal connettore non hanno prodotto un nuovo run CI sul commit più recente. L'assistente non può quindi attestare il nuovo risultato CI senza una nuova esecuzione GitHub Actions.
 
 ### Fase 2 — Prerequisiti Cloudflare e GitHub OAuth
 Responsabile: proprietario degli account, perché richiede accesso ai rispettivi pannelli e credenziali.
 - [ ] Creare una GitHub OAuth App.
 - [ ] Impostare la callback esatta: `https://training-center-mcp-oauth.listaconcerti.workers.dev/callback`.
 - [ ] Richiedere soltanto lo scope GitHub `read:user`.
-- [ ] Creare un namespace Cloudflare KV per OAuth.
+- [x] Verificata l'esistenza del namespace Cloudflare KV `training-center-oauth-kv` e inserito il relativo ID in `wrangler.mcp-oauth.toml` (commit `4190a2f`).
 - [ ] Configurare il GitHub Environment `cloudflare-mcp-deploy` nel repository con questi Secrets: `CF_ACCOUNT_ID`, `CF_API_TOKEN`, `OAUTH_KV_ID`, `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`.
 - [ ] Il token Cloudflare deve avere permessi sufficienti per deploy Worker e accesso alle risorse necessarie; non inserirlo mai in chat, commit o file versionati.
+- [ ] Verificare che il GitHub Environment includa `OAUTH_KV_ID` con lo stesso ID già configurato nel file Wrangler.
 
 Nota: non è richiesto Cloudflare Access. La soluzione scelta usa OAuthProvider direttamente nel Worker.
 
@@ -72,7 +73,7 @@ Responsabile: assistente dopo che il server è deployato e autorizzato.
 ## Cosa può fare l'assistente e cosa no
 L'assistente può leggere e modificare il repository GitHub, creare branch/commit/PR e verificare i risultati GitHub Actions esistenti. Ha già integrato il fix per il rinnovo OAuth nella branch di sviluppo.
 
-Gli strumenti disponibili in questa sessione non includono un connettore Cloudflare né operazioni GitHub per creare OAuth Apps, leggere/scrivere GitHub Environment Secrets o avviare manualmente workflow_dispatch. Non è quindi possibile creare KV, configurare credenziali, effettuare il deployment o completare il login ChatGPT per conto del proprietario. Non chiedere mai all'utente di incollare segreti in chat.
+Gli strumenti disponibili in questa sessione non includono un connettore Cloudflare né operazioni GitHub per creare OAuth Apps, leggere/scrivere GitHub Environment Secrets o avviare manualmente workflow_dispatch. Il namespace KV è già stato creato dall'utente e il suo ID è stato associato nel repository; restano le credenziali OAuth, i Secrets, il deployment e il login ChatGPT. Non chiedere mai all'utente di incollare segreti in chat.
 
 ## Criterio di completamento
 Il progetto è concluso solo quando una chiamata MCP autenticata effettuata da ChatGPT restituisce dati reali letti da D1 `storico_garmin`. CI verde, dry-run, health pubblico e documentazione non sono da soli prova di collegamento completato.
