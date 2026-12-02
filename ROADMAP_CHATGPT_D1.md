@@ -12,6 +12,8 @@ Goal: ChatGPT can securely query the full read-only Garmin archive in Cloudflare
 - [x] Unit/contract test harness (58/58 PASS on latest CI).
 - [x] Analytics API CI PASS.
 - [x] Deployment workflow guardrails PASS.
+- [x] Remove duplicate manual MCP smoke workflow; deployment workflow retains post-deploy boundary checks.
+- [x] Upgrade remaining GitHub Actions checkout/setup-node references to Node 24-compatible v7 releases.
 - [x] Wrangler type generation and dry-run bundle PASS for both `training-center-sync` and the isolated MCP OAuth Worker.
 - [ ] Configure GitHub OAuth App callback and protected deployment secrets/KV namespace.
 - [ ] Deploy the single Worker only with explicit release authorization.
@@ -20,6 +22,7 @@ Goal: ChatGPT can securely query the full read-only Garmin archive in Cloudflare
 - [ ] Record live data coverage, units, freshness, truncation and pagination.
 - [ ] Complete phases 3-7 only after live evidence; no simulated D1 or Garmin Connect substitute.
 
+- [ ] Reconfirm CI on the latest workflow-maintenance commits; the previous code checkpoint was green, but these new commits have just triggered fresh runs.
 - [ ] Cloudflare Git-integration Preview status for the current PR head is not confirmed. The last bot failure was on older commit `fa036d7`; current Wrangler dry-runs are green, but the dashboard build logs are unavailable here.
 
 ## Release constraints
