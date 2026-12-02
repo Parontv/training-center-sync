@@ -30,7 +30,7 @@ function boundedRange(from,to){if(!validDate(from)||!validDate(to)||from>to)retu
 function safeParseJson(value){try{return value==null?null:JSON.parse(value);}catch{return {parseError:true};}}
 function boundedJson(value){if(value==null)return null;if(typeof value!=="string")return value;if(new TextEncoder().encode(value).length>MAX_RAW_BYTES)return {truncated:true,reason:"payload_exceeds_limit",maxBytes:MAX_RAW_BYTES};return safeParseJson(value);}
 function nextDateExclusive(date){const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);}
-function auth(request,env,authVerified=false){if(authVerified)return true;const token=env.CHATGPT_READ_TOKEN;return Boolean(token && request.headers.get("Authorization")==="Bearer "+token);}
+function auth(_request,_env,authVerified=false){return authVerified===true;}
 async function count(db,table){const row=await db.prepare("SELECT COUNT(*) AS n FROM "+table).first();return Number(row?.n||0);}
 export async function handleAnalyticsApi(request,env,{authVerified=false}={}){
  const url=new URL(request.url); if(!url.pathname.startsWith("/api/v1/"))return null;
