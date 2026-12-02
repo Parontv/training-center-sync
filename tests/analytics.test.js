@@ -88,7 +88,7 @@ test("activity detail missing record is 404 and no raw data is leaked",async()=>
  const j=await r.json();assert.equal(r.status,404);assert.equal(j.error,"not_found");
 });
 test("API missing database returns controlled 503",async()=>{
- const r=await trusted(request("/api/v1/catalog"),{CHATGPT_READ_TOKEN:"secret"});
+ const r=await trusted(request("/api/v1/catalog"),{});
  assert.equal(r.status,503);assert.deepEqual(await r.json(),{error:"database_unavailable"});
 });
 
