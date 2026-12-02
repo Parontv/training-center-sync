@@ -11,7 +11,7 @@ Consentire a ChatGPT di interrogare direttamente, in sola lettura, il database C
 - Sei strumenti read-only: `get_overview`, `get_catalog`, `get_sync_status`, `list_activities`, `get_activity`, `query_dataset`.
 - Nessun endpoint MCP per sync, export, SQL arbitrario, admin o scrittura.
 - Scope risorsa: `mcp:read`.
-- Il 2 dicembre è stato integrato il supporto `offline_access` per il rinnovo OAuth: PR #18 merged nella branch di PR #16. È stata aggiunta una regressione automatica. Il nuovo commit non ha ancora una nuova esecuzione CI verificata.
+- Il 2 dicembre è stato integrato il supporto `offline_access` per il rinnovo OAuth: PR #18 merged nella branch di PR #16. È stata aggiunta una regressione automatica. In seguito sono stati aggiunti due test per `get_overview` e `get_sync_status` (commit `04608b3`). Nessuno di questi ultimi cambiamenti ha ancora una nuova esecuzione CI verificata.
 - Ultimo checkpoint CI precedente alla modifica refresh: 59/59 test, Wrangler types e dry-run dei due Worker PASS; deployment guardrails PASS.
 - Nessun deployment produzione e nessuna query D1 autenticata sono stati verificati.
 
@@ -22,7 +22,8 @@ Responsabile: assistente, per quanto consentito dagli strumenti.
 - [x] Verificare codice OAuth, MCP, analytics e configurazione D1.
 - [x] Aggiungere `offline_access` al catalogo OAuth e preservarlo nel consenso, mantenendo `mcp:read` come unico permesso sui dati.
 - [x] Aggiungere test di regressione e aggiornare la guida.
-- [ ] Eseguire CI aggiornata sul commit con il fix refresh-token.
+- [x] Aggiunti test specifici per l'instradamento MCP di `get_overview` e `get_sync_status` (commit `04608b308dcbcd49dc5a13576c75d83998b59dd5`).
+- [ ] Eseguire CI aggiornata sul commit con il fix refresh-token e i due nuovi test.
 - [ ] Verificare eventuali errori e correggerli prima del deployment.
 
 Limite operativo: la connessione GitHub disponibile consente lettura repository, commit e gestione PR, ma non espone l'azione per avviare workflow_dispatch né la lettura/modifica dei Secrets. Le scritture effettuate dal connettore non hanno prodotto un nuovo run CI. L'assistente non può quindi attestare il nuovo risultato CI senza una nuova esecuzione GitHub Actions.
