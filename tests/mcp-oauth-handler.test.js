@@ -41,6 +41,7 @@ test("authorization approval fails closed if deployment identity configuration i
 test("OAuth worker publishes the protected-resource read scope and owner allowlist",async()=>{
  const worker=await readFile(new URL("../src/mcp-oauth-worker.ts",import.meta.url),"utf8");
  const config=await readFile(new URL("../wrangler.mcp-oauth.toml",import.meta.url),"utf8");
- assert.match(worker,/requiredScopes\s*:\s*\[\s*"mcp:read"\s*\]/);\n assert.match(worker,/scopesSupported\s*:\s*\[\s*"mcp:read"\s*,\s*"offline_access"\s*\]/);
+ assert.match(worker,/requiredScopes\s*:\s*\[\s*"mcp:read"\s*\]/);
+ assert.match(worker,/scopesSupported\s*:\s*\[\s*"mcp:read"\s*,\s*"offline_access"\s*\]/);
  assert.match(config,/GITHUB_ALLOWED_USER_ID\s*=\s*"321569223"/);
 });
