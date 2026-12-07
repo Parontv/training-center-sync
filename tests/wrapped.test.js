@@ -26,7 +26,7 @@ test("Wrapped API validates the year before querying D1",async()=>{
 test("Wrapped API aggregates historical metrics directly from D1",async()=>{
  const seen=[];
  const DB={prepare(sql){seen.push(sql);return{bind(...args){return{
-  all:async()=>sql.includes("GROUP BY substr(start_time_local,6,2)")?[{month:"01",distance_km:120,activities:8}]:sql.includes("GROUP BY activity_type")?[{sport:"gravel_cycling",count:5,distance_km:90,duration_s:14000}]:[],
+  all:async()=>({results:sql.includes("GROUP BY substr(start_time_local,6,2)")?[{month:"01",distance_km:120,activities:8}]:sql.includes("GROUP BY activity_type")?[{sport:"gravel_cycling",count:5,distance_km:90,duration_s:14000}]:[]}),
   first:async()=>sql.includes("COUNT(*) AS count,COUNT(DISTINCT")?{count:8,active_days:6,distance_km:120,duration_s:22000,avg_hr:135}:sql.includes("vw_tc_daily_metrics")?{days:6,steps:60000,avg_steps:10000}:sql.includes("vw_tc_sleep_metrics")?{count:6,avg_sleep_seconds:27000,avg_score:82}:sql.includes("vw_tc_hrv_daily")?{count:6,avg_ms:54}:sql.includes("first_kg")?{first_kg:79,last_kg:78}:sql.includes("vw_tc_vo2_measurements")?{count:2,best:49}:{} 
  }}}}};
  const r=await handleWrappedApi(new Request("https://x.test/wrapped-data?year=2026",{headers:{Authorization:"Bearer secret"}}),{SYNC_BEARER_TOKEN:"secret",DB});
