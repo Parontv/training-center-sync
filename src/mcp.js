@@ -6,12 +6,13 @@ const TOOLS = [
  {name:"list_activities",description:"List activities. Optional from/to dates must be paired; pagination bounded.",inputSchema:{type:"object",properties:{from:{type:"string",format:"date"},to:{type:"string",format:"date"},limit:{type:"integer",minimum:1,maximum:100},offset:{type:"integer",minimum:0,maximum:10000}},additionalProperties:false}},
  {name:"get_activity",description:"Get a single activity summary and bounded detail.",inputSchema:{type:"object",properties:{id:{type:"string"}},required:["id"],additionalProperties:false}},
  {name:"query_dataset",description:"Query an allowlisted Garmin dataset for a bounded date range.",inputSchema:{type:"object",properties:{dataset:{type:"string"},from:{type:"string",format:"date"},to:{type:"string",format:"date"},limit:{type:"integer",minimum:1,maximum:100},offset:{type:"integer",minimum:0,maximum:10000}},required:["dataset","from","to"],additionalProperties:false}},
+ {name:"get_metrics_status",description:"Check whether all six normalized Garmin analytics views are installed and report their row counts.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
  {name:"query_metrics",description:"Query normalized Garmin metrics (daily, sleep, hrv, hrv_summaries, weight, vo2) over a bounded date range.",inputSchema:{type:"object",properties:{metric:{type:"string",enum:["daily","sleep","hrv","hrv_summaries","weight","vo2"]},from:{type:"string",format:"date"},to:{type:"string",format:"date"},limit:{type:"integer",minimum:1,maximum:100},offset:{type:"integer",minimum:0,maximum:10000}},required:["metric","from","to"],additionalProperties:false}}
 ];
 function validDate(s){if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s;}
 function validateToolArgs(name,args){
  if(!args||typeof args!=="object"||Array.isArray(args))return "arguments must be an object";
- const allowed={get_overview:[],get_catalog:[],get_sync_status:[],list_activities:["from","to","limit","offset"],get_activity:["id"],query_dataset:["dataset","from","to","limit","offset"],query_metrics:["metric","from","to","limit","offset"]}[name];
+ const allowed={get_overview:[],get_catalog:[],get_sync_status:[],get_metrics_status:[],list_activities:["from","to","limit","offset"],get_activity:["id"],query_dataset:["dataset","from","to","limit","offset"],query_metrics:["metric","from","to","limit","offset"]}[name];
  if(!allowed)return "Unknown tool";
  if(Object.keys(args).some(k=>!allowed.includes(k)))return "Unexpected argument";
  if(["list_activities","query_dataset","query_metrics"].includes(name)){
@@ -48,7 +49,7 @@ export async function handleMcp(request,env,authVerified=false){
  const name=body.params?.name,args=body.params?.arguments||{};
  const validation=validateToolArgs(name,args);if(validation)return response({jsonrpc:"2.0",id:body.id,result:{isError:true,content:[{type:"text",text:validation}]} });
  const routes={
-  get_overview:"/api/v1/overview",get_catalog:"/api/v1/catalog",get_sync_status:"/api/v1/sync-status"
+  get_overview:"/api/v1/overview",get_catalog:"/api/v1/catalog",get_sync_status:"/api/v1/sync-status",get_metrics_status:"/api/v1/metrics/status"
  };
  let path=routes[name];
  if(name==="list_activities"){
