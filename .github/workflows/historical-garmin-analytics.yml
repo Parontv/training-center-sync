@@ -1,0 +1,30 @@
+name: Historical Garmin analytics SQL
+
+on:
+  pull_request:
+    paths:
+      - "sql/002_historical_garmin_analytics_views.sql"
+      - "tests/test_historical_garmin_analytics.py"
+      - ".github/workflows/historical-garmin-analytics.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "sql/002_historical_garmin_analytics_views.sql"
+      - "tests/test_historical_garmin_analytics.py"
+      - ".github/workflows/historical-garmin-analytics.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  sqlite-analytics-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run SQLite analytics regression tests
+        run: python -m unittest discover -s tests -p "test_historical_garmin_analytics.py" -v
