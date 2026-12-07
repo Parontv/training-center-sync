@@ -37,7 +37,9 @@ jobs:
           }
 
           require "$workflow" 'workflow_dispatch:'
-          require "$workflow" "inputs.confirm == 'DEPLOY'"
+          require "$workflow" 'CONFIRM: ${{ inputs.confirm }}'
+          require "$workflow" 'CONFIRM_NORMALIZED'
+          require "$workflow" '!= "DEPLOY"'
           require "$workflow" 'environment: cloudflare-mcp-deploy'
           require "$workflow" 'secrets.CF_ACCOUNT_ID'
           require "$workflow" 'secrets.CF_API_TOKEN'
