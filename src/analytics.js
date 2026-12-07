@@ -42,7 +42,7 @@ export async function handleAnalyticsApi(request,env,{authVerified=false}={}){
    const [activities,details,daily,records,runs]=await Promise.all([count(env.DB,"activities"),count(env.DB,"activity_details"),count(env.DB,"daily_records"),count(env.DB,"garmin_records"),count(env.DB,"sync_runs")]);
    return json({ok:true,generatedAt:new Date().toISOString(),counts:{activities,activity_details:details,daily_records:daily,garmin_records:records,sync_runs:runs}});
   }
-  if(url.pathname==="/api/v1/catalog")return json({ok:true,datasets:[...DATASETS].sort(),tables:["activities","activity_details","daily_records","garmin_records","sync_runs"],limits:{maxPageSize:MAX_PAGE,maxDateRangeDays:MAX_RANGE_DAYS,maxOffset:MAX_OFFSET,maxRawPayloadBytes:MAX_RAW_BYTES}});
+  if(url.pathname==="/api/v1/catalog")return json({ok:true,datasets:[...DATASETS].sort(),metrics:["daily","sleep","hrv","hrv_summaries","weight","vo2"],tables:["activities","activity_details","daily_records","garmin_records","sync_runs"],limits:{maxPageSize:MAX_PAGE,maxDateRangeDays:MAX_RANGE_DAYS,maxOffset:MAX_OFFSET,maxRawPayloadBytes:MAX_RAW_BYTES}});
   if(url.pathname==="/api/v1/sync-status"){
    const latest=await env.DB.prepare("SELECT started_at,finished_at,status,activities_seen,daily_records_seen,message,sync_type FROM sync_runs ORDER BY id DESC LIMIT 1").first();
    return json({ok:true,latestRun:latest||null});
