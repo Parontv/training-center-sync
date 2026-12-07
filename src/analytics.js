@@ -83,5 +83,5 @@ export async function handleAnalyticsApi(request,env,{authVerified=false}={}){
    return json({ok:true,metric,from,to,total:Number(total?.total||0),limit:requestedLimit,offset:requestedOffset,rows,nextOffset:requestedOffset+rows.length<Number(total?.total||0)?requestedOffset+rows.length:null});
   }
   return json({error:"not_found"},404);
- }catch(error){if(error instanceof URIError)return json({error:"invalid_path_encoding"},400);console.error("Analytics API error",String(error?.message||error).slice(0,200));return json({error:"internal_error"},500);}
+ }catch(error){if(error instanceof URIError)return json({error:"invalid_path_encoding"},400);const message=String(error?.message||error);if(url.pathname==="/api/v1/metrics"&&/no such table|no such view/i.test(message))return json({ok:false,error:"analytics_views_not_deployed",message:"Apply the reviewed analytics views to D1 before querying normalized metrics."},503);console.error("Analytics API error",message.slice(0,200));return json({error:"internal_error"},500);}
 }
