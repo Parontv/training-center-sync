@@ -1,0 +1,7 @@
+{
+  "test": "chatgpt-github-public-read",
+  "project": "Training Center",
+  "result_expected": "TRAINING_CENTER_GITHUB_READ_OK",
+  "contains_personal_data": false,
+  "note": "Synthetic diagnostic file. No Garmin records or credentials."
+}
