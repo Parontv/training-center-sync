@@ -1,0 +1,42 @@
+name: Validate Grafana publishing workflow
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/publish-training-center-grafana.yml"
+      - ".github/workflows/validate-grafana-publish.yml"
+      - "grafana/dashboards/training-center-analytics.json"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-training-center-grafana.yml"
+      - ".github/workflows/validate-grafana-publish.yml"
+      - "grafana/dashboards/training-center-analytics.json"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate workflow YAML syntax
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/publish-training-center-grafana.yml"); puts "Workflow YAML syntax valid"'
+      - name: Validate dashboard JSON and identity
+        run: |
+          set -euo pipefail
+          jq -e '.uid == "training-center-d1-analytics" and (.panels | length >= 30)' grafana/dashboards/training-center-analytics.json >/dev/null
+          if jq -e '.uid == "lirklwv"' grafana/dashboards/training-center-analytics.json >/dev/null; then
+            echo "::error::Dashboard UID collides with the existing Grafana dashboard"
+            exit 1
+          fi
+          echo "Dashboard JSON valid; target UID is isolated from the existing dashboard."
+      - name: Validate safety gates
+        run: |
+          set -euo pipefail
+          grep -q 'PUBLISH_TRAINING_CENTER_GRAFANA' .github/workflows/publish-training-center-grafana.yml
+          grep -q 'inputs.action == '\''publish'\''' .github/workflows/publish-training-center-grafana.yml
+          grep -q '/api/dashboards/db' .github/workflows/publish-training-center-grafana.yml
+          echo "Manual publish confirmation and API publishing gate are present."
