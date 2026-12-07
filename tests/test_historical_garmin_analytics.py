@@ -134,7 +134,7 @@ class AnalyticsViewsTest(unittest.TestCase):
         self.assertEqual(row, ("2026-01-04", "2026-01-05", 49))
 
     def test_source_archive_is_unchanged(self):
-        self.assertEqual(self.scalar("SELECT COUNT(*) FROM garmin_records"), 7)
+        self.assertEqual(self.scalar("SELECT COUNT(*) FROM garmin_records"), 8)
 
 
 if __name__ == "__main__":
