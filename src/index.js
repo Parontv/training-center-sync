@@ -1,5 +1,6 @@
 import { diagnosticsHtml } from "./diagnostics.js";
 import { insightsHtml, handleInsightsApi } from "./insights.js";
+import { wrappedHtml, handleWrappedApi } from "./wrapped.js";
 const GARMIN_BASE = "https://personal.connectapi.garmin.com";
 const TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
 
@@ -14,6 +15,8 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/insights" && request.method === "GET") return new Response(insightsHtml(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     if (url.pathname === "/insights-data") return handleInsightsApi(request, env);
+    if (url.pathname === "/wrapped" && request.method === "GET") return new Response(wrappedHtml(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    if (url.pathname === "/wrapped-data") return handleWrappedApi(request, env);
     if (url.pathname === "/diagnostics" && request.method === "GET") return new Response(diagnosticsHtml(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     if (url.pathname === "/health" && request.method === "GET") {
       if (!env.DB) return json({ ok: false, service: "training-center-sync", storage: false, error: "D1 binding DB is missing" }, 503);
