@@ -45,3 +45,9 @@ test("OAuth worker publishes the protected-resource read scope and owner allowli
  assert.match(worker,/scopesSupported\s*:\s*\[\s*"mcp:read"\s*,\s*"offline_access"\s*\]/);
  assert.match(config,/GITHUB_ALLOWED_USER_ID\s*=\s*"321569223"/);
 });
+
+test("OAuth Worker routes /health before the provider and forwards all other paths",async()=>{
+ const worker=await readFile(new URL("../src/mcp-oauth-worker.ts",import.meta.url),"utf8");
+ assert.match(worker,/if\s*\(url\.pathname\s*===\s*"\/health"\)\s*\{\s*return handleMcpOAuthDefault\(request,\s*env,\s*env\.OAUTH_PROVIDER\);/);
+ assert.match(worker,/return oauthProvider\.fetch\(request,\s*env,\s*ctx\);/);
+});
