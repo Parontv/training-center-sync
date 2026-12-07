@@ -10,7 +10,7 @@ function fakeDB(){
 function request(path,token="secret",method="GET"){return new Request("https://example.test"+path,{method,headers:token?{Authorization:"Bearer "+token}:{}});}
 const trusted=(request,env)=>handleAnalyticsApi(request,env,{authVerified:true});
 test("analytics handler is inaccessible without verified OAuth context",async()=>{const env={DB:fakeDB()};assert.equal((await handleAnalyticsApi(request("/api/v1/catalog"),env)).status,401);assert.equal((await trusted(request("/api/v1/catalog"),env)).status,200);});
-test("catalog returns allowlist and bounds",async()=>{const r=await trusted(request("/api/v1/catalog"),{DB:fakeDB()});assert.equal(r.status,200);const j=await r.json();assert.ok(j.datasets.includes("sleep"));assert.equal(j.limits.maxPageSize,100);assert.equal(j.limits.maxRawPayloadBytes,8000);});
+test("catalog returns allowlist and bounds",async()=>{const r=await trusted(request("/api/v1/catalog"),{DB:fakeDB()});assert.equal(r.status,200);const j=await r.json();assert.ok(j.datasets.includes("sleep"));assert.deepEqual(j.metrics,["daily","sleep","hrv","hrv_summaries","weight","vo2"]);assert.equal(j.limits.maxPageSize,100);assert.equal(j.limits.maxRawPayloadBytes,8000);});
 test("overview counts tables",async()=>{const r=await trusted(request("/api/v1/overview"),{DB:fakeDB()});assert.equal(r.status,200);assert.equal((await r.json()).counts.activities,3);});
 test("dataset rejects non allowlisted name",async()=>{const r=await trusted(request("/api/v1/datasets/not_a_dataset?from=2026-01-01&to=2026-01-02"),{DB:fakeDB()});assert.equal(r.status,400);});
 test("dataset enforces bounded date range",async()=>{const r=await trusted(request("/api/v1/datasets/sleep?from=2025-01-01&to=2026-12-31"),{DB:fakeDB()});assert.equal(r.status,400);});
