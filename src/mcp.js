@@ -5,17 +5,17 @@ const TOOLS = [
  {name:"get_sync_status",description:"Get the latest Garmin sync run.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
  {name:"list_activities",description:"List activities. Optional from/to dates must be paired; pagination bounded.",inputSchema:{type:"object",properties:{from:{type:"string",format:"date"},to:{type:"string",format:"date"},limit:{type:"integer",minimum:1,maximum:100},offset:{type:"integer",minimum:0,maximum:10000}},additionalProperties:false}},
  {name:"get_activity",description:"Get a single activity summary and bounded detail.",inputSchema:{type:"object",properties:{id:{type:"string"}},required:["id"],additionalProperties:false}},
- {name:"query_dataset",description:"Query an allowlisted Garmin dataset for a bounded date range.",inputSchema:{type:"object",properties:{dataset:{type:"string"},from:{type:"string",format:"date"},to:{type:"string",format:"date"},limit:{type:"integer",minimum:1,maximum:100},offset:{type:"integer",minimum:0,maximum:10000}},required:["dataset","from","to"],additionalProperties:false}}
+ {name:"query_dataset",description:"Query an allowlisted Garmin dataset for a bounded date range.",inputSchema:{type:"object",properties:{dataset:{type:"string"},from:{type:"string",format:"date"},to:{type:"string",format:"date"},limit:{type:"integer",minimum:1,maximum:100},offset:{type:"integer",minimum:0,maximum:10000}},required:["dataset","from","to"],additionalProperties:false}},\n {name:"query_metrics",description:"Query normalized Garmin metrics (daily, sleep, hrv, hrv_summaries, weight, vo2) over a bounded date range.",inputSchema:{type:"object",properties:{metric:{type:"string",enum:["daily","sleep","hrv","hrv_summaries","weight","vo2"]},from:{type:"string",format:"date"},to:{type:"string",format:"date"},limit:{type:"integer",minimum:1,maximum:100},offset:{type:"integer",minimum:0,maximum:10000}},required:["metric","from","to"],additionalProperties:false}}
 ];
 function validDate(s){if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s;}
 function validateToolArgs(name,args){
  if(!args||typeof args!=="object"||Array.isArray(args))return "arguments must be an object";
- const allowed={get_overview:[],get_catalog:[],get_sync_status:[],list_activities:["from","to","limit","offset"],get_activity:["id"],query_dataset:["dataset","from","to","limit","offset"]}[name];
+ const allowed={get_overview:[],get_catalog:[],get_sync_status:[],list_activities:["from","to","limit","offset"],get_activity:["id"],query_dataset:["dataset","from","to","limit","offset"],query_metrics:["metric","from","to","limit","offset"]}[name];
  if(!allowed)return "Unknown tool";
  if(Object.keys(args).some(k=>!allowed.includes(k)))return "Unexpected argument";
  if(["list_activities","query_dataset"].includes(name)){
   if((args.from!==undefined&&!validDate(args.from))||(args.to!==undefined&&!validDate(args.to)))return "Dates must use valid YYYY-MM-DD format";
-  if(name==="query_dataset"&&(!args.from||!args.to))return "from and to are required";
+  if(name==="query_dataset"&&(!args.from||!args.to))return "from and to are required";\n  if(name==="query_metrics"&&(!args.from||!args.to))return "from and to are required";\n  if(name==="query_metrics"&&!["daily","sleep","hrv","hrv_summaries","weight","vo2"].includes(args.metric))return "metric must be one of daily, sleep, hrv, hrv_summaries, weight, vo2";
   if((args.from&&!args.to)||(!args.from&&args.to))return "from and to must be provided together";
  }
  if(name==="get_activity"&&(typeof args.id!=="string"||!args.id.trim()))return "id is required";
@@ -54,7 +54,7 @@ export async function handleMcp(request,env,authVerified=false){
   if(args.limit!==undefined)q.set("limit",String(args.limit));if(args.offset!==undefined)q.set("offset",String(args.offset));if(q.size)path+="?"+q.toString();
  }else if(name==="get_activity"){
   if(typeof args.id!=="string"||!args.id)return response(error(-32602,"id is required"));path="/api/v1/activities/"+encodeURIComponent(args.id);
- }else if(name==="query_dataset"){
+ }else if(name==="query_metrics"){\n  const q=new URLSearchParams({metric:args.metric,from:args.from,to:args.to});if(args.limit!==undefined)q.set("limit",String(args.limit));if(args.offset!==undefined)q.set("offset",String(args.offset));path="/api/v1/metrics?"+q.toString();\n }else if(name==="query_dataset"){
   if(typeof args.dataset!=="string"||!args.from||!args.to)return response(error(-32602,"dataset, from and to are required"));
   const q=new URLSearchParams({from:args.from,to:args.to});if(args.limit!==undefined)q.set("limit",String(args.limit));if(args.offset!==undefined)q.set("offset",String(args.offset));path="/api/v1/datasets/"+encodeURIComponent(args.dataset)+"?"+q.toString();
  }
