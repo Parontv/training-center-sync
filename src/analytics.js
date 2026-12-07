@@ -59,6 +59,19 @@ export async function handleAnalyticsApi(request,env,{authVerified=false}={}){
   const datasetMatch=url.pathname.match(/^\/api\/v1\/datasets\/([^/]+)$/);
   if(datasetMatch){const dataset=decodeURIComponent(datasetMatch[1]);if(!DATASETS.has(dataset))return json({error:"dataset_not_allowed"},400);const from=url.searchParams.get("from"),to=url.searchParams.get("to");if(!from||!to||!boundedRange(from,to))return json({error:"invalid_date_range",maxDays:MAX_RANGE_DAYS},400);const requestedLimit=Number(url.searchParams.get("limit")||50),requestedOffset=Number(url.searchParams.get("offset")||0);if(!Number.isInteger(requestedLimit)||requestedLimit<1||!Number.isInteger(requestedOffset)||requestedOffset<0||requestedOffset>MAX_OFFSET)return json({error:"invalid_pagination",maxPageSize:MAX_PAGE,maxOffset:MAX_OFFSET},400);const limit=Math.min(MAX_PAGE,requestedLimit),offset=requestedOffset;const result=await env.DB.prepare("SELECT dataset,record_key,record_date,source_endpoint,raw_json,retrieved_at FROM garmin_records WHERE dataset=? AND record_date >= ? AND record_date <= ? ORDER BY record_date,record_key LIMIT ? OFFSET ?").bind(dataset,from,to,limit,offset).all();const rows=(result.results||[]).map(row=>({dataset:row.dataset,record_key:row.record_key,record_date:row.record_date,source_endpoint:row.source_endpoint,retrieved_at:row.retrieved_at,data:boundedJson(row.raw_json)}));return json({ok:true,dataset,from,to,limit,offset,rows,nextOffset:rows.length===limit?offset+limit:null});}
 
+  if(url.pathname==="/api/v1/metrics/status"){
+   const views=["vw_tc_daily_metrics","vw_tc_sleep_metrics","vw_tc_hrv_daily","vw_tc_hrv_summaries","vw_tc_weight_measurements","vw_tc_vo2_measurements"];
+   const placeholders=views.map(()=>"?").join(",");
+   const found=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='view' AND name IN ("+placeholders+")").bind(...views).all();
+   const present=new Set((found.results||[]).map(row=>row.name));
+   const missing=views.filter(name=>!present.has(name));
+   const counts={};
+   if(missing.length===0){
+    const values=await Promise.all(views.map(async name=>({name,count:Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM "+name).first())?.n||0)})));
+    for(const item of values)counts[item.name]=item.count;
+   }
+   return json({ok:true,ready:missing.length===0,requiredViews:views.length,availableViews:views.length-missing.length,missing,counts});
+  }
   if(url.pathname==="/api/v1/metrics"){
    const metric=url.searchParams.get("metric"),from=url.searchParams.get("from"),to=url.searchParams.get("to");
    const metricViews={
