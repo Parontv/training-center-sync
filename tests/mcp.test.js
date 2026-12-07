@@ -18,7 +18,7 @@ test("MCP initialize negotiates protocol and read-only tools",async()=>{
  assert.equal(r.status,200);const j=await r.json();assert.equal(j.result.serverInfo.name,"Training Center Garmin");assert.equal(j.result.protocolVersion,"2025-11-25");
 });
 test("MCP tools/list exposes only read tools",async()=>{
- const r=await call({jsonrpc:"2.0",id:2,method:"tools/list"});const j=await r.json();assert.equal(j.result.tools.length,7);assert.ok(j.result.tools.every(t=>!t.name.includes("sync")||t.name==="get_sync_status"));
+ const r=await call({jsonrpc:"2.0",id:2,method:"tools/list"});const j=await r.json();assert.equal(j.result.tools.length,8);assert.ok(j.result.tools.every(t=>!t.name.includes("sync")||t.name==="get_sync_status"));
 });
 test("MCP get_catalog bridges into analytics API",async()=>{
  const r=await call({jsonrpc:"2.0",id:3,method:"tools/call",params:{name:"get_catalog",arguments:{}}});const j=await r.json();assert.equal(j.result.isError,false);assert.match(j.result.content[0].text,/datasets/);
