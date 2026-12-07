@@ -7,7 +7,7 @@ on:
       - "tests/test_historical_garmin_analytics.py"
       - ".github/workflows/historical-garmin-analytics.yml"
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
     paths:
       - "sql/002_historical_garmin_analytics_views.sql"
       - "tests/test_historical_garmin_analytics.py"
