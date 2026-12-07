@@ -1,7 +1,7 @@
 {
   "id": null,
   "uid": "training-center-d1-analytics",
-  "title": "Training Center | Garmin Analytics",
+  "title": "Training Center | Garmin Connect",
   "tags": [
     "training-center",
     "garmin",
@@ -10,10 +10,10 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "15m",
   "time": {
-    "from": "now-90d",
+    "from": "now-1y",
     "to": "now"
   },
   "annotations": {
@@ -62,8 +62,15 @@
         "orientation": "auto",
         "textMode": "auto",
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
       }
     },
     {
@@ -108,14 +115,21 @@
         "orientation": "auto",
         "textMode": "auto",
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
       }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "Misure sonno",
+      "title": "Sonno",
       "gridPos": {
         "x": 8,
         "y": 0,
@@ -136,7 +150,7 @@
           "columns": [
             {
               "selector": "sleep",
-              "text": "Misure sonno",
+              "text": "Sonno",
               "type": "number"
             }
           ],
@@ -154,14 +168,21 @@
         "orientation": "auto",
         "textMode": "auto",
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
       }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "Misure HRV",
+      "title": "HRV",
       "gridPos": {
         "x": 12,
         "y": 0,
@@ -182,7 +203,7 @@
           "columns": [
             {
               "selector": "hrv",
-              "text": "Misure HRV",
+              "text": "HRV",
               "type": "number"
             }
           ],
@@ -200,14 +221,21 @@
         "orientation": "auto",
         "textMode": "auto",
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
       }
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "Misure peso",
+      "title": "Peso",
       "gridPos": {
         "x": 16,
         "y": 0,
@@ -228,7 +256,7 @@
           "columns": [
             {
               "selector": "weight",
-              "text": "Misure peso",
+              "text": "Peso",
               "type": "number"
             }
           ],
@@ -246,14 +274,21 @@
         "orientation": "auto",
         "textMode": "auto",
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
       }
     },
     {
       "id": 6,
       "type": "stat",
-      "title": "Misure VO₂ max",
+      "title": "VO₂ max",
       "gridPos": {
         "x": 20,
         "y": 0,
@@ -274,7 +309,7 @@
           "columns": [
             {
               "selector": "vo2",
-              "text": "Misure VO₂ max",
+              "text": "VO₂ max",
               "type": "number"
             }
           ],
@@ -292,19 +327,39 @@
         "orientation": "auto",
         "textMode": "auto",
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
       }
     },
     {
       "id": 7,
-      "type": "timeseries",
-      "title": "Distanza e durata attività",
+      "type": "row",
+      "title": "ATTIVITÀ SPORTIVE",
+      "collapsed": false,
       "gridPos": {
         "x": 0,
         "y": 4,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Distanza per attività",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
         "w": 12,
-        "h": 9
+        "h": 7
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -325,12 +380,7 @@
             },
             {
               "selector": "distance_km",
-              "text": "Distanza km",
-              "type": "number"
-            },
-            {
-              "selector": "duration_min",
-              "text": "Durata min",
+              "text": "Distanza",
               "type": "number"
             }
           ],
@@ -340,14 +390,19 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "km",
+          "decimals": 1,
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never"
-          },
-          "unit": "short"
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
         },
         "overrides": []
       },
@@ -364,14 +419,334 @@
       }
     },
     {
-      "id": 8,
+      "id": 9,
       "type": "timeseries",
-      "title": "Passi e frequenza cardiaca a riposo",
+      "title": "Durata per attività",
+      "description": "",
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 5,
         "w": 12,
-        "h": 9
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=activities&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "activity_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "duration_min",
+              "text": "Durata",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Frequenza cardiaca durante le attività",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=activities&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "activity_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "average_hr",
+              "text": "FC media",
+              "type": "number"
+            },
+            {
+              "selector": "max_hr",
+              "text": "FC massima",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bpm",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Calorie per attività",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=activities&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "activity_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "calories",
+              "text": "Calorie",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kcal",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Storico attività (dettaglio)",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=activities&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "activity_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "activity_name",
+              "text": "Attività",
+              "type": "string"
+            },
+            {
+              "selector": "activity_type",
+              "text": "Sport",
+              "type": "string"
+            },
+            {
+              "selector": "distance_km",
+              "text": "Distanza km",
+              "type": "number"
+            },
+            {
+              "selector": "duration_min",
+              "text": "Durata min",
+              "type": "number"
+            },
+            {
+              "selector": "average_hr",
+              "text": "FC media",
+              "type": "number"
+            },
+            {
+              "selector": "max_hr",
+              "text": "FC max",
+              "type": "number"
+            },
+            {
+              "selector": "calories",
+              "text": "Calorie",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "SALUTE E ATTIVITÀ QUOTIDIANA",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Passi giornalieri",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 7
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -396,8 +771,8 @@
               "type": "number"
             },
             {
-              "selector": "resting_heart_rate_bpm",
-              "text": "FC riposo",
+              "selector": "steps_goal",
+              "text": "Obiettivo",
               "type": "number"
             }
           ],
@@ -407,14 +782,19 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
+          "decimals": 1,
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never"
-          },
-          "unit": "short"
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
         },
         "overrides": []
       },
@@ -431,14 +811,377 @@
       }
     },
     {
-      "id": 9,
+      "id": 15,
       "type": "timeseries",
-      "title": "Sonno e punteggio",
+      "title": "Frequenza cardiaca a riposo",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=daily&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "metric_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "resting_heart_rate_bpm",
+              "text": "FC riposo",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bpm",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Calorie attive e totali",
+      "description": "",
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 35,
         "w": 12,
-        "h": 9
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=daily&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "metric_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "active_calories",
+              "text": "Calorie attive",
+              "type": "number"
+            },
+            {
+              "selector": "total_calories",
+              "text": "Calorie totali",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kcal",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Stress giornaliero",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 35,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=daily&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "metric_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "stress_average",
+              "text": "Stress medio",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Body Battery: carica e consumo",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 42,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=daily&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "metric_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "body_battery_charged",
+              "text": "Caricata",
+              "type": "number"
+            },
+            {
+              "selector": "body_battery_drained",
+              "text": "Consumata",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Saturazione SpO₂",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 42,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=daily&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "metric_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "spo2_average",
+              "text": "SpO₂ media",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "SONNO",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Durata del sonno",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 12,
+        "h": 7
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -459,12 +1202,7 @@
             },
             {
               "selector": "sleep_seconds",
-              "text": "Sonno secondi",
-              "type": "number"
-            },
-            {
-              "selector": "sleep_score",
-              "text": "Sleep score",
+              "text": "Sonno totale",
               "type": "number"
             }
           ],
@@ -474,14 +1212,19 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "s",
+          "decimals": 1,
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never"
-          },
-          "unit": "short"
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
         },
         "overrides": []
       },
@@ -498,14 +1241,251 @@
       }
     },
     {
-      "id": 10,
+      "id": 22,
       "type": "timeseries",
-      "title": "HRV",
+      "title": "Fasi del sonno",
+      "description": "",
       "gridPos": {
         "x": 12,
-        "y": 13,
+        "y": 57,
         "w": 12,
-        "h": 9
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=sleep&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "measurement_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "deep_sleep_seconds",
+              "text": "Profondo",
+              "type": "number"
+            },
+            {
+              "selector": "light_sleep_seconds",
+              "text": "Leggero",
+              "type": "number"
+            },
+            {
+              "selector": "rem_sleep_seconds",
+              "text": "REM",
+              "type": "number"
+            },
+            {
+              "selector": "awake_seconds",
+              "text": "Veglia",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Sleep Score",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=sleep&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "measurement_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "sleep_score",
+              "text": "Punteggio sonno",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "FC e respirazione durante il sonno",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 64,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=sleep&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "measurement_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "sleep_heart_rate_average",
+              "text": "FC media sonno",
+              "type": "number"
+            },
+            {
+              "selector": "respiration_average",
+              "text": "Respirazione",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "type": "row",
+      "title": "HRV E RECUPERO",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 78,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "HRV: ultima notte e media settimanale",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 79,
+        "w": 12,
+        "h": 7
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -526,12 +1506,12 @@
             },
             {
               "selector": "last_night_avg_ms",
-              "text": "HRV notte",
+              "text": "Media ultima notte",
               "type": "number"
             },
             {
               "selector": "weekly_avg_ms",
-              "text": "HRV media settimanale",
+              "text": "Media settimanale",
               "type": "number"
             }
           ],
@@ -541,14 +1521,19 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "ms",
+          "decimals": 1,
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never"
-          },
-          "unit": "short"
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
         },
         "overrides": []
       },
@@ -565,14 +1550,178 @@
       }
     },
     {
-      "id": 11,
+      "id": 27,
       "type": "timeseries",
-      "title": "Peso e BMI",
+      "title": "Picco HRV 5 minuti",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 79,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=hrv&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "measurement_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "last_night_5min_high_ms",
+              "text": "Picco 5 min",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 28,
+      "type": "table",
+      "title": "Stato HRV",
+      "description": "",
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 86,
         "w": 12,
-        "h": 9
+        "h": 8
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=hrv&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "measurement_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "hrv_status",
+              "text": "Stato",
+              "type": "string"
+            },
+            {
+              "selector": "baseline_low_upper",
+              "text": "Limite basso",
+              "type": "number"
+            },
+            {
+              "selector": "baseline_balanced_low",
+              "text": "Baseline bilanciata min",
+              "type": "number"
+            },
+            {
+              "selector": "baseline_balanced_upper",
+              "text": "Baseline bilanciata max",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 29,
+      "type": "row",
+      "title": "PESO E COMPOSIZIONE CORPOREA",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 94,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Peso corporeo",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 95,
+        "w": 12,
+        "h": 7
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -593,12 +1742,7 @@
             },
             {
               "selector": "weight_kg",
-              "text": "Peso kg",
-              "type": "number"
-            },
-            {
-              "selector": "bmi",
-              "text": "BMI",
+              "text": "Peso",
               "type": "number"
             }
           ],
@@ -608,14 +1752,19 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "kg",
+          "decimals": 1,
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never"
-          },
-          "unit": "short"
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
         },
         "overrides": []
       },
@@ -632,14 +1781,241 @@
       }
     },
     {
-      "id": 12,
+      "id": 31,
       "type": "timeseries",
-      "title": "VO₂ max",
+      "title": "BMI",
+      "description": "",
       "gridPos": {
         "x": 12,
-        "y": 22,
+        "y": 95,
         "w": 12,
-        "h": 9
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=weight&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "measurement_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "bmi",
+              "text": "BMI",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 32,
+      "type": "timeseries",
+      "title": "Grasso e acqua corporea",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 102,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=weight&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "measurement_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "body_fat_percent",
+              "text": "Grasso %",
+              "type": "number"
+            },
+            {
+              "selector": "body_water_percent",
+              "text": "Acqua %",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "Massa muscolare e ossea",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 102,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "training-center-d1"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "url": "https://training-center-sync.listaconcerti.workers.dev/insights-data?metric=weight&from=${__timeFrom:date:YYYY-MM-DD}&to=${__timeTo:date:YYYY-MM-DD}",
+          "root_selector": "rows",
+          "columns": [
+            {
+              "selector": "measurement_date",
+              "text": "Data",
+              "type": "time"
+            },
+            {
+              "selector": "muscle_mass",
+              "text": "Massa muscolare",
+              "type": "number"
+            },
+            {
+              "selector": "bone_mass",
+              "text": "Massa ossea",
+              "type": "number"
+            }
+          ],
+          "parser": "backend",
+          "format": "timeseries"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kg",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 34,
+      "type": "row",
+      "title": "PRESTAZIONE",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 116,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 35,
+      "type": "timeseries",
+      "title": "VO₂ max nel tempo",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 117,
+        "w": 12,
+        "h": 7
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -675,14 +2051,19 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
+          "decimals": 1,
           "custom": {
             "drawStyle": "line",
             "lineInterpolation": "smooth",
             "lineWidth": 2,
-            "fillOpacity": 8,
-            "showPoints": "never"
-          },
-          "unit": "short"
+            "fillOpacity": 12,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
         },
         "overrides": []
       },
