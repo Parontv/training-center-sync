@@ -32,6 +32,6 @@ The date range is limited to 366 calendar days. Results include `total`, `rows`,
 
 ## Security and deployment
 
-The endpoint is read-only, requires an OAuth-verified MCP context, uses fixed allowlisted view names and parameterized date/pagination values, and does not return raw Garmin JSON. The views must exist in D1 before these metric queries can succeed.
+The endpoint is read-only, requires an OAuth-verified MCP context, uses fixed allowlisted view names and parameterized date/pagination values, and does not return raw Garmin JSON. The views must exist in D1 before these metric queries can succeed. If they are absent, the API returns HTTP 503 with `analytics_views_not_deployed` rather than a misleading empty result.
 
 This PR does not apply the SQL migration, modify D1, or deploy a Worker. Apply the views only through a separately reviewed migration and verify them in the target D1 before deploying the MCP code.
