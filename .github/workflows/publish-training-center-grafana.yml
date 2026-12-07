@@ -1,0 +1,157 @@
+name: Publish Training Center Grafana dashboard
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Choose a read-only audit or publish the dashboard
+        required: true
+        type: choice
+        options:
+          - audit
+          - publish
+        default: audit
+      confirm:
+        description: For publishing only, type PUBLISH_TRAINING_CENTER_GRAFANA
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: training-center-grafana-publish
+  cancel-in-progress: false
+
+jobs:
+  grafana:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate inputs and required secrets
+        env:
+          ACTION_MODE: ${{ inputs.action }}
+          CONFIRM: ${{ inputs.confirm }}
+          GRAFANA_URL: ${{ secrets.GRAFANA_URL }}
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+          SYNC_BEARER_TOKEN: ${{ secrets.SYNC_BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GRAFANA_URL" || { echo "::error::Missing GRAFANA_URL secret"; exit 1; }
+          test -n "$GRAFANA_TOKEN" || { echo "::error::Missing GRAFANA_TOKEN secret"; exit 1; }
+          test -n "$SYNC_BEARER_TOKEN" || { echo "::error::Missing SYNC_BEARER_TOKEN secret"; exit 1; }
+          if [ "$ACTION_MODE" = "publish" ] && [ "$CONFIRM" != "PUBLISH_TRAINING_CENTER_GRAFANA" ]; then
+            echo "::error::Publishing requires the exact confirmation PUBLISH_TRAINING_CENTER_GRAFANA"
+            exit 1
+          fi
+          echo "GRAFANA_URL=${GRAFANA_URL%/}" >> "$GITHUB_ENV"
+
+      - name: Validate dashboard JSON
+        run: |
+          set -euo pipefail
+          jq -e '.uid == "training-center-d1-analytics" and (.panels | length >= 30)' grafana/dashboards/training-center-analytics.json >/dev/null
+          echo "Dashboard JSON valid; UID and panel inventory verified."
+
+      - name: Verify read-only Worker API
+        env:
+          SYNC_BEARER_TOKEN: ${{ secrets.SYNC_BEARER_TOKEN }}
+          WORKER_URL: https://training-center-sync.listaconcerti.workers.dev
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$WORKER_URL/health" | jq -e '.ok == true and .storage == true' >/dev/null
+          curl --fail --silent --show-error "$WORKER_URL/insights-data?metric=overview" \
+            -H "Authorization: Bearer $SYNC_BEARER_TOKEN" |
+            jq -e '.ok == true and (.counts.activities >= 0) and (.counts.garmin_records >= 0)' >/dev/null
+          echo "Worker health and authenticated D1 overview passed."
+
+      - name: Verify Grafana API and locate the Training Center Infinity datasource
+        env:
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+          WORKER_URL: https://training-center-sync.listaconcerti.workers.dev
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$GRAFANA_URL/api/health" | jq -e '.database == "ok"' >/dev/null
+          curl --fail --silent --show-error "$GRAFANA_URL/api/datasources" \
+            -H "Authorization: Bearer $GRAFANA_TOKEN" > /tmp/datasources.json
+
+          jq -e --arg worker "$WORKER_URL" '
+            [ .[] | select(.type == "yesoreyeram-infinity-datasource" and (.url | rtrimstr("/")) == $worker) ]
+            | if length == 1 then .[0] else error("Expected exactly one Infinity datasource pointing to the Training Center Worker; found " + (length|tostring)) end
+          ' /tmp/datasources.json > /tmp/datasource.json
+
+          DATASOURCE_UID=$(jq -r '.uid' /tmp/datasource.json)
+          test -n "$DATASOURCE_UID" && test "$DATASOURCE_UID" != "null"
+          echo "TRAINING_CENTER_DATASOURCE_UID=$DATASOURCE_UID" >> "$GITHUB_ENV"
+          echo "Found matching Infinity datasource UID: $DATASOURCE_UID"
+
+          # Verify the Authorization header is configured as a secure datasource header.
+          jq -e '
+            (.jsonData // {} | to_entries | any(.value == "Authorization")) and
+            ((.secureJsonFields // {} | to_entries | any(.key | test("httpHeaderValue"; "i"))))
+          ' /tmp/datasource.json >/dev/null || {
+            echo "::error::The matching datasource does not expose a configured secure Authorization custom header."
+            exit 1
+          }
+          echo "Secure Authorization header presence confirmed (secret value remains hidden)."
+
+      - name: Patch dashboard datasource UID
+        run: |
+          set -euo pipefail
+          jq --arg uid "$TRAINING_CENTER_DATASOURCE_UID" '
+            walk(if type == "object" and .datasource? and .datasource.type == "yesoreyeram-infinity-datasource"
+              then .datasource.uid = $uid else . end)
+          ' grafana/dashboards/training-center-analytics.json > /tmp/training-center-dashboard.json
+          jq -e --arg uid "$TRAINING_CENTER_DATASOURCE_UID" '
+            [.. | objects | select(.datasource? and .datasource.type == "yesoreyeram-infinity-datasource") | .datasource.uid]
+            | length > 0 and all(. == $uid)
+          ' /tmp/training-center-dashboard.json >/dev/null
+          echo "Dashboard datasource references mapped to the live Infinity datasource."
+
+      - name: Audit existing Grafana dashboard
+        env:
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+        run: |
+          set -euo pipefail
+          code=$(curl --silent --show-error -o /tmp/dashboard.json -w '%{http_code}' \
+            "$GRAFANA_URL/api/dashboards/uid/training-center-d1-analytics" \
+            -H "Authorization: Bearer $GRAFANA_TOKEN")
+          if [ "$code" = "200" ]; then
+            jq -e '.dashboard.uid == "training-center-d1-analytics"' /tmp/dashboard.json >/dev/null
+            echo "Dashboard already exists in Grafana."
+          elif [ "$code" = "404" ]; then
+            echo "Dashboard not yet published; ready for first publication."
+          else
+            echo "::error::Unexpected Grafana dashboard lookup status: $code"
+            exit 1
+          fi
+
+      - name: Publish dashboard to Grafana
+        if: inputs.action == 'publish'
+        env:
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+        run: |
+          set -euo pipefail
+          jq -n --slurpfile dashboard /tmp/training-center-dashboard.json \
+            '{dashboard: $dashboard[0], overwrite: true, message: "Training Center Garmin Stats: D1-backed dashboard"}' \
+            > /tmp/publish-payload.json
+          curl --fail --silent --show-error "$GRAFANA_URL/api/dashboards/db" \
+            -H "Authorization: Bearer $GRAFANA_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/publish-payload.json > /tmp/publish-result.json
+          jq -e '.status == "success" and .uid == "training-center-d1-analytics"' /tmp/publish-result.json >/dev/null
+          echo "Dashboard successfully published to Grafana."
+
+      - name: Verify published dashboard
+        if: inputs.action == 'publish'
+        env:
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$GRAFANA_URL/api/dashboards/uid/training-center-d1-analytics" \
+            -H "Authorization: Bearer $GRAFANA_TOKEN" |
+            jq -e '.dashboard.uid == "training-center-d1-analytics" and (.dashboard.panels | length >= 30)' >/dev/null
+          echo "Published dashboard re-read successfully; UID and panel inventory verified."
