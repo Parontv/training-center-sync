@@ -55,17 +55,17 @@ jobs:
           p=Path("wrangler.mcp-oauth.toml")
           c=p.read_text()
           c=c.replace("REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID", os.environ["GH_OAUTH_CLIENT_ID"])
-          c=c.replace('name = "training-center-mcp-oauth"', 'name = "training-center-mcp-oauth"\\naccount_id = "' + os.environ["CF_ACCOUNT_ID"] + '"')
+          c=c.replace('name = "training-center-mcp-oauth"', 'name = "training-center-mcp-oauth"\naccount_id = "' + os.environ["CF_ACCOUNT_ID"] + '"')
           if "REPLACE_WITH_" in c: raise SystemExit("Unresolved deployment placeholder")
           p.write_text(c)
-          token=os.environ["CF_API_TOKEN_INPUT"].replace("\\ufeff","").strip()
+          token=os.environ["CF_API_TOKEN_INPUT"].replace("\ufeff","").strip()
           if token.lower().startswith("bearer "): token=token[7:].strip()
           if len(token)>=2 and token[0]==token[-1] and token[0] in ("'", '"'): token=token[1:-1].strip()
-          token=re.sub(r"\\s+","",token)
+          token=re.sub(r"\s+","",token)
           if not token or not token.isascii() or not all(32<=ord(ch)<=126 for ch in token):
               raise SystemExit("CF_API_TOKEN contains invalid characters; secret value was not printed.")
           with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
-              f.write("CLOUDFLARE_API_TOKEN="+token+"\\n")
+              f.write("CLOUDFLARE_API_TOKEN="+token+"\n")
           PY
       - name: Verify Cloudflare credentials
         run: |
