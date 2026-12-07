@@ -69,3 +69,15 @@ test("MCP query_metrics requires a complete date range",async()=>{
  const r=await handleMcp(mcpRequest({jsonrpc:"2.0",id:4,method:"tools/call",params:{name:"query_metrics",arguments:{metric:"sleep",from:"2026-01-01"}}}),{DB:db},true);
  const j=await r.json();assert.equal(j.result.isError,true);assert.equal(db.calls.length,0);
 });
+
+test("metrics readiness reports missing views without reading personal records",async()=>{
+ const db={prepare(sql){return {sql,args:[],bind(...args){this.args=args;return this;},async all(){return {results:[{name:"vw_tc_daily_metrics"},{name:"vw_tc_sleep_metrics"}]};},async first(){throw new Error("counts must not run while views are missing");}};}};
+ const r=await handleAnalyticsApi(apiRequest("/api/v1/metrics/status"),{DB:db},{authVerified:true});
+ const j=await r.json();assert.equal(r.status,200);assert.equal(j.ready,false);assert.equal(j.availableViews,2);assert.equal(j.missing.length,4);assert.deepEqual(j.counts,{});
+});
+test("metrics readiness returns row counts when all six views exist",async()=>{
+ const names=["vw_tc_daily_metrics","vw_tc_sleep_metrics","vw_tc_hrv_daily","vw_tc_hrv_summaries","vw_tc_weight_measurements","vw_tc_vo2_measurements"];
+ const db={prepare(sql){return {bind(){return this;},async all(){return {results:names.map(name=>({name}))};},async first(){return {n:12};}};}};
+ const r=await handleAnalyticsApi(apiRequest("/api/v1/metrics/status"),{DB:db},{authVerified:true});
+ const j=await r.json();assert.equal(j.ready,true);assert.equal(j.availableViews,6);assert.equal(Object.keys(j.counts).length,6);
+});
