@@ -1,0 +1,97 @@
+name: Apply Garmin analytics views and deploy MCP
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type APPLY_AND_DEPLOY to install the six read-only views and deploy the MCP Worker
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  migrate-and-deploy:
+    environment: cloudflare-mcp-deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate explicit confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          CONFIRM_NORMALIZED="$(printf '%s' "$CONFIRM" | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')"
+          if [ "$CONFIRM_NORMALIZED" != "APPLY_AND_DEPLOY" ]; then
+            echo "Bloccato: inserire APPLY_AND_DEPLOY."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Validate required deployment secrets
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+        run: |
+          set -eu
+          for name in CF_ACCOUNT_ID CF_API_TOKEN GH_OAUTH_CLIENT_ID GH_OAUTH_CLIENT_SECRET; do
+            if [ -z "${!name}" ]; then echo "Missing deployment setting: $name"; exit 1; fi
+          done
+      - name: Run repository tests
+        run: |
+          npm install
+          node --test
+      - name: Prepare Wrangler configuration and token
+        env:
+          GH_OAUTH_CLIENT_ID: ${{ secrets.GH_OAUTH_CLIENT_ID }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN_INPUT: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, re
+          from pathlib import Path
+          p=Path("wrangler.mcp-oauth.toml")
+          c=p.read_text()
+          c=c.replace("REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID", os.environ["GH_OAUTH_CLIENT_ID"])
+          c=c.replace('name = "training-center-mcp-oauth"', 'name = "training-center-mcp-oauth"\\naccount_id = "' + os.environ["CF_ACCOUNT_ID"] + '"')
+          if "REPLACE_WITH_" in c: raise SystemExit("Unresolved deployment placeholder")
+          p.write_text(c)
+          token=os.environ["CF_API_TOKEN_INPUT"].replace("\\ufeff","").strip()
+          if token.lower().startswith("bearer "): token=token[7:].strip()
+          if len(token)>=2 and token[0]==token[-1] and token[0] in ("'", '"'): token=token[1:-1].strip()
+          token=re.sub(r"\\s+","",token)
+          if not token or not token.isascii() or not all(32<=ord(ch)<=126 for ch in token):
+              raise SystemExit("CF_API_TOKEN contains invalid characters; secret value was not printed.")
+          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
+              f.write("CLOUDFLARE_API_TOKEN="+token+"\\n")
+          PY
+      - name: Verify Cloudflare credentials
+        run: |
+          set -eu
+          response=$(curl --silent --show-error --get https://api.cloudflare.com/client/v4/user/tokens/verify -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json")
+          printf '%s' "$response" | jq '{success, errors: [.errors[]? | {code, message}]}'
+          printf '%s' "$response" | jq -e '.success == true' >/dev/null
+          npm install --global wrangler@4 --allow-scripts=esbuild,workerd
+          wrangler whoami
+      - name: Apply additive read-only SQL views to remote D1
+        run: wrangler d1 execute storico_garmin --remote --file=sql/002_historical_garmin_analytics_views.sql --config=wrangler.mcp-oauth.toml
+      - name: Verify all six views exist in D1
+        run: |
+          wrangler d1 execute storico_garmin --remote --command="SELECT name FROM sqlite_master WHERE type='view' AND name IN ('vw_tc_daily_metrics','vw_tc_sleep_metrics','vw_tc_hrv_daily','vw_tc_hrv_summaries','vw_tc_weight_measurements','vw_tc_vo2_measurements') ORDER BY name;" --config=wrangler.mcp-oauth.toml
+      - name: Deploy updated MCP Worker
+        run: wrangler deploy --config wrangler.mcp-oauth.toml
+      - name: Set GitHub OAuth client secret
+        env:
+          GH_OAUTH_CLIENT_SECRET: ${{ secrets.GH_OAUTH_CLIENT_SECRET }}
+        run: printf '%s' "$GH_OAUTH_CLIENT_SECRET" | wrangler secret put GITHUB_OAUTH_CLIENT_SECRET --name training-center-mcp-oauth --config wrangler.mcp-oauth.toml
+      - name: Verify live Worker and D1 readiness
+        run: |
+          set -eu
+          base=https://training-center-mcp-oauth.listaconcerti.workers.dev
+          curl --fail --silent --show-error "$base/health" | jq -e '.ok == true and .storage == true'
+          curl --fail --silent --show-error "$base/api/v1/metrics/status" | jq .
+          status=$(curl --silent --show-error -o /tmp/mcp-unauth.json -w '%{http_code}' -X POST "$base/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}')
+          test "$status" = "401"
+          echo "D1 views, MCP deployment and public boundary verified."
