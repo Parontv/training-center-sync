@@ -1,0 +1,34 @@
+name: MCP normalized metrics tests
+
+on:
+  pull_request:
+    paths:
+      - "src/mcp.js"
+      - "src/analytics.js"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/mcp-normalized-metrics.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "src/mcp.js"
+      - "src/analytics.js"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/mcp-normalized-metrics.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run MCP and analytics tests
+        run: npm test
