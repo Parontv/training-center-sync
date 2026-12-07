@@ -112,3 +112,9 @@ test("diagnostics page does not persist token and includes clear/test controls",
 
 test("API responses use no-store caching headers",async()=>{const r=await trusted(request("/api/v1/catalog"),{DB:fakeDB()});assert.equal(r.headers.get("cache"),"no-store");assert.match(r.headers.get("content-type"),/application\/json/);});
 test("API rejects OPTIONS without exposing a permissive CORS policy",async()=>{const r=await trusted(request("/api/v1/catalog","secret","OPTIONS"),{DB:fakeDB()});assert.equal(r.status,405);assert.equal(r.headers.get("access-control-allow-origin"),null);});
+
+test("normalized metrics reports a clear 503 until D1 views are deployed",async()=>{
+ const db={prepare(){return {bind(){return this;},async first(){throw new Error("no such table: vw_tc_sleep_metrics");},async all(){throw new Error("no such table: vw_tc_sleep_metrics");}};}};
+ const r=await trusted(request("/api/v1/metrics?metric=sleep&from=2026-01-01&to=2026-01-10"),{DB:db});
+ const j=await r.json();assert.equal(r.status,503);assert.equal(j.error,"analytics_views_not_deployed");
+});
