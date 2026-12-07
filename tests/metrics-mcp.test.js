@@ -63,3 +63,9 @@ test("MCP validates metric names and date ranges before database access",async()
  const r=await handleMcp(mcpRequest({jsonrpc:"2.0",id:3,method:"tools/call",params:{name:"query_metrics",arguments:{metric:"unknown",from:"2026-01-01",to:"2026-01-02"}}}),{DB:db},true);
  const j=await r.json();assert.equal(j.result.isError,true);assert.equal(db.calls.length,0);
 });
+
+test("MCP query_metrics requires a complete date range",async()=>{
+ const db=fakeDB();
+ const r=await handleMcp(mcpRequest({jsonrpc:"2.0",id:4,method:"tools/call",params:{name:"query_metrics",arguments:{metric:"sleep",from:"2026-01-01"}}}),{DB:db},true);
+ const j=await r.json();assert.equal(j.result.isError,true);assert.equal(db.calls.length,0);
+});
