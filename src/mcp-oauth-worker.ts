@@ -20,7 +20,7 @@ const apiHandler={fetch(request:Request,env:Env,ctx:any){
 const defaultHandler={fetch(request:Request,env:Env){
   return handleMcpOAuthDefault(request,env,env.OAUTH_PROVIDER);
 }};
-export default new OAuthProvider<Env>({
+const oauthProvider = new OAuthProvider<Env>({
   apiRoute:"/mcp",
   apiHandler,
   defaultHandler,
@@ -31,3 +31,16 @@ export default new OAuthProvider<Env>({
   resourceMetadata:{resource,authorization_servers:[issuer],resource_name:"Training Center Garmin"},
   clientIdMetadataDocumentEnabled:true,
 });
+
+
+// Keep the unauthenticated liveness/readiness probe outside OAuthProvider routing.
+// This guarantees /health is reachable even if the provider treats unknown paths as 404.
+export default {
+  fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    const url = new URL(request.url);
+    if (url.pathname === "/health") {
+      return handleMcpOAuthDefault(request, env, env.OAUTH_PROVIDER);
+    }
+    return oauthProvider.fetch(request, env, ctx);
+  },
+};
