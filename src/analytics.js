@@ -58,6 +58,30 @@ export async function handleAnalyticsApi(request,env,{authVerified=false}={}){
   if(detail){const id=decodeURIComponent(detail[1]);const [activity,raw]=await Promise.all([env.DB.prepare("SELECT activity_id,start_time_local,activity_type,activity_name,distance_m,duration_s,calories,average_hr,max_hr FROM activities WHERE activity_id=?").bind(id).first(),env.DB.prepare("SELECT source_endpoint,raw_json,retrieved_at FROM activity_details WHERE activity_id=?").bind(id).first()]);if(!activity)return json({error:"not_found"},404);return json({ok:true,activity,detail:raw?{source_endpoint:raw.source_endpoint,retrieved_at:raw.retrieved_at,data:boundedJson(raw.raw_json)}:null});}
   const datasetMatch=url.pathname.match(/^\/api\/v1\/datasets\/([^/]+)$/);
   if(datasetMatch){const dataset=decodeURIComponent(datasetMatch[1]);if(!DATASETS.has(dataset))return json({error:"dataset_not_allowed"},400);const from=url.searchParams.get("from"),to=url.searchParams.get("to");if(!from||!to||!boundedRange(from,to))return json({error:"invalid_date_range",maxDays:MAX_RANGE_DAYS},400);const requestedLimit=Number(url.searchParams.get("limit")||50),requestedOffset=Number(url.searchParams.get("offset")||0);if(!Number.isInteger(requestedLimit)||requestedLimit<1||!Number.isInteger(requestedOffset)||requestedOffset<0||requestedOffset>MAX_OFFSET)return json({error:"invalid_pagination",maxPageSize:MAX_PAGE,maxOffset:MAX_OFFSET},400);const limit=Math.min(MAX_PAGE,requestedLimit),offset=requestedOffset;const result=await env.DB.prepare("SELECT dataset,record_key,record_date,source_endpoint,raw_json,retrieved_at FROM garmin_records WHERE dataset=? AND record_date >= ? AND record_date <= ? ORDER BY record_date,record_key LIMIT ? OFFSET ?").bind(dataset,from,to,limit,offset).all();const rows=(result.results||[]).map(row=>({dataset:row.dataset,record_key:row.record_key,record_date:row.record_date,source_endpoint:row.source_endpoint,retrieved_at:row.retrieved_at,data:boundedJson(row.raw_json)}));return json({ok:true,dataset,from,to,limit,offset,rows,nextOffset:rows.length===limit?offset+limit:null});}
+
+  if(url.pathname==="/api/v1/metrics"){
+   const metric=url.searchParams.get("metric"),from=url.searchParams.get("from"),to=url.searchParams.get("to");
+   const metricViews={
+    daily:{view:"vw_tc_daily_metrics",date:"metric_date"},
+    sleep:{view:"vw_tc_sleep_metrics",date:"COALESCE(garmin_calendar_date, archive_date)"},
+    hrv:{view:"vw_tc_hrv_daily",date:"measurement_date"},
+    hrv_summaries:{view:"vw_tc_hrv_summaries",date:"measurement_date"},
+    weight:{view:"vw_tc_weight_measurements",date:"measurement_date"},
+    vo2:{view:"vw_tc_vo2_measurements",date:"measurement_date"}
+   };
+   const spec=metricViews[metric];
+   if(!spec)return json({error:"metric_not_allowed",allowed:Object.keys(metricViews)},400);
+   if(!from||!to||!boundedRange(from,to))return json({error:"invalid_date_range",maxDays:MAX_RANGE_DAYS},400);
+   const requestedLimit=Number(url.searchParams.get("limit")||50),requestedOffset=Number(url.searchParams.get("offset")||0);
+   if(!Number.isInteger(requestedLimit)||requestedLimit<1||requestedLimit>MAX_PAGE||!Number.isInteger(requestedOffset)||requestedOffset<0||requestedOffset>MAX_OFFSET)return json({error:"invalid_pagination",maxPageSize:MAX_PAGE,maxOffset:MAX_OFFSET},400);
+   const where=spec.date+" >= ? AND "+spec.date+" <= ?";
+   const [total,result]=await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) AS total FROM "+spec.view+" WHERE "+where).bind(from,to).first(),
+    env.DB.prepare("SELECT * FROM "+spec.view+" WHERE "+where+" ORDER BY "+spec.date+" DESC LIMIT ? OFFSET ?").bind(from,to,requestedLimit,requestedOffset).all()
+   ]);
+   const rows=result.results||[];
+   return json({ok:true,metric,from,to,total:Number(total?.total||0),limit:requestedLimit,offset:requestedOffset,rows,nextOffset:requestedOffset+rows.length<Number(total?.total||0)?requestedOffset+rows.length:null});
+  }
   return json({error:"not_found"},404);
  }catch(error){if(error instanceof URIError)return json({error:"invalid_path_encoding"},400);console.error("Analytics API error",String(error?.message||error).slice(0,200));return json({error:"internal_error"},500);}
 }
