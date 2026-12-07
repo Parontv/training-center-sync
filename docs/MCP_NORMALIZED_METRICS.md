@@ -1,6 +1,6 @@
 # MCP normalized Garmin metrics
 
-The OAuth-protected MCP server exposes the read-only `query_metrics` tool. It reads only the six curated SQLite views defined in `sql/002_historical_garmin_analytics_views.sql`.
+The OAuth-protected MCP server exposes the read-only `query_metrics` tool and `get_metrics_status` readiness check. The readiness check reports which of the six SQL views exist in D1 and, when all are installed, returns each view's row count. It reads only the six curated SQLite views defined in `sql/002_historical_garmin_analytics_views.sql`.
 
 ## Supported metrics
 
