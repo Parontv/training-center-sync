@@ -8,6 +8,8 @@ test("Wrapped page is mobile friendly and does not persist the token",()=>{
  assert.match(html,/\/wrapped-data/);
  assert.doesNotMatch(html,/localStorage|sessionStorage/);
  assert.match(html,/Cloudflare D1/);
+ assert.match(html,/const esc=v=>/);
+ assert.match(html,/esc\(x\.sport\)/);
 });
 
 test("Wrapped API rejects missing bearer token",async()=>{
