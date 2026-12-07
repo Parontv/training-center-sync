@@ -5,6 +5,7 @@ on:
     paths:
       - "src/mcp.js"
       - "src/analytics.js"
+      - "src/insights.js"
       - "tests/**"
       - "package.json"
       - ".github/workflows/mcp-normalized-metrics.yml"
