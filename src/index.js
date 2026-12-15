@@ -519,6 +519,14 @@ $('run').addEventListener('click',async()=>{
         rows: page
       });
     }
+    if (url.pathname === "/backfill" && request.method === "POST") {
+      const expected = env.SYNC_BEARER_TOKEN;
+      if (!expected || request.headers.get("Authorization") !== `Bearer ${expected}`) {
+        return json({ error: "unauthorized" }, 401);
+      }
+      const result = await runBackfillBlock(env);
+      return json(result, result.busy ? 409 : result.ok ? 200 : 502);
+    }
     if (url.pathname === "/sync" && request.method === "POST") {
       const expected = env.SYNC_BEARER_TOKEN;
       if (!expected || request.headers.get("Authorization") !== `Bearer ${expected}`) {
@@ -738,6 +746,51 @@ function addDays(iso, days) {
   const d = new Date(`${iso}T00:00:00.000Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
+}
+
+async function runBackfillBlock(env) {
+  const db = env.DB;
+  if (!db) return { ok: false, error: "D1 binding DB is missing" };
+  const owner = crypto.randomUUID();
+  const lockKey = "garmin_backfill";
+  if (!await acquireSyncLock(db, lockKey, owner)) {
+    return { ok: false, busy: true, error: "A historical backfill block is already running." };
+  }
+  try {
+    await db.prepare(`
+      CREATE TABLE IF NOT EXISTS sync_state (
+        state_key TEXT PRIMARY KEY,
+        state_value TEXT NOT NULL,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    `).run();
+    const today = new Date().toISOString().slice(0, 10);
+    const configuredStart = env.BACKFILL_START_DATE || "2015-01-01";
+    const state = await db.prepare(
+      "SELECT state_value FROM sync_state WHERE state_key='backfill_next_date'"
+    ).first();
+    const startDate = state?.state_value || configuredStart;
+    if (startDate > today) return { ok: true, complete: true, nextDate: startDate, today };
+    const proposedEnd = addDays(startDate, 2);
+    const endDate = proposedEnd > today ? today : proposedEnd;
+    const token = await getBearerToken(env.GARMIN_PERSONAL_API_KEY);
+    const result = await runSync(env, { startDate, endDate }, token, { syncType: "backfill" });
+    if (!result.ok || result.partial) {
+      return { ...result, backfill: true, cursorAdvanced: false, nextDate: startDate, complete: false };
+    }
+    const nextDate = addDays(endDate, 1);
+    await db.prepare(`
+      INSERT INTO sync_state (state_key, state_value, updated_at)
+      VALUES ('backfill_next_date', ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(state_key) DO UPDATE SET
+        state_value=excluded.state_value, updated_at=CURRENT_TIMESTAMP
+    `).bind(nextDate).run();
+    return { ...result, backfill: true, cursorAdvanced: true, startDate, endDate, nextDate, today, complete: nextDate > today };
+  } catch (error) {
+    return { ok: false, backfill: true, error: String(error?.message || error).slice(0, 500) };
+  } finally {
+    await releaseSyncLock(db, lockKey, owner).catch(error => console.error("Could not release historical backfill lock:", error));
+  }
 }
 
 async function runScheduledHourlySync(event, env) {
@@ -1032,9 +1085,9 @@ function dashboardHtml() {
   @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:16px 12px 40px}.metric strong{font-size:21px}.auth{flex-wrap:wrap}.auth input{width:100%}}
   </style></head><body><main>
   <div class="top"><div><h1>Training Center</h1><div class="muted">Archivio Garmin · consultazione diretta di Cloudflare D1</div></div><span class="pill">SOLA LETTURA</span></div>
-  <div class="auth"><input id="token" type="password" placeholder="SYNC_BEARER_TOKEN" autocomplete="off"><button id="load">Aggiorna archivio</button><button id="forceSync" type="button">Sincronizza Garmin adesso</button></div>
+  <div class="auth"><input id="token" type="password" placeholder="SYNC_BEARER_TOKEN" autocomplete="off"><button id="load">Aggiorna archivio</button><button id="forceSync" type="button">Sincronizza Garmin adesso</button><button id="forceBackfill" type="button">Recupera tutte le attività mancanti</button></div>
   <div id="status" class="status">Inserisci il token già configurato per consultare D1.</div>
-  <div id="syncStatus" class="status">La sincronizzazione manuale aggiorna la finestra recente Garmin, senza cancellare lo storico.</div>
+  <div id="syncStatus" class="status">La sincronizzazione recente aggiorna gli ultimi giorni. Il recupero storico procede separatamente, senza cancellare lo storico già presente.</div><div id="backfillStatus" class="status">Recupero storico non avviato.</div>
   <section class="grid">
     <div class="metric"><small>Attività</small><strong id="activities">—</strong></div><div class="metric"><small>Dettagli attività</small><strong id="details">—</strong></div><div class="metric"><small>Record Garmin</small><strong id="records">—</strong></div><div class="metric"><small>Record giornalieri</small><strong id="daily">—</strong></div><div class="metric"><small>Esecuzioni import</small><strong id="runs">—</strong></div>
   </section>
@@ -1221,6 +1274,27 @@ function dashboardHtml() {
     finally{button.disabled=false}
   }
   $('forceSync').addEventListener('click',forceSync);
+  async function forceBackfill(){
+    const t=token.value.trim();
+    if(!t){$('backfillStatus').textContent='Inserisci il SYNC_BEARER_TOKEN per avviare il recupero storico.';return}
+    const button=$('forceBackfill');button.disabled=true;
+    $('backfillStatus').textContent='Avvio recupero storico: verranno elaborati blocchi consecutivi di 3 giorni. Non chiudere questa pagina.';
+    let blocks=0, activities=0, records=0, lastDate='n/d';
+    try{
+      while(true){
+        const r=await fetch('/backfill',{method:'POST',headers:{Authorization:'Bearer '+t},cache:'no-store'});
+        const d=await r.json();
+        if(r.status===409||d.busy)throw Error('Un altro recupero storico è già in corso. Riprova tra qualche minuto.');
+        if(!r.ok||d.ok===false||d.partial)throw Error(d.error||JSON.stringify(d));
+        if(d.complete){$('backfillStatus').textContent='Recupero storico completato. Blocchi: '+blocks+' · attività viste: '+activities+' · record giornalieri: '+records+'. Ultima data: '+lastDate+'.';await load();try{await loadAudit()}catch(e){}break}
+        if(!d.cursorAdvanced)throw Error('Il blocco non è stato completato e il cursore non è avanzato: '+JSON.stringify(d));
+        blocks++;activities+=Number(d.activitiesSeen||0);records+=Number(d.dailyRecordsSeen||0);lastDate=d.endDate||d.nextDate||lastDate;
+        $('backfillStatus').textContent='Recupero storico in corso… blocchi completati: '+blocks+' · ultima data: '+lastDate+' · attività viste: '+activities+' · record giornalieri: '+records+'.';
+      }
+    }catch(e){$('backfillStatus').textContent='Recupero storico interrotto: '+e.message+' Il cursore resta sull’ultimo blocco completato; puoi premere nuovamente il pulsante.'}
+    finally{button.disabled=false}
+  }
+  $('forceBackfill').addEventListener('click',forceBackfill);
   async function loadSchema(){
     const t=token.value.trim();if(!t){$('schemaStatus').textContent='Inserisci il token di accesso.';return}
     $('schemaLoad').disabled=true;$('schemaStatus').textContent='Analisi di tutti i JSON in corso…';$('schemaResults').innerHTML='';
