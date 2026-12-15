@@ -524,7 +524,7 @@ $('run').addEventListener('click',async()=>{
       if (!expected || request.headers.get("Authorization") !== `Bearer ${expected}`) {
         return json({ error: "unauthorized" }, 401);
       }
-      const result = await withSyncLock(env.DB, 'garmin_daily', () => runSync(env, null, null, { syncType: "manual" }));
+      const result = await withSyncLock(env.DB, 'garmin_hourly', () => runSync(env, null, null, { syncType: "manual" }));
       return json(result, result.busy ? 409 : result.ok ? 200 : 502);
     }
     return json({ error: "not_found" }, 404);
