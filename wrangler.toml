@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-11-23"
 
 [triggers]
-crons = ["0 10,11 * * *"]
+crons = ["0 * * * *"]
 
 [[d1_databases]]
 binding = "DB"
