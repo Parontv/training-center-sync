@@ -6,9 +6,9 @@ const TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/toke
 
 export default {
   async scheduled(event, env, ctx) {
-    if (event.cron === "0 10,11 * * *") {
-      ctx.waitUntil(runScheduledDailySync(event, env));
-    }
+    // Run the regular Garmin sync every hour. runSync uses a rolling
+    // three-day window, so short cron interruptions are automatically recovered.
+    ctx.waitUntil(runScheduledHourlySync(event, env));
   },
 
   async fetch(request, env, ctx) {
@@ -740,47 +740,26 @@ function addDays(iso, days) {
   return d.toISOString().slice(0, 10);
 }
 
-async function runScheduledDailySync(event, env) {
-  const romeHour = Number(new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Rome",
-    hour: "2-digit",
-    hourCycle: "h23"
-  }).format(new Date()));
-  // Cloudflare Cron uses UTC. One combined trigger at 10:00 and 11:00 UTC
-  // plus this Rome-time guard keeps one daily run at noon across CET and CEST.
-  if (romeHour !== 12) {
-    console.log("Daily Garmin sync skipped: this UTC trigger is outside 12:00 Europe/Rome.", { cron: event.cron, romeHour });
-    return { ok: true, skipped: true, reason: "not_noon_in_europe_rome" };
-  }
-
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Rome",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  const todayRome = `${values.year}-${values.month}-${values.day}`;
-  const yesterday = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) - 1))
-    .toISOString().slice(0, 10);
-
+async function runScheduledHourlySync(event, env) {
   const owner = crypto.randomUUID();
   try {
     if (!env.DB) throw new Error("D1 binding DB is missing");
-    if (!await acquireSyncLock(env.DB, 'garmin_daily', owner)) {
-      console.log("Daily Garmin sync skipped: another daily run holds its D1 lock.");
-      return { ok: true, skipped: true, reason: "sync_already_running", targetDate: yesterday };
+    if (!await acquireSyncLock(env.DB, "garmin_hourly", owner)) {
+      console.log("Hourly Garmin sync skipped: another hourly run holds its D1 lock.", { cron: event.cron });
+      return { ok: true, skipped: true, reason: "sync_already_running" };
     }
     if (!env.GARMIN_PERSONAL_API_KEY) throw new Error("Worker Secret GARMIN_PERSONAL_API_KEY is missing");
     const token = await getBearerToken(env.GARMIN_PERSONAL_API_KEY);
-    const result = await runSync(env, { startDate: yesterday, endDate: yesterday }, token, { refreshDateScoped: true, syncType: "daily" });
-    console.log("Daily Garmin previous-day sync completed.", { todayRome, targetDate: yesterday, result });
-    return { ...result, mode: "daily_previous_day", targetDate: yesterday, todayRome };
+    // No explicit date range: runSync applies the configured rolling lookback
+    // (currently three days) and refreshes activities plus daily datasets.
+    const result = await runSync(env, null, token, { syncType: "hourly" });
+    console.log("Hourly Garmin sync completed.", { cron: event.cron, result });
+    return { ...result, mode: "hourly_rolling_sync" };
   } catch (error) {
-    console.error("Daily Garmin previous-day sync failed:", error);
-    return { ok: false, mode: "daily_previous_day", targetDate: yesterday, error: String(error?.message || error).slice(0, 500) };
+    console.error("Hourly Garmin sync failed:", error);
+    return { ok: false, mode: "hourly_rolling_sync", error: String(error?.message || error).slice(0, 500) };
   } finally {
-    if (env.DB) await releaseSyncLock(env.DB, 'garmin_daily', owner).catch(error => console.error("Could not release daily Garmin sync lock:", error));
+    if (env.DB) await releaseSyncLock(env.DB, "garmin_hourly", owner).catch(error => console.error("Could not release hourly Garmin sync lock:", error));
   }
 }
 
