@@ -524,7 +524,7 @@ $('run').addEventListener('click',async()=>{
       if (!expected || request.headers.get("Authorization") !== `Bearer ${expected}`) {
         return json({ error: "unauthorized" }, 401);
       }
-      const result = await withSyncLock(env.DB, 'garmin_daily', () => runSync(env, null, null, { syncType: "manual" }));
+      const result = await withSyncLock(env.DB, 'garmin_hourly', () => runSync(env, null, null, { syncType: "manual" }));
       return json(result, result.busy ? 409 : result.ok ? 200 : 502);
     }
     return json({ error: "not_found" }, 404);
@@ -1032,8 +1032,9 @@ function dashboardHtml() {
   @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:16px 12px 40px}.metric strong{font-size:21px}.auth{flex-wrap:wrap}.auth input{width:100%}}
   </style></head><body><main>
   <div class="top"><div><h1>Training Center</h1><div class="muted">Archivio Garmin · consultazione diretta di Cloudflare D1</div></div><span class="pill">SOLA LETTURA</span></div>
-  <div class="auth"><input id="token" type="password" placeholder="SYNC_BEARER_TOKEN" autocomplete="off"><button id="load">Aggiorna archivio</button></div>
-  <div id="status" class="status">Inserisci il token già configurato per consultare D1. Questa dashboard non modifica i dati.</div>
+  <div class="auth"><input id="token" type="password" placeholder="SYNC_BEARER_TOKEN" autocomplete="off"><button id="load">Aggiorna archivio</button><button id="forceSync" type="button">Sincronizza Garmin adesso</button></div>
+  <div id="status" class="status">Inserisci il token già configurato per consultare D1.</div>
+  <div id="syncStatus" class="status">La sincronizzazione manuale aggiorna la finestra recente Garmin, senza cancellare lo storico.</div>
   <section class="grid">
     <div class="metric"><small>Attività</small><strong id="activities">—</strong></div><div class="metric"><small>Dettagli attività</small><strong id="details">—</strong></div><div class="metric"><small>Record Garmin</small><strong id="records">—</strong></div><div class="metric"><small>Record giornalieri</small><strong id="daily">—</strong></div><div class="metric"><small>Esecuzioni import</small><strong id="runs">—</strong></div>
   </section>
@@ -1201,6 +1202,25 @@ function dashboardHtml() {
     }catch(e){$('auditStatus').textContent='Errore nel controllo: '+e.message}finally{$('auditLoad').disabled=false}
   }
   $('load').addEventListener('click',load);
+  async function forceSync(){
+    const t=token.value.trim();
+    if(!t){$('syncStatus').textContent='Inserisci il SYNC_BEARER_TOKEN per avviare la sincronizzazione.';return}
+    const button=$('forceSync');button.disabled=true;$('syncStatus').textContent='Sincronizzazione Garmin avviata. Attendi la risposta del Worker…';
+    try{
+      const r=await fetch('/sync',{method:'POST',headers:{Authorization:'Bearer '+t},cache:'no-store'});
+      const d=await r.json();
+      if(r.status===409||d.busy)throw Error('È già in corso un’altra sincronizzazione. Riprova tra qualche minuto.');
+      if(!r.ok||d.ok===false)throw Error(d.error||d.message||('Worker HTTP '+r.status));
+      const seen=d.activities_seen??d.activitiesSeen??d.activityCount??'n/d';
+      const daily=d.daily_records_seen??d.dailyCount??'n/d';
+      $('syncStatus').textContent='Sincronizzazione completata. Attività viste: '+seen+' · record giornalieri: '+daily+'. Aggiorno la dashboard…';
+      await load();
+      $('syncStatus').textContent='Sincronizzazione completata. Risposta Worker: '+JSON.stringify(d);
+      try{await loadAudit()}catch(e){}
+    }catch(e){$('syncStatus').textContent='Sincronizzazione non riuscita: '+e.message}
+    finally{button.disabled=false}
+  }
+  $('forceSync').addEventListener('click',forceSync);
   async function loadSchema(){
     const t=token.value.trim();if(!t){$('schemaStatus').textContent='Inserisci il token di accesso.';return}
     $('schemaLoad').disabled=true;$('schemaStatus').textContent='Analisi di tutti i JSON in corso…';$('schemaResults').innerHTML='';
